@@ -18,7 +18,7 @@ language: en
 
 Post-Quantum Cryptography, Cryptographic Engineering, Applied Cryptography
 
-## Education & Training
+## Education
 
 ### Chung-Ang University *Mar 2024 - Feb 2027 (Expected)*
 
@@ -27,10 +27,6 @@ B.S. in Computer Software Engineering (Transfer Student) · GPA: 3.95/4.5
 ### Academic Credit Bank System (학점은행제) *Mar 2018 - Aug 2023*
 
 B.S. in Computer Engineering · GPA: 4.13/4.5
-
-### Best of the Best (BoB) 14th *Jul 2025 - Feb 2026*
-
-Security Product Development Track · Completion certificate: KISA
 
 ## Publications
 
@@ -71,8 +67,9 @@ Korea Information Security Industry Association (KISIA)
 
 - Topic: Non-Post-Quantum Cryptography Detection Tool.
 
-## Activities & Service
+## Training & Activities
 
+- **Best of the Best (BoB) 14th** (Jul 2025 - Feb 2026): Security Product Development Track. Completion certificate: KISA.
 - **GDG on Campus, CAU** (Aug 2025 - Aug 2026): studies, one presentation, one team project.
 - **CHAOS Algorithm Club** (Mar - Dec 2024): algorithm study and two programming competitions.
 - **ROK Army, Sergeant** (Nov 2020 - May 2022): tactical C4I and wire communications operation/maintenance.
