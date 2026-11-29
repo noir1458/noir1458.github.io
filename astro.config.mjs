@@ -14,6 +14,7 @@ import {
   rehypeMermaidTheme
 } from "./src/lib/markdown/rehypeMermaid.ts";
 import { remarkAdmonitions } from "./src/lib/markdown/remarkAdmonitions.ts";
+import { remarkGfmPlugin } from "./src/lib/markdown/remarkGfm.ts";
 import { rehypePrint } from "./src/lib/markdown/rehypePrint.ts";
 
 // Translated posts were retired, but their published addresses stay alive: every
@@ -65,7 +66,8 @@ export default defineConfig({
       excludeLangs: FEATURES.mermaid ? ["mermaid"] : []
     },
     processor: unified({
-      remarkPlugins: [remarkMath, remarkAdmonitions],
+      gfm: false,
+      remarkPlugins: [remarkGfmPlugin, remarkMath, remarkAdmonitions],
       rehypePlugins: [
         rehypeRaw,
         [rehypeKatex, { output: "htmlAndMathml", strict: false }],

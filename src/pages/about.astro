@@ -3,6 +3,7 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import Icon from "@/components/Icon.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { PROFILE, SITE, SOCIAL } from "@/config";
+import { remarkGfmPlugin } from "@/lib/markdown/remarkGfm";
 import "@/styles/cv.css";
 
 interface ProfileLink {
@@ -24,7 +25,11 @@ const socialLinks = [
   { label: "Email", href: SOCIAL.email ? `mailto:${SOCIAL.email}` : undefined, icon: "mail" }
 ].filter((link): link is ProfileLink => Boolean(link.href));
 
-const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
+const markdown = await createMarkdownProcessor({
+  syntaxHighlight: false,
+  gfm: false,
+  remarkPlugins: [remarkGfmPlugin]
+});
 const { code: profileHtml } = await markdown.render(PROFILE.body, {
   fileURL: new URL("../../config/profile.md", import.meta.url)
 });
