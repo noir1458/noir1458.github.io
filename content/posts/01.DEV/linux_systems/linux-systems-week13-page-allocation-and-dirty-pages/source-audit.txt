@@ -1,0 +1,67 @@
+검토일: 2026-11-30 (Asia/Seoul)
+대상 글: linux-systems-week13-page-allocation-and-dirty-pages
+
+읽은 자료 (Drive week13, 두 파일 모두 전 쪽 텍스트 추출 + 전 쪽 렌더링 대조)
+1. Memory Management [Fastpath].pdf, 31쪽. 표지 제목은 "Memory Management (Page Allocation)".
+   PDF 자체에 손글씨 필기 포함. 읽히는 부분만 사용하고 판독이 어려운 부분은 옮기지 않음.
+   2-3, 8쪽: 전체 흐름 -> 1절        3-4, 6쪽: malloc/brk, mm_struct -> 3절
+   4-5쪽: VMA, maple tree -> 4절     6-7쪽: brk syscall, do_brk_flags -> 5절
+   8-9쪽: __handle_mm_fault -> 6절   10-12쪽: PTE 단계, 익명 페이지, folio 할당 -> 7절
+   13-14쪽: fastpath/slowpath -> 8절 16-18쪽: get_page_from_freelist -> 9절
+   19-22쪽: rmqueue, PCP, rmqueue_bulk -> 10절   23-27쪽: __rmqueue(_smallest) -> 11절
+   28-31쪽: expand와 예제 -> 12절    1, 15쪽: 표지/구분 쪽. 13절은 종합(쪽 표기 없음).
+2. [Practical Class 11] Balancing Dirty Pages with IO throttle.pdf, 21쪽.
+   2-6쪽 -> 14절, 7-11쪽 -> 15절, 12쪽 -> 16절, 13쪽 -> 17절, 14-17쪽 -> 18절,
+   18쪽 및 20-21쪽(Assignment-11) -> 19절, 19쪽(결과 예시) -> 20절.
+3. 대조용으로 week12 실습 PDF의 calclock 매크로 이름과 저장소의 week9~12 글을 확인.
+
+커널 버전 판정 (git.kernel.org stable 트리의 태그별 원문을 읽어 대조)
+- 슬라이드 4-12쪽 = v6.6과 일치: brk의 vma_iter_init/vma_find/vma_prev_limit,
+  do_brk_flags(vmi, vma, addr, len, flags), vmf.real_address, do_pte_missing,
+  vma_alloc_zeroed_movable_folio -> vma_alloc_folio -> __folio_alloc -> __alloc_pages.
+  MAS_UNDERFLOW(65)는 v6.6/v6.7에 있고 v6.5/v6.8에 없음. vma_alloc_folio가
+  __folio_alloc을 부르는 형태는 v6.6에 있고 v6.7에 없음. 6.6.y 각 버전은 미확인.
+- 슬라이드 14, 17-29쪽 = v5.4.214와 일치: __alloc_pages_nodemask 본문(alloc_mask),
+  ac->high_zoneidx, rmqueue/rmqueue_pcplist/__rmqueue_pcplist/rmqueue_bulk,
+  __rmqueue/__rmqueue_smallest/expand, mmzone.h의 free_area helper.
+- 예외: 22/26/27/29쪽의 pcp_list, buddy_list는 5.4.214에서 lru (v6.0 struct page에 처음 보임,
+  v5.19에는 없음). 21쪽은 lru 유지. __alloc_pages 4인자 본체는 v5.13부터(v5.12는 nodemask).
+- 실습 7-17쪽의 write 경로와 filemap.c 구조는 v5.4.214와 일치.
+
+원문의 오기·불일치로 본문에 명시한 것
+- 실습 표지 번호 Practical Class 11 / Assignment-11이 week12 자료와 겹침. 올바른 번호는 추정하지 않음.
+- 4/6/7쪽 mm_struct 상자의 brk, start_brk = 0x000055b3fc5a7000 vs 코드 주석/VMA의 0x565245037000.
+- 5쪽: pivot "029bfff", leaf 설명 상자(0x38000~0x54fff, 0x00~0x10fff)와 internal pivot 불일치.
+- 6쪽: stack_guard_gap을 start_guard_gap으로 표기. 7쪽: 새 pivot 자리에 0x00007fd1ac628fff 2회(비단조).
+  기대 경계 0x565245036fff, 0x565245057fff는 보충 계산으로 표시.
+- 11쪽: PTE 인덱스 "37"은 0x37(10진 55). 다른 단계(172, 329, 40)는 10진. vma_alloc_zeroed_movalbe_folio 오타.
+- 9쪽 fault 주소 끝 0x008: 64비트 glibc malloc의 16바이트 정렬과 맞지 않음. 원인은 추정으로만 서술.
+- 16쪽 흐름도의 "zone의 dirty rate limit"은 소스에서 node 단위(node_dirty_ok), __GFP_WRITE 요청에만 적용.
+  흐름도에 없는 watermark 검사(zone_watermark_fast)는 보충으로 표시.
+- 21쪽 "pcp->batch (64 pages)": 5.4.214 zone_batchsize 계산으로는 1GiB 이상 zone에서 63, high 378.
+- 29쪽 파일명 "inlude/linux/mm.h": 오타이며 5.4.214의 set_page_private은 mm_types.h.
+- 실습 12쪽 ext4_write_begin/end: delalloc이면 ext4_da_* 가 연결됨(5.4.214 ext4_set_aops).
+- 실습 18쪽 "mount –t"의 긴 줄표, rmmod가 pxt4만 내리는 점(jbd3 재적재 오류 가능).
+- 실습 19쪽 "13 / 4 = 3.3s": 13.99초를 13으로 읽은 값. ns 원값 기준 3.50s 등 재계산 값을 병기.
+
+외부 1차 자료
+- git.kernel.org stable: v5.4.214 mm/page_alloc.c, mm/filemap.c, mm/page-writeback.c, mm/mmap.c,
+  mm/memory.c, mm/mempolicy.c, fs/read_write.c, fs/ext4/file.c, fs/ext4/inode.c, kernel/sysctl.c,
+  include/linux/{mmzone,mm,mm_types,gfp,fs,highmem}.h, Documentation/admin-guide/sysctl/vm.rst.
+  v6.6 mm/mmap.c, mm/memory.c, mm/mempolicy.c, mm/page_alloc.c, arch/x86/include/asm/page.h,
+  include/linux/{maple_tree,mm_types}.h. 경계 확인: v5.12, v5.13, v5.19, v6.0, v6.1, v6.5, v6.7, v6.8.
+- 본문 링크는 열람용 elixir.bootlin.com 주소(응답 200 확인, 내용 대조는 kernel.org 원문으로 수행).
+- docs.kernel.org maple_tree, kernel.org v5.4 sysctl/vm, man7 mallopt(3)/getrusage(2), glibc 매뉴얼.
+
+산술 검증 (python 재계산)
+- 0x21000 = 135168B = 33쪽, stack_guard_gap 1MiB, vma_find 끝 주소 0x565245159000.
+- VA 0x565245037000의 인덱스 0/172/329/40/55, flags 0x255 = 0x1+0x4+0x10+0x40+0x200, GFP_KERNEL 0xcc0.
+- expand 예제(order 3, order 4), 3145728 x 4KiB = 12GiB, 누적 시간/4, 비율 9.4/6.2/9.5%, 차이 15.5s/5.7s.
+- dirty 임계값 표는 available memory 3GiB를 가정한 설명용 계산(측정값 아님).
+
+검증하지 않은 것
+- 커널 빌드, 모듈 적재, sysctl 변경, fio 실행, dmesg 수집은 수행하지 않음. 출력 수치는 자료의 예시.
+- seq-write.fio의 내용과 실습에서 쓰는 calclock 종류는 자료에 없어 확인 불가.
+- 실습 환경의 ext4 마운트 옵션, pcp batch 실제 값, 슬라이드 예제를 추적한 정확한 커널 빌드.
+- 손글씨 중 판독이 불확실한 메모(4, 6, 9, 24쪽 일부)는 사용하지 않음.
+- 사이트 통합 검사(npm run check)와 게시는 부모 작업에서 처리. check-post.mjs는 problems 0.

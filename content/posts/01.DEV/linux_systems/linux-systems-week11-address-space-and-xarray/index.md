@@ -2,7 +2,7 @@
 title: 'week11 : Address Space와 XArray'
 slug: linux-systems-week11-address-space-and-xarray
 publishedAt: '2026-11-17'
-updatedAt: '2026-11-18'
+updatedAt: '2026-11-30'
 categories: Linux Systems
 tags: [Linux, 가상메모리, PageTable, XArray, Profiling, 리눅스응용설계]
 description: '익명·파일 페이지, struct page와 PFN, 5단계 주소 변환을 연결하고 XArray의 인덱스 탐색과 ds_monitoring의 CPU별 호출 집계, 동시성 주의점을 정리한다.'
@@ -552,3 +552,5 @@ group_reporting
 - 보충 확인: [Linux 5.4 XArray](https://www.kernel.org/doc/html/v5.4/core-api/xarray.html), [5-level paging](https://www.kernel.org/doc/html/v5.4/x86/x86_64/5level-paging.html), [x86-64 memory map](https://www.kernel.org/doc/html/v5.4/x86/x86_64/mm.html).
 
 앞선 내용: [week10 : Memory Management](/posts/linux-systems-week10-memory-management/), [week9 : Scheduler와 fio 계측](/posts/linux-systems-week9-scheduler/).
+
+다음 내용: [week12 : Per-core calclock](/posts/linux-systems-week12-per-core-calclock/).

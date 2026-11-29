@@ -1,0 +1,58 @@
+검토일: 2026-11-30 (Asia/Seoul)
+대상 글: linux-systems-week12-per-core-calclock
+
+범위 판단
+- Drive week12 폴더의 파일은 [Practical Class 11] Per-core calclock.pdf 하나. 별도 강의 PDF 없음.
+- 12주차와 실습 번호 11은 다른 번호. week13 실습 PDF 표지에도 Practical Class 11 / Assignment-11
+  표기가 있음(추출 텍스트로 확인). 본문은 "표기가 겹친다"만 적고 어느 쪽이 맞는지 추정하지 않음.
+- publishedAt 2026-11-29는 목록 정렬용으로 지정된 날짜. 강의일을 추정한 값이 아님.
+- 강의 이미지와 PDF는 넣지 않음. 코드, 표, 텍스트 도식으로 재구성. 화면의 사용자, 호스트 이름은 옮기지 않음.
+
+읽은 자료
+1. [Practical Class 11] Per-core calclock.pdf, 21쪽 전체.
+   pdftotext -layout 추출과 전 쪽 렌더링(90dpi) 대조. 16~17쪽 화면은 고해상도로 다시 잘라 수치 판독.
+   3쪽 -> 1절 / 4~5쪽 -> 2절 / 6~7쪽 -> 3절 / 8쪽 -> 4절 / 9쪽 -> 5절 / 10, 12쪽 -> 6절
+   11~12쪽 -> 7절 / 13~15쪽 -> 8절 / 19~20쪽 -> 9절 / 21쪽 -> 10절 / 16~18쪽 -> 11절
+   1, 2, 13쪽은 표지와 목차.
+2. 공개 저장소 syslab-CAU/CAU-CSE-LinuxApplicationsPracticalClass 의 calclock.h, calclock.c.
+   2026-11-30 확인, 표시된 최신 커밋 2025-11-08. 슬라이드 8~11쪽 매크로와 일치.
+   슬라이드에 없는 __ktput, __ktprint, #ifdef 위치, 빈 calclock()/CALCLOCK_DEF 매크로를 확인.
+   본문에는 "저장소 기준"으로 구분해 적었고 두 함수 본문은 옮기지 않고 설명으로 대체.
+3. 기존 글 week9(original calclock, fio 규칙, 과제 8), week11, week6, week5: 연결과 용어 일관성 확인.
+   [Practical Class 8] PDF 자체는 이번에 다시 읽지 않음. original 쪽 서술은 슬라이드 4~5쪽과 week9 글 기준.
+
+외부 1차 자료 대조 (Linux v5.4.214)
+- include/linux/percpu-defs.h: DEFINE/DECLARE_PER_CPU, this_cpu_ptr, per_cpu_ptr, put_cpu_ptr = preempt_enable.
+- include/linux/preempt.h: preemptible() 정의, CONFIG_PREEMPT_COUNT 미설정 시 0. kernel/Kconfig.preempt.
+- include/linux/ktime.h (ktime_t = s64), timekeeping32.h (getrawmonotonic -> ktime_get_raw_ts64),
+  kernel/time/timekeeping.c (ktime_get_raw), kernel/time/hrtimer.c (ktime_add_safe 상한 고정).
+- fs/ext4/file.c: ext4_file_write_iter 첫 줄, 여러 return, .write_iter 연결. fs/ext4/super.c: ext4_exit_fs.
+- Documentation/this_cpu_ops.txt, Documentation/preempt-locking.txt,
+  https://www.kernel.org/doc/html/v5.4/core-api/timekeeping.html (getrawmonotonic deprecated).
+
+원문의 불일치와 오기 (본문에 명시한 것)
+- 3쪽 "practical class 7-a" 와 14쪽 "[Practical Class 8]" 표기 불일치.
+- 6쪽 코드 상자에 #ifdef CONFIG_CALCLOCK 줄이 없고 #else만 있음. 저장소 파일에는 있음.
+- 7쪽 count 설명 "by its thread": 실제 구조는 CPU별 슬롯.
+- 9쪽 "Local clock is a pointer of ktime_t": 지역 변수의 주소를 넘기는 것.
+- 11쪽 depth "tab": 저장소 코드는 단계마다 공백 4칸.
+- 출력 문구 "per thread": 저장소 코드는 num_online_cpus()로 나눔.
+- 20쪽 `struct inode *inode = file_inode;` 는 축약. v5.4.214 원문 형태로 적고 그 사실을 본문에 밝힘.
+- 21쪽 일부 명령의 옵션이 en dash(–t)로 조판. sudo와 jbd3 순서는 슬라이드에 없음.
+- 14쪽은 fio 조건을 직접 적지 않음. 17~18쪽 예시는 seq write 뒤 random write, 18쪽 Original 칸은
+  "[From previous class]". 과제 8(seq write) 수치와 조건이 다를 수 있음을 지적하고 요구 패턴은 단정하지 않음.
+
+산술 재계산 (python)
+- 384GiB / 4KiB = 100,663,296 = dmesg 횟수 = fio issued write 수.
+- 100,663,296 / 104.119s = 966,810 IOPS. 384GiB / 104.119s = 3,776.6MiB/s = 3,960.1MB/s.
+- 12,912,089,604,147 / 128 = 100,875,700,032 (몫). / 100,663,296 = 128,270.09ns.
+  fio clat avg 128,718.91ns 와 448.8ns (0.35%) 차. 100.876s / 104.119s = 0.9689.
+- (2^63-1)/10000 ns = 256.2시간, 예시 누적 시간은 그 1.40%. 2^63 ns = 292.3년.
+
+검증하지 않은 것
+- 커널 빌드, pxt4/jbd3 모듈 빌드와 적재, fio, dmesg 수집은 수행하지 않음. 수치는 모두 자료의 예시 화면.
+- 실습 커널의 CONFIG_PREEMPT 계열 구성. 예시 화면이 현재 저장소 코드로 찍힌 것인지(화면은 2023년 날짜).
+- 예시 fio의 bs, ioengine, rw 옵션(화면에 보이지 않음). 4KiB는 수업 규칙을 대입한 값.
+- original calclock.h의 실제 내용. 헤더 혼용 시의 결과는 저장소 per-core 헤더를 읽고 추론한 것.
+- 캐시 라인 경쟁이 실제로 처리량을 얼마나 낮추는지. 슬라이드에도 비교 수치가 없음.
+- 사이트 통합 검사는 부모 작업에서 수행. check-post.mjs 결과는 0 problems.
