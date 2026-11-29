@@ -2,7 +2,7 @@
 title: '18. Week 11: Plonk의 ZeroTest, 누적곱과 순열 검사'
 slug: ai-security-week11-plonk-proof-gadgets
 publishedAt: '2026-11-17'
-updatedAt: '2026-11-18'
+updatedAt: '2026-11-30'
 categories: Modern Cryptography
 tags: [SNARK, Plonk, Polynomial IOP, ZeroTest, Permutation, 인공지능보안]
 description: '단위근과 소멸다항식으로 ZeroTest를 만들고, 누적곱 다항식의 순환 관계와 경계 조건을 이용해 ProdCheck 및 순열 검사의 출발점을 정리한다.'
@@ -516,7 +516,7 @@ $$
 
 다만 $\beta$가 어떤 $g(a)$와 같으면 분모가 0이다. 원문은 별도의 예외 처리 알고리즘을 제시하지 않으므로, 비율 식의 사용 조건을 명시한다. 정해진 값 $g(a)$들이 만드는 예외 집합의 크기는 최대 $k$다. 위의 $(k-1)/p$는 다중집합 비교 단계의 대수적 오류이며, ProdCheck의 오류나 이 예외까지 모두 합친 최종 보안 상한은 아니다.
 
-여기까지가 이번 자료의 순열 검사다. **어떤 순열이든 같다는 조건과 회로가 지정한 배선을 정확히 따르는 조건은 다르다.** 지정 순열과 wire 위치의 연결은 추가 구성이 필요하다. 원 강의의 뒤를 더 보려면 [ZKP MOOC Lecture 5](https://rdi.berkeley.edu/zkp-course/assets/lecture5-2023.pdf)의 permutation 및 prescribed permutation 구분을 이어 읽을 수 있다.
+여기까지가 이번 자료의 순열 검사다. **어떤 순열이든 같다는 조건과 회로가 지정한 배선을 정확히 따르는 조건은 다르다.** 지정 순열과 wire 위치의 연결은 추가 구성이 필요하다. 이어지는 내용은 [Week 12: 지정 순열 검사와 전체 Poly-IOP](/posts/ai-security-week12-plonk-poly-iop/)에 정리했다. 원 강의의 뒤를 더 보려면 [ZKP MOOC Lecture 5](https://rdi.berkeley.edu/zkp-course/assets/lecture5-2023.pdf)의 permutation 및 prescribed permutation 구분을 이어 읽을 수 있다.
 
 ## 11. 세 가지 조건을 끝까지 유지하기
 
