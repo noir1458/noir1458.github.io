@@ -5,7 +5,7 @@ publishedAt: '2026-11-28'
 categories: certification
 ---
 
-# 1유형
+## 1유형
 ```python
 import pandas as pd
 df = pd.read_csv('data/data.csv')
@@ -85,7 +85,7 @@ df['col'] = pd.to_numeric(df['col'],errors='coerce')   # 숫자 아닌 값 → N
 print(round(s.max(),2))                  # 반올림은 맨 마지막에
 ```
 
-# 2유형
+## 2유형
 
 ```python
 import pandas as pd
@@ -148,7 +148,7 @@ print(len(submit),len(X_test))
 
 ```
 
-# 3유형
+## 3유형
 
 ```python
 import numpy as np
