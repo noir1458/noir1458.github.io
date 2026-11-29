@@ -2,10 +2,13 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import type { Element, Root } from "hast";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
+import { remarkGfmPlugin } from "../markdown/remarkGfm.ts";
 
 // Strip executable markup and user-supplied styles/classes before adding our own print markup.
 const processor = createMarkdownProcessor({
   syntaxHighlight: false,
+  gfm: false,
+  remarkPlugins: [remarkGfmPlugin],
   rehypePlugins: [
     rehypeRaw,
     rehypeSanitize,
