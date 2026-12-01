@@ -1,5 +1,5 @@
 ---
-title: '18. Week 11: Plonk의 ZeroTest, 누적곱과 순열 검사'
+title: '18. Plonk의 ZeroTest, 누적곱과 순열 검사'
 slug: ai-security-week11-plonk-proof-gadgets
 publishedAt: '2026-11-17'
 updatedAt: '2026-11-30'
@@ -10,7 +10,7 @@ math: true
 draft: false
 ---
 
-큰 회로의 모든 게이트가 올바른지 하나씩 다시 계산하면 검증도 커진다. [Week 9](/posts/ai-security-week9-kzg-and-polynomial-iop/)에서는 계산의 올바름을 다항식 관계로 옮긴 뒤, 무작위 지점 몇 개에서 검사하는 구조를 봤다. 이번에는 **많은 위치의 0 검사와 곱 검사를 작은 수의 다항식 관계로 바꾸는 도구**를 만든다.
+큰 회로의 모든 게이트가 올바른지 하나씩 다시 계산하면 검증도 커진다. [앞 글](/posts/ai-security-week9-kzg-and-polynomial-iop/)에서는 계산의 올바름을 다항식 관계로 옮긴 뒤, 무작위 지점 몇 개에서 검사하는 구조를 봤다. 이번에는 **많은 위치의 0 검사와 곱 검사를 작은 수의 다항식 관계로 바꾸는 도구**를 만든다.
 
 다루는 범위는 ZeroTest와 ProdCheck, 그리고 순열 검사에서 값들을 근으로 바꾼 뒤 비율의 곱 검사로 연결하는 데까지다. SumCheck는 목표만 소개하고, 전체 Plonk 프로토콜과 지정 순열·배선 제약의 완성 과정은 이 글에서 다루지 않는다.
 
@@ -511,7 +511,7 @@ $$
 
 다만 $\beta$가 어떤 $g(a)$와 같으면 분모가 0이다. 이 글은 별도의 예외 처리 알고리즘을 다루지 않으므로, 비율 식의 사용 조건을 명시한다. 정해진 값 $g(a)$들이 만드는 예외 집합의 크기는 최대 $k$다. 위의 $(k-1)/p$는 다중집합 비교 단계의 대수적 오류이며, ProdCheck의 오류나 이 예외까지 모두 합친 최종 보안 상한은 아니다.
 
-여기까지가 이 글에서 다루는 순열 검사다. **어떤 순열이든 같다는 조건과 회로가 지정한 배선을 정확히 따르는 조건은 다르다.** 지정 순열과 wire 위치의 연결은 추가 구성이 필요하다. 이어지는 내용은 [Week 12: 지정 순열 검사와 전체 Poly-IOP](/posts/ai-security-week12-plonk-poly-iop/)에 정리했다. 더 보려면 [ZKP MOOC Lecture 5](https://rdi.berkeley.edu/zkp-course/assets/lecture5-2023.pdf)의 permutation 및 prescribed permutation 구분을 이어 읽을 수 있다.
+여기까지가 이 글에서 다루는 순열 검사다. **어떤 순열이든 같다는 조건과 회로가 지정한 배선을 정확히 따르는 조건은 다르다.** 지정 순열과 wire 위치의 연결은 추가 구성이 필요하다. 이어지는 내용은 [19. 지정 순열 검사와 전체 Poly-IOP](/posts/ai-security-week12-plonk-poly-iop/)에 정리했다. 더 보려면 [ZKP MOOC Lecture 5](https://rdi.berkeley.edu/zkp-course/assets/lecture5-2023.pdf)의 permutation 및 prescribed permutation 구분을 이어 읽을 수 있다.
 
 ## 6. 세 가지 조건을 끝까지 유지하기
 
@@ -616,7 +616,7 @@ $$
 
 ## 참고 자료
 
-중앙대학교 인공지능보안(이준우 교수) Week 11 강의를 바탕으로 정리했으며, 메시지 순서·질의점·경계 조건은 강의의 ZeroTest와 ProdCheck 도식을 기준으로 삼았다.
+중앙대학교 인공지능보안(이준우 교수) 11주차 강의를 바탕으로 정리했으며, 메시지 순서·질의점·경계 조건은 강의의 ZeroTest와 ProdCheck 도식을 기준으로 삼았다.
 
 - Dan Boneh 외, [ZKP MOOC Lecture 5: The Plonk SNARK](https://rdi.berkeley.edu/zkp-course/assets/lecture5-2023.pdf). ZeroTest·ProdCheck의 구조와 순열 검사에서 지정 순열 검사로 이어지는 차이를 대조했다.
-- 앞 내용: [Week 9: KZG와 Poly-IOP](/posts/ai-security-week9-kzg-and-polynomial-iop/).
+- 앞 내용: [17. KZG와 Poly-IOP](/posts/ai-security-week9-kzg-and-polynomial-iop/).
