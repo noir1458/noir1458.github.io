@@ -1,5 +1,5 @@
 ---
-title: '17. Week 9: KZG Commitments and Polynomial IOPs'
+title: '17. KZG Commitments and Polynomial IOPs'
 slug: ai-security-week9-kzg-and-polynomial-iop
 publishedAt: '2026-11-16'
 categories: Modern Cryptography
@@ -584,8 +584,8 @@ u≠τ에 대해 공격자가 임의의 v를 정하고 π=(τ−u)⁻¹(c_f−vG
 
 ## 참고 자료
 
-중앙대학교 인공지능보안(이준우 교수) Week 9 강의 Introduction to SNARK를 바탕으로 정리했다. SNARK의 응용 사례는 [앞선 Introduction to SNARK 글](/posts/ai-security-introduction-to-snark/)에 정리되어 있다.
+중앙대학교 인공지능보안(이준우 교수) 9주차 강의 Introduction to SNARK를 바탕으로 정리했다. SNARK의 응용 사례는 [앞선 Introduction to SNARK 글](/posts/ai-security-introduction-to-snark/)에 정리되어 있다.
 
 - Dan Boneh 외, [ZKP MOOC Lecture 2: Introduction to Modern SNARKs](https://rdi.berkeley.edu/zkp-course/assets/Lecture2-2023.pdf), [Lecture 5: The Plonk SNARK](https://rdi.berkeley.edu/zkp-course/assets/lecture5-2023.pdf). PCS·IOP·무작위 평가 검사의 보충 대조 자료다.
 
-다음 [Week 11: Plonk의 다항식 검사 도구](/posts/ai-security-week11-plonk-proof-gadgets/)에서는 이 구조를 ZeroTest, 누적곱, 순열 검사로 구체화한다.
+다음 [18. Plonk의 다항식 검사 도구](/posts/ai-security-week11-plonk-proof-gadgets/)에서는 이 구조를 ZeroTest, 누적곱, 순열 검사로 구체화한다.
