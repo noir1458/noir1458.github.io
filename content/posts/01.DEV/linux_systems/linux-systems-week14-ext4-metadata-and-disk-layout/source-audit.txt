@@ -1,0 +1,163 @@
+검토일: 2026-12-02 (Asia/Seoul)
+대상 글: linux-systems-week14-ext4-metadata-and-disk-layout
+
+읽은 자료 (week14, 전 쪽 텍스트 추출 + 전 쪽 렌더링 대조)
+1. lecture.pdf, 30쪽. 표지 제목 "File and Storage System (Metadata and Disk Layout)".
+   작업용으로 전달받은 파일 이름이며 별도의 실습 자료는 없음(이번 주차는 강의만).
+   PDF 자체에 손글씨 필기 포함. 100dpi로 전 쪽을 보고, 필기가 있는 부분은 400dpi로 잘라 다시 읽음.
+   읽히는 부분만 사용하고 판독이 어려운 부분은 옮기지 않음.
+2. lecture.txt (같은 PDF의 pdftotext -layout 결과). 문장 확인용. 그림·표·덤프는 렌더링 이미지 기준.
+3. 문체와 연결 확인용으로 저장소의 week13 글 전체와 그 source-audit.txt, week5·week11의 관련 절,
+   week9·week12의 제목 목록(링크 대상 앵커 확인)을 읽음.
+
+자료 쪽수 -> 본문 위치 (본문에는 쪽수를 적지 않음)
+   1쪽        -> 표지. 여백의 필기 중 디스크 스케치만 "1. > 메타데이터가 하나씩 늘어나는 이유"에 반영
+   2쪽        -> 1. > 파일 데이터와 메타데이터
+   3쪽        -> 구분 쪽 ("EXT4 Metadata")
+   4-5쪽      -> 1. > In-memory 구조와 on-disk 구조
+   6쪽        -> 2. > Block과 block group / Block group 0과 나머지 그룹 (16그룹 전체 배치)
+   7쪽        -> 2. > Block과 block group / Flex group: 메타데이터를 한곳에 모은다
+   8쪽        -> 2. > Block bitmap
+   9쪽        -> 2. > Inode bitmap (inode 수 계산, 24,576비트 padding), Inode table (전체 바이트 계산)
+   10쪽       -> 2. > Inode table
+   11쪽       -> 3. > 담는 내용과 위치 / 백업과 checksum
+   12-13쪽    -> 3. > struct ext4_super_block의 필드 (구조체 코드, feature 주석, EXT4_S_ERR_START/END)
+   14-15쪽    -> 3. > struct ext4_super_block의 필드 (바이트 배치 그림 -> offset 표 5개)
+   16쪽       -> 3. > Little-endian으로 읽기, 블록 0 덤프 해독(앞 네 필드)
+   17-18쪽    -> 3. > 블록 0 덤프 해독
+   19쪽       -> 4. > GDT와 struct ext4_group_desc / lo와 hi: 64비트 값을 둘로 나눈다
+   20-21쪽    -> 4. > GDT와 struct ext4_group_desc / lo와 hi
+   22-23쪽    -> 4. > 16개 descriptor 비교
+   24쪽       -> 4. > BG 0의 descriptor 해독
+   25쪽       -> 4. > 가리킨 곳 확인: 블록 273의 inode bitmap
+   26쪽       -> 5. > Superblock: 세 구조체의 연결
+   27쪽       -> 5. > Group descriptor와 bitmap: 블록을 그대로 쓴다
+   28-29쪽    -> 5. > Group descriptor와 bitmap: 블록을 그대로 쓴다 (bitmap의 0/1 의미, 메모리·디스크 동일 형식)
+   30쪽       -> 5. > Inode: ext4_inode와 ext4_inode_info, 2. > Inode table(512블록, 블록당 16개)
+   대응 쪽 없음(종합·덧붙임): 5. > Inode 번호에서 inode table의 위치까지 / Extent tree root 읽어 보기 /
+              경로 이름에서 데이터 블록까지, 6. 복습문제
+
+커널 버전 판정
+- 12-13쪽의 struct ext4_super_block, 19쪽의 struct ext4_group_desc 코드는 v5.4.214 fs/ext4/ext4.h와 일치
+  (s_pad[2], s_reserved[95], s_encoding 포함). 본문의 offset·크기는 이 정의에서 스크립트로 다시 계산
+  (superblock 합계 1,024B, descriptor 합계 64B).
+- 15쪽 바이트 배치 그림만 0x280에 s_orphanfile_inum, s_reserved[94]. torvalds 트리 태그로 확인: v5.14 ext4.h에는
+  없고 v5.15 ext4.h에 s_orphan_file_inum + s_reserved[94]. 즉 그림은 v5.15 이후 배치가 섞임.
+- 26, 27, 30쪽의 구조체 발췌 필드는 v5.4.214에 모두 존재(이름·타입 확인). 출처 파일 표기만 다름(아래 오기 항목).
+
+원문의 오기·불일치 (본문 끝 "부록: 수업 자료와 다른 점"에 모음. 괄호는 자료 쪽수)
+- (6쪽) group 0 데이터 블록 "8488-32767" vs (7-10, 20-24쪽) "8487-32767". 8487이 맞음(32,768 - 24,281 = 8,487).
+- (7-8쪽) 주석의 "2GB", "128MB", (26-30쪽) "4KB": 2GiB, 128MiB, 4KiB.
+- (17쪽) 주석 "Block size of 1024 Bytes unused for Boot Sector Purpose": 앞 1,024B padding의 뜻.
+- (11쪽) "byte offset 1,024 of the device": device = 파일시스템이 올라간 파티션.
+- (14-15쪽) 필드 이름 오기: s_free_inode_count, s_check_interval, s_feature_rc_compat, s_want_extra_size,
+  s_kbyptes_written, s_overhead_blocks, s_ipf_ino, s_lastcheck_time_hi, "Sueprblock", s_journal_uuid 설명
+  "UUID of Superblock". 0x170 줄에서 1바이트 필드 둘을 2바이트씩 그림(s_encryption_level, s_reserved_pad 누락).
+  참고: v5.4 커널 문서는 0x248을 s_overhead_blocks라 부름(구조체는 s_overhead_clusters).
+- (20쪽) descriptor 그림의 이름 오기: free_block_count_lo, free_block_inode_lo, bd_inode_bitmap_hi,
+  bg_itable_unsused_lo, bg_used_dirs._count_lo. (20-21쪽) "Low 32bit / High 32bit", (24쪽) "each 32-bit value is
+  split": 블록 번호는 64비트를 32+32, 개수·bitmap checksum은 32비트를 16+16.
+- (26, 27, 30쪽) ext4_sb_info, ext4_super_block, ext4_group_desc, ext4_inode_info, ext4_inode의 출처가
+  include/linux/fs.h로 표기: v5.4.214에서는 fs/ext4/ext4.h. super_block, inode만 include/linux/fs.h.
+- (5, 30쪽) i_size_hi: 실제 필드 이름은 i_size_high.
+- (30쪽) "ext4_inode size: 256 bytes": 256은 s_inode_size(레코드 크기). struct ext4_inode는 v5.4.214에서 160B.
+- (24, 25쪽) "8,192 − 11 reserved inodes", "inodes 1–11 (reserved)", "first normal inode = 12":
+  예약은 1~10, s_first_ino = 11(18쪽 주석은 "First non-reserved inode = 11"). 11은 lost+found.
+- (29쪽) inode bitmap 개략도는 1이 13개, (9, 25쪽) 덤프·그림은 11개. (28쪽) on-disk 블록에도 "4KB in-memory page".
+- 커널 소스 자체의 주석 두 곳은 부록이 아니라 본문에서 바로 설명: "64bit support valid if
+  EXT4_FEATURE_COMPAT_64BIT"(실제 flag는 INCOMPAT_64BIT), bg_checksum의 "crc16(...)"(metadata_csum에서는 crc32c 하위 16비트).
+
+필기에서 온 내용 (본문에는 출처 표기 없이 문장으로 녹임)
+- 1쪽: 데이터 블록·inode의 사용 여부를 추적할 bitmap, 그 위치를 적어 둘 group descriptor, "이 메타데이터도
+  저장되어 있어야 한다", a.txt와 b.txt가 서로 다른 inode -> 1절 "메타데이터가 하나씩 늘어나는 이유".
+- 4쪽: lock·변수처럼 불필요한 것은 저장하지 않으므로 on-disk와 in-memory 구조를 분리. write() -> page cache(XArray)
+  -> dirty page -> storage, fsync() -> 1절 끝 문단.
+- 5, 26쪽: 이름에 info가 붙으면 in-memory. 12쪽: ext4_super_block은 on-disk.
+- 6쪽: mkfs/mount -> 2절 첫 문단. 7쪽: flex group은 지역성(spatial locality)을 위해 한곳에 모음,
+  "기본적으로 fixed location, fixed size".
+- 9쪽: "16KB당 inode 하나(설정 가능)", 256B 16개 = 4KiB, 8,192블록과 8,192 inode는 우연히 같은 숫자.
+- 11쪽: 블록 0의 나머지 3K는 쓰지 않음. 중요하므로 group 0에만 두지 않고 checksum이 깨지면 다른 사본을 씀.
+- 13쪽: __le32 = little-endian 4바이트. 19쪽: descriptor는 BG당 하나·예제는 16개·64B, lo/hi는 32비트를 넘으면 합쳐 씀.
+- 20, 27쪽: in-memory와 on-disk가 같은 구조체. 21쪽: bitmap·inode table의 시작 위치가 GDT에 있음.
+- 22쪽: 801 - 289 = 512블록에 inode 8,192개, 블록당 16개.
+- 25쪽: bitmap 블록은 1K만 쓰고 3K는 미사용. 1~11번이 이미 사용 중이고 다음은 12번.
+- 30쪽: I/O가 4KB 단위라 하나만 바꿔도 같은 블록의 다른 inode까지 다시 써짐. fsync.
+
+강의 자료 범위를 넘어 본문에서 덧붙인 내용 (근거)
+- 1절: 파일 이름이 directory entry에 있다는 점(커널 문서 Index Nodes), 두 구조를 나누는 이유의 세 갈래 정리,
+  fsync(2).
+- 2절: 블록 번호로 위치를 적는다(문서 Blocks), group 크기 = 8 x 블록 바이트 수와 그룹의 목적(문서 High Level Design),
+  16그룹 전체 표(자료 6쪽 숫자 그대로), reserved GDT 255의 유도(ext4(5) resize_inode + e2fsprogs
+  lib/ext2fs/initialize.c calc_reserved_gdt_blocks + 산술), special inode 블록 내역(e2fsprogs misc/mke2fs.c의
+  lost+found 16KiB. resize inode 1블록은 미확인이라 본문에 그렇게 적음), 그룹이 32개일 때의 flex group,
+  flex_bg의 효과(문서 Flexible Block Groups), bitmap 비트와 블록 번호의 대응식, group 0 block bitmap의 8,487비트,
+  -i bytes-per-inode(mke2fs(8)), find_inode_bit의 탐색 범위(v5.4.214 ialloc.c), 4GiB였을 때의 inode table,
+  inode table 비율 1/64.
+- 3절: 1KiB 블록에서의 superblock 위치와 s_first_data_block(문서 Layout, Super Block), e2fsck -b와 sb=(e2fsck(8),
+  ext4(5)), ext4_superblock_csum 코드와 mount 시 검증(super.c), 필드 offset 표 전체(ext4.h에서 계산, 내용은 소스
+  주석과 문서 Super Block), feature 세 집합의 mount 규칙(ext4_feature_set_ok, ext4.h 주석), s_reserved가 줄어드는
+  방식(v5.15 대조), __u8·배열은 뒤집지 않는다는 점, jbd2는 big-endian(문서), hexdump의 * 와 -C(hexdump(1)),
+  dd의 bs/skip/count(dd(1)), 덤프 검산(전체 수, 5%, 빈 inode, 빈 블록 26,156의 내역), feature 필드 해독
+  (ext4.h flag 값), s_mnt_count·s_mtime·s_state로 본 "mount한 적 없는 상태"(문서 Super Block의 state 표. 추정 표현).
+- 4절: descriptor가 위치를 블록 번호로 적으므로 떠다닐 수 있다(문서 Block Group Descriptors), bg_checksum의 실제
+  계산(ext4_group_desc_csum), ext4_block_bitmap·ext4_free_group_clusters 코드(super.c), 32바이트 descriptor와
+  16TiB 산술(문서 + 산술), lo/hi 대응표의 offset(ext4.h에서 계산), BG 0의 checksum 필드 해독, 16그룹 합계 검산,
+  flag 비트의 뜻(ext4.h, 문서 Lazy Block Group Initialization), 마지막 그룹의 BLOCK_UNINIT(e2fsprogs initialize.c),
+  bitmap의 비트 순서(ext4.h ext4_set_bit = __set_bit_le), inode 1~11의 용도(ext4.h, 문서 Special inodes),
+  둘째 바이트 07 -> 0f.
+- 5절: buffer_head의 b_data(buffer_head.h), ext4_fill_super 발췌와 offset 1,024(super.c, get_sb_block 기본값 1),
+  ext4_commit_super(super.c), ext4_get_group_desc 발췌와 group 5 계산(balloc.c), ext4_mb_mark_diskspace_used
+  (mballoc.c), struct ext4_group_info(ext4.h), EXT4_I의 container_of(ext4.h), on-disk inode 필드의 offset과 대응
+  (ext4.h, inode.c의 __ext4_iget / ext4_do_update_inode), i_blocks_lo의 512바이트 단위(문서 Index Nodes),
+  160바이트와 96바이트(문서 Inode Size), inode 위치 계산식과 예 4개(inode.c __ext4_get_inode_loc + 산술),
+  extent header·extent 형식(ext4_extents.h, 문서 Extent Tree), s_jnl_blocks 해독(문서 Super Block의 s_jnl_blocks,
+  s_jnl_backup_type + 자료 18쪽 덤프의 바이트), directory entry 형식(ext4.h struct ext4_dir_entry_2, 문서 Directory
+  Entries), ext4_iget(EXT4_ROOT_INO)와 ext4_lookup(super.c, namei.c), 새 파일 생성 시 바뀌는 메타데이터(ialloc.c).
+- 6절 복습문제 12개 전체(자료의 문제가 아님).
+
+외부 1차 자료 (실제로 열어 읽은 것)
+- 커널 소스 v5.4.214: fs/ext4/{ext4.h, ext4_extents.h, super.c, balloc.c, ialloc.c, inode.c, namei.c, mballoc.c},
+  include/linux/{fs.h, buffer_head.h}, Documentation/filesystems/ext4/{overview, blocks, blockgroup,
+  special_inodes, super, group_descr, bitmaps, inodes, ifork, directory, checksums}.rst.
+  git.kernel.org는 자동 접근 확인 화면을 돌려줘 읽지 못했고(우회하지 않음), stable 트리의 GitHub 미러
+  (gregkh/linux 태그 v5.4.214)의 원문을 받아 읽음. 버전 경계는 torvalds/linux 태그 v5.14, v5.15의 fs/ext4/ext4.h.
+- 본문 링크는 열람용 elixir.bootlin.com 주소와 kernel.org의 v5.4 HTML 문서(overview, globals, dynamic). 모두 응답 200,
+  문서의 절 앵커(flexible-block-groups, lazy-block-group-initialization, special-inodes, inode-size,
+  directory-entries) 존재 확인.
+- e2fsprogs v1.47.0 (GitHub tytso/e2fsprogs): lib/ext2fs/initialize.c, lib/ext2fs/res_gdt.c, misc/mke2fs.c.
+- man7.org: mke2fs(8), mke2fs.conf(5), ext4(5), e2fsck(8), hexdump(1), dd(1), fsync(2).
+
+산술 검증 (python 재계산)
+- 2GiB/4KiB = 524,288, 128MiB/4KiB = 32,768, 16그룹, 4,096 x 8 = 32,768.
+- 1 + 1 + 255 + 16 + 16 + 8,192 + 6 = 8,487, 32,768 - 8,487 = 24,281, 32,768 - 257 = 32,511.
+- 2,147,483,648 / 16,384 = 131,072, /16 = 8,192, 8,192 x 256 = 2,097,152B = 512블록, x16 = 8,192블록 = 32MiB,
+  24,576 = 32,768 - 8,192 = 3,072 x 8, 256/16,384 = 1/64.
+- reserved GDT: 524,288 x 1024 / 32,768 = 16,384그룹, /64 = 256, -1 = 255.
+- 덤프 해독: 18쪽 superblock 덤프와 22-23쪽 GDT 덤프의 바이트를 스크립트에 옮겨 struct 순서로 풀어 자료의 주석·표
+  값과 모두 일치함을 확인. 16그룹 빈 블록 합 498,132, 빈 inode 합 131,061 = superblock 값.
+  사용 블록 524,288 - 498,132 = 26,156 = 8,487 + 257 x 5 + 16,384. 26,214 = floor(524,288 x 0.05).
+- feature: 0x3C = 0x04+0x08+0x10+0x20, 0x2C2 = 0x02+0x40+0x80+0x200, 0x46B = 0x01+0x02+0x08+0x20+0x40+0x400.
+- s_jnl_blocks: 0xF30A / entries 1 / max 4 / depth 0, extent (0, 0x4000 = 16,384, 262,144 = 8 x 32,768),
+  i_size 0x04000000 = 64MiB = 16,384 x 4,096.
+- 0x0001E300 = 123,648, 0x07FF = 2047(비트 0~10), inode 위치 예 4개(2, 12, 8,193, 20,000), 블록 300,000 -> group 9,
+  30그룹의 sparse_super 백업 1, 3, 5, 7, 9, 25, 27, 100그룹 x 64B = 6,400B -> 2블록, 128B inode -> 256블록.
+
+검증하지 않은 것
+- 장치를 dd/hexdump로 직접 읽지 않음. mkfs, mount도 수행하지 않음. 덤프는 자료의 예시 출력.
+- 예제 파일시스템을 만든 e2fsprogs 버전과 옵션은 자료에 없음. e2fsprogs v1.47.0 소스로 확인한 동작(reserved GDT 계산,
+  lost+found 16KiB, 마지막 그룹의 BLOCK_UNINIT)이 그 버전에서도 같다고 확인한 것은 아님(덤프의 숫자와는 일치).
+- special inode 블록 6개 중 resize inode 몫 1블록, journal이 group 8에 놓이는 이유는 확인하지 못함.
+  앞의 것은 본문에 미확인이라고 적었고 뒤의 것은 이유를 적지 않음.
+- inode 비율 16,384가 mke2fs의 기본값이라는 점: mke2fs.conf(5)의 예시에 inode_ratio = 16384가 있으나 배포판의 실제
+  설정 파일은 보지 않음. 본문은 "예제의 비율"로만 적음.
+- 새 파일이 실제로 12번 inode를 받는지는 실행으로 확인하지 않음. 본문은 "그 번호를 받으면"으로 조건을 붙임.
+- group 0 block bitmap의 실제 바이트(자료에 덤프 없음). 본문의 8,487비트는 배치와 빈 블록 수에서 유도한 값.
+- GDT 덤프를 얻은 명령(자료에 없음). 본문에 명령을 적지 않음.
+- GitHub 미러와 kernel.org 원문의 동일성, v5.4 HTML 문서와 5.4.214 트리 rst의 문장 단위 일치는 직접 대조하지 않음.
+- pxt4/jbd3 모듈 소스 자체는 보지 않음(week5 글의 "ext4·jbd2를 복사해 이름을 바꾼 것"이라는 설명에 의존).
+- npm run check, 사이트 빌드는 수행하지 않음(작업 지시). 앵커·링크는 제목에서 계산한 값과 대조하는 스크립트로만 확인
+  (글 안 링크 16개, 다른 글 링크 10개, 외부 링크 27종 응답 200).
+- 손글씨 중 사용하지 않은 것: 1쪽 왼편의 스케치(process·thread, lock, scheduler, 주소 공간, page fault. 앞 주차 복습으로
+  보이며 이번 강의 범위가 아님), 8쪽 제목 옆 메모와 9쪽 그림 옆 한 단어(판독 불확실), 30쪽 둘째 메모의
+  인터페이스 관련 구절(일부 판독 불가). 29쪽 메모는 "한 페이지를 그대로 쓴다"로 읽었으나 확실하지 않아 자료 본문의
+  내용(메모리와 디스크의 형식이 같음) 범위에서만 반영.
