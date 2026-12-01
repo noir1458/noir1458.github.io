@@ -1,48 +1,91 @@
 검토일: 2026-11-30 (Asia/Seoul)
+개정일: 2026-12-01 (본문 문체 개편. 아래 "2026-12-01 개정" 참고)
 대상 글: linux-systems-week13-page-allocation-and-dirty-pages
 
 읽은 자료 (Drive week13, 두 파일 모두 전 쪽 텍스트 추출 + 전 쪽 렌더링 대조)
 1. Memory Management [Fastpath].pdf, 31쪽. 표지 제목은 "Memory Management (Page Allocation)".
    PDF 자체에 손글씨 필기 포함. 읽히는 부분만 사용하고 판독이 어려운 부분은 옮기지 않음.
-   2-3, 8쪽: 전체 흐름 -> 1절        3-4, 6쪽: malloc/brk, mm_struct -> 3절
-   4-5쪽: VMA, maple tree -> 4절     6-7쪽: brk syscall, do_brk_flags -> 5절
-   8-9쪽: __handle_mm_fault -> 6절   10-12쪽: PTE 단계, 익명 페이지, folio 할당 -> 7절
-   13-14쪽: fastpath/slowpath -> 8절 16-18쪽: get_page_from_freelist -> 9절
-   19-22쪽: rmqueue, PCP, rmqueue_bulk -> 10절   23-27쪽: __rmqueue(_smallest) -> 11절
-   28-31쪽: expand와 예제 -> 12절    1, 15쪽: 표지/구분 쪽. 13절은 종합(쪽 표기 없음).
 2. [Practical Class 11] Balancing Dirty Pages with IO throttle.pdf, 21쪽.
-   2-6쪽 -> 14절, 7-11쪽 -> 15절, 12쪽 -> 16절, 13쪽 -> 17절, 14-17쪽 -> 18절,
-   18쪽 및 20-21쪽(Assignment-11) -> 19절, 19쪽(결과 예시) -> 20절.
 3. 대조용으로 week12 실습 PDF의 calclock 매크로 이름과 저장소의 week9~12 글을 확인.
+
+자료 쪽수 -> 본문 위치 (2026-12-01 개정 뒤의 제목 기준. 본문에는 쪽수를 적지 않음)
+강의 PDF
+   2-3, 8쪽   -> 1. 메모리 요청 한 번의 전체 흐름
+   3-29쪽 코드 상자 전체 -> 2. 코드 기준: v6.6과 5.4.214
+   3-4, 6쪽   -> 3. > malloc과 brk: 주소 범위만 늘어난다
+   4-5쪽      -> 3. > VMA와 maple tree
+   6-7쪽      -> 3. > brk 시스템 콜이 하는 일
+   8-9쪽      -> 4. > __handle_mm_fault: 페이지 테이블을 내려간다
+   10-12쪽    -> 4. > PTE 단계: 익명 페이지를 만들어 연결한다
+   13-14쪽    -> 5. > __alloc_pages: fastpath와 slowpath
+   16-18쪽    -> 5. > get_page_from_freelist: zone을 고른다
+   19-22쪽    -> 5. > rmqueue와 per-CPU page list
+   23-27쪽    -> 5. > buddy에서 꺼내기: __rmqueue와 __rmqueue_smallest
+   28-31쪽    -> 5. > expand: 큰 블록을 반으로 쪼갠다
+   1, 15쪽    -> 표지/구분 쪽. "5. > 전체 호출 경로"는 종합(대응 쪽 없음).
+실습 PDF
+   2-6쪽      -> 6. > Page cache와 writeback
+   7-11쪽     -> 6. > write()가 ext4에 닿기까지
+   12쪽       -> 6. > generic_perform_write: 한 페이지씩 네 단계
+   13쪽       -> 6. > dirty_ratio와 throttle: 언제 쓰는 쪽을 늦추는가
+   14-17쪽    -> 7. > generic_perform_write를 pxt4 모듈로 옮기기
+   18쪽       -> 7. > fio로 세 가지 설정 비교하기
+   20-21쪽(Assignment-11) -> 부록의 "과제" 항목
+   19쪽(결과 예시) -> 7. > 결과 읽기
 
 커널 버전 판정 (git.kernel.org stable 트리의 태그별 원문을 읽어 대조)
 - 슬라이드 4-12쪽 = v6.6과 일치: brk의 vma_iter_init/vma_find/vma_prev_limit,
   do_brk_flags(vmi, vma, addr, len, flags), vmf.real_address, do_pte_missing,
   vma_alloc_zeroed_movable_folio -> vma_alloc_folio -> __folio_alloc -> __alloc_pages.
-  MAS_UNDERFLOW(65)는 v6.6/v6.7에 있고 v6.5/v6.8에 없음. vma_alloc_folio가
-  __folio_alloc을 부르는 형태는 v6.6에 있고 v6.7에 없음. 6.6.y 각 버전은 미확인.
+  MAS_UNDERFLOW(65)는 v6.6/v6.7에 있고 v6.5/v6.8에 없음(7쪽 그림). vma_alloc_folio가
+  __folio_alloc을 부르는 형태는 v6.6에 있고 v6.7에 없음(12쪽). 6.6.y 각 버전은 미확인.
 - 슬라이드 14, 17-29쪽 = v5.4.214와 일치: __alloc_pages_nodemask 본문(alloc_mask),
-  ac->high_zoneidx, rmqueue/rmqueue_pcplist/__rmqueue_pcplist/rmqueue_bulk,
-  __rmqueue/__rmqueue_smallest/expand, mmzone.h의 free_area helper.
+  ac->high_zoneidx(17쪽), rmqueue/rmqueue_pcplist(20쪽: local_irq_save, zone->pageset)/
+  __rmqueue_pcplist/rmqueue_bulk, __rmqueue/__rmqueue_smallest/expand,
+  mmzone.h의 free_area helper(26-27쪽). 13쪽 흐름도의 __alloc_pages는 5.4.214에서 inline wrapper.
 - 예외: 22/26/27/29쪽의 pcp_list, buddy_list는 5.4.214에서 lru (v6.0 struct page에 처음 보임,
-  v5.19에는 없음). 21쪽은 lru 유지. __alloc_pages 4인자 본체는 v5.13부터(v5.12는 nodemask).
+  v5.19에는 없음). 21쪽은 lru 유지(필기는 lru에 줄을 긋고 pcp_list로 고쳐 적음).
+  __alloc_pages 4인자 본체는 v5.13부터(v5.12는 nodemask).
 - 실습 7-17쪽의 write 경로와 filemap.c 구조는 v5.4.214와 일치.
 
-원문의 오기·불일치로 본문에 명시한 것
+원문의 오기·불일치 (본문 끝 "부록: 수업 자료와 다른 점"에 모음. 괄호는 자료 쪽수)
 - 실습 표지 번호 Practical Class 11 / Assignment-11이 week12 자료와 겹침. 올바른 번호는 추정하지 않음.
 - 4/6/7쪽 mm_struct 상자의 brk, start_brk = 0x000055b3fc5a7000 vs 코드 주석/VMA의 0x565245037000.
 - 5쪽: pivot "029bfff", leaf 설명 상자(0x38000~0x54fff, 0x00~0x10fff)와 internal pivot 불일치.
 - 6쪽: stack_guard_gap을 start_guard_gap으로 표기. 7쪽: 새 pivot 자리에 0x00007fd1ac628fff 2회(비단조).
-  기대 경계 0x565245036fff, 0x565245057fff는 보충 계산으로 표시.
+  기대 경계 0x565245036fff, 0x565245057fff는 본문에서 계산한 값.
 - 11쪽: PTE 인덱스 "37"은 0x37(10진 55). 다른 단계(172, 329, 40)는 10진. vma_alloc_zeroed_movalbe_folio 오타.
 - 9쪽 fault 주소 끝 0x008: 64비트 glibc malloc의 16바이트 정렬과 맞지 않음. 원인은 추정으로만 서술.
 - 16쪽 흐름도의 "zone의 dirty rate limit"은 소스에서 node 단위(node_dirty_ok), __GFP_WRITE 요청에만 적용.
-  흐름도에 없는 watermark 검사(zone_watermark_fast)는 보충으로 표시.
+  흐름도에 없는 watermark 검사(zone_watermark_fast)는 본문에서 덧붙임. 17쪽 코드 상자에는 mark 선언만 보임.
+- 16-18쪽: prep_new_page의 "0으로 초기화"는 __GFP_ZERO(또는 init_on_alloc) 조건부.
 - 21쪽 "pcp->batch (64 pages)": 5.4.214 zone_batchsize 계산으로는 1GiB 이상 zone에서 63, high 378.
 - 29쪽 파일명 "inlude/linux/mm.h": 오타이며 5.4.214의 set_page_private은 mm_types.h.
 - 실습 12쪽 ext4_write_begin/end: delalloc이면 ext4_da_* 가 연결됨(5.4.214 ext4_set_aops).
 - 실습 18쪽 "mount –t"의 긴 줄표, rmmod가 pxt4만 내리는 점(jbd3 재적재 오류 가능).
-- 실습 19쪽 "13 / 4 = 3.3s": 13.99초를 13으로 읽은 값. ns 원값 기준 3.50s 등 재계산 값을 병기.
+- 실습 19쪽 "13 / 4 = 3.3s": 13.99초를 13으로 읽은 값. 본문 표는 ns 원값 기준 3.50s 등 재계산 값.
+
+필기에서 온 내용 (본문에는 출처 표기 없이 문장으로 녹임)
+- 2쪽: PCP 옆 "per core". 첫 접근 때 TLB miss 뒤 OS로 넘어온다는 메모(1절).
+- 3-4쪽: brk 여유분 "1 + 32"개. 9쪽: pmd[40] 칸에 PTE table이 없다는 표시.
+- 10쪽: 익명 VMA 조건에 "file-backed가 아님". 11-12쪽: folio와 page "1:1 또는 1:N".
+- 13-14쪽: slowpath에 swap 등 I/O. 17쪽: 시작 zone "보통 normal zone". 16-18쪽: "페이지를 0으로 초기화".
+- 21쪽: list_del(&page->lru)의 lru -> pcp_list. 30-31쪽: "0, 1, 2는 없어서 통과".
+
+강의 자료 범위를 넘어 본문에서 보충한 내용 (2026-12-01 개정에서 "보충:" 표기를 떼고 본문/Note로 옮김)
+- 2절의 버전 대조 표와 목록 전체.
+- 3절: glibc M_TOP_PAD·M_MMAP_THRESHOLD(Note), maple tree 탐색 예시(0x13800, 0x15000),
+  vma_find 끝 주소 0x565245159000, 새 pivot 0x565245036fff·0x565245057fff.
+- 4절: fault 주소 0x008과 glibc 정렬(Note), minor/major fault와 VMA 없는 주소,
+  vmf.gfp_mask(GFP_KERNEL)와 사용자 페이지 요청 flag의 구분, 읽기 fault의 zero page(Note).
+- 5절: 첫 시도의 LOW watermark와 slowpath의 kswapd·MIN watermark, dirty 한도 검사의 조건(__GFP_WRITE, node 단위),
+  watermark 검사, __GFP_ZERO 조건, zone_batchsize 63/378, PCP 반납 경로와 v6.6의 차이(Note),
+  expand의 PFN 800 예시.
+- 6절: write_begin이 __GFP_WRITE로 페이지를 요청하는 경로, delalloc의 ext4_da_*(Note),
+  mm/page-writeback.c의 동작 4단계와 throttle 설명, available memory 3GiB 가정 표(설명용 계산, 측정값 아님).
+- 7절: CREATE_TRACE_POINTS를 막는 이유, calclock 종류에 대한 추정, 결과 확인 시점(dmesg), seq-write.fio 조건 추정,
+  jbd3·설정 범위 주의, 결과 해석 다섯 문단(비율 9.4/6.2/9.5%, 차이 15.5s/5.7s 계산 포함).
+- 8절 복습문제 10개 전체(자료의 문제가 아님).
 
 외부 1차 자료
 - git.kernel.org stable: v5.4.214 mm/page_alloc.c, mm/filemap.c, mm/page-writeback.c, mm/mmap.c,
@@ -64,4 +107,17 @@
 - seq-write.fio의 내용과 실습에서 쓰는 calclock 종류는 자료에 없어 확인 불가.
 - 실습 환경의 ext4 마운트 옵션, pcp batch 실제 값, 슬라이드 예제를 추적한 정확한 커널 빌드.
 - 손글씨 중 판독이 불확실한 메모(4, 6, 9, 24쪽 일부)는 사용하지 않음.
-- 사이트 통합 검사(npm run check)와 게시는 부모 작업에서 처리. check-post.mjs는 problems 0.
+
+2026-12-01 개정 (문체 개편, 내용 추가·삭제 없음)
+- 목적: 본문이 "수업 자료 요약"이 아니라 기술 설명 글로 읽히도록 함.
+- 본문에서 뺀 것: Drive 폴더·PDF 파일명·쪽수, 절마다 붙은 쪽수 표기, "슬라이드 N쪽"·"필기에는"·"보충:" 표현.
+  쪽수 대응과 필기·보충 구분은 이 파일의 위 항목으로 옮김.
+- 구조: 번호 붙은 H2 21개를 H2 8개(+부록, 참고 자료)와 H3 18개로 묶음. 절 번호가 바뀌었으므로
+  이 글 안의 "N절" 참조는 제목 앵커 링크로 바꿈. 다른 글(9·10·11주차)의 절 번호 참조 13곳도
+  그 글들의 절 구성이 같은 날 바뀌어 "[N주차](...#제목)" 형태의 앵커 링크로 바꿈.
+- 자료의 오기와 과제 요건은 본문 흐름에서 빼 "부록: 수업 자료와 다른 점"에 모음.
+- 결과 표의 "슬라이드의 Total/BDPR time" 열은 ns 원값을 4로 나눈 값으로 바꾸고, 자료의 어림값은 부록에 적음.
+- 대조: 개정 전(2026-11-30 게시본)과 비교해 코드 187줄 중 주석 4줄만 변경(쪽수 제거), 수식 2개·링크 20종·
+  16진수 51종·복습문제 10개 동일. 표는 67행 모두 유지(머리글 4개와 쪽수 열·결과 표 5행 수정).
+  개정 전 문장 503개 중 그대로 남지 않은 171개를 하나씩 확인: 쪽수·파일명 표기 삭제, 표현 변경, 부록 이동 중 하나.
+- 검사: npm run check 통과(오류·경고 0). 빌드된 페이지에서 내부 앵커 링크 39개 모두 연결, 목차 28항목(2단계) 확인.

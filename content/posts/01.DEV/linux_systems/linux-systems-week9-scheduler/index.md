@@ -10,9 +10,9 @@ math: false
 
 CFS의 가중치와 vruntime을 알았다면, 이제 실제 코드가 그 값을 **언제 갱신하고, 언제 태스크를 바꾸는지** 볼 차례다. 태스크가 runnable 집합에 있다는 것, RB tree 안에 있다는 것, 지금 CPU에서 실행한다는 것도 구별해야 한다.
 
-## 1. 태스크의 공정성과 사용자의 공정성
+## 1. 그룹 스케줄링과 sched_entity
 
-*Scheduler (3), 2~4쪽*
+### 태스크의 공정성과 사용자의 공정성
 
 같은 weight의 태스크 5개에 각각 20%를 주면 태스크 관점에서는 공정하다. 하지만 사용자 A가 4개, B가 1개를 실행했다면 사용자별 몫은 80%와 20%다.
 
@@ -26,9 +26,7 @@ CFS의 가중치와 vruntime을 알았다면, 이제 실제 코드가 그 값을
 
 이 구조를 표현하는 공통 단위가 `sched_entity`다. 태스크 자체뿐 아니라 태스크 그룹도 스케줄링 후보가 될 수 있다. Cgroup의 구성과 가중치에 따른 분배이며, 사용자가 다르다는 이유만으로 자동으로 항상 50:50이 되는 것은 아니다.
 
-## 2. sched_entity의 필드
-
-*Scheduler (3), 4~6쪽*
+### sched_entity의 필드
 
 | 필드 | 의미 |
 |---|---|
@@ -51,9 +49,9 @@ CFS의 가중치와 vruntime을 알았다면, 이제 실제 코드가 그 값을
 
 `cfs_rq`와 `my_q`는 방향이 반대다. 그룹 엔티티가 부모 계층에서 다른 후보들과 경쟁하는 큐가 `cfs_rq`이고, 그 그룹 안의 자식 후보들을 담은 큐가 `my_q`다. 예를 들어 상위 큐에서 그룹 A가 선택되면 A의 `my_q`로 내려가 실제로 실행할 자식을 고른다. 같은 엔티티가 상위 단계의 후보이자 하위 단계로 들어가는 입구가 되는 구조다.
 
-## 3. 스케줄링을 요청하는 두 경로
+## 2. 스케줄링 요청: tick, wakeup, sleep
 
-*Scheduler (3), 7~9쪽, 15~20쪽*
+### 스케줄링을 요청하는 두 경로
 
 **주기적 검사**는 timer tick을 이용한다. **이벤트 기반 검사**는 wakeup, sleep, 양보, 우선순위·클래스 변경 등에서 발생한다.
 
@@ -75,9 +73,7 @@ timer interrupt
 
 Timer tick은 현재 실행량을 점검하는 계기이지 “매 tick마다 반드시 다음 태스크로 교체하라”는 명령이 아니다. 아직 실행할 몫이 남았거나 더 적절한 후보가 없다면 같은 태스크가 계속 실행할 수 있다. 반대로 tick 사이에도 태스크가 잠들거나 다른 태스크가 깨어나는 사건 때문에 선택을 다시 해야 할 수 있다.
 
-## 4. scheduler_tick과 update_curr
-
-*Scheduler (3), 10~14쪽*
+### scheduler_tick과 update_curr
 
 `scheduler_tick()`은 현재 CPU의 run queue와 현재 태스크를 얻고, run queue 락 아래에서 시계와 클래스별 tick 처리를 갱신한다.
 
@@ -102,13 +98,9 @@ run queue의 min_vruntime 갱신
 
 예를 들어 이번에 선택될 때 누적 실행량이 20ms였고 현재 23ms라면, 이번 실행 구간에서 쓴 양은 3ms다. 중간 tick에서 시간을 정산하면 `exec_start`는 다음 정산의 시작점으로 이동하지만, 이번 선택의 기준인 `prev_sum_exec_runtime`까지 매 tick마다 바꾸지는 않는다. 그래서 작은 구간을 누적하면서도 이번 차례의 전체 사용량을 계산할 수 있다.
 
-`check_preempt_tick()`은 `sched_slice()`가 계산한 이상적 몫과 이번 실행량을 비교하고, 필요한 경우 `resched_curr()`를 호출한다. 자료의 코드는 핵심 분기만 발췌한 것으로, 실제 구현에는 granularity와 다른 후보의 vruntime을 고려하는 검사도 있다.
+`check_preempt_tick()`은 `sched_slice()`가 계산한 이상적 몫과 이번 실행량을 비교하고, 필요한 경우 `resched_curr()`를 호출한다. 여기서는 핵심 분기만 적었고, 실제 구현에는 granularity와 다른 후보의 vruntime을 고려하는 검사도 있다.
 
 `resched_curr()`는 이미 요청이 있으면 중복 작업을 피한다. 현재 CPU의 태스크에는 `TIF_NEED_RESCHED`와 선점 관련 상태를 설정하고, 원격 CPU를 다루는 경로는 별도 처리가 필요하다.
-
-## 5. Wakeup, Sleep, Preemption enable
-
-*Scheduler (3), 15~21쪽*
 
 ### Wakeup
 
@@ -129,11 +121,12 @@ wake_up_process / wake_up_state
 
 ### Sleep
 
-태스크가 기다려야 할 때는 상태를 바꾸고 CPU를 양보한다. 강의의 `nanosleep` 경로는 `TASK_INTERRUPTIBLE` 설정, 타이머 시작, `schedule()` 계열 호출, 타이머·시그널 확인으로 이어진다.
+태스크가 기다려야 할 때는 상태를 바꾸고 CPU를 양보한다. `nanosleep`을 예로 들면 `TASK_INTERRUPTIBLE` 설정, 타이머 시작, `schedule()` 계열 호출, 타이머·시그널 확인으로 이어진다.
 
 ![nanosleep이 대기 상태와 schedule로 연결되는 코드](./s2-p17.webp)
 
-다른 언어에서도 C의 `sleep`, Python의 `time.sleep`, Java·C#의 `Thread.sleep/Sleep`, R의 `Sys.sleep`, Ruby·Perl·PHP의 `sleep`, MATLAB의 `pause`, SQL의 대기 기능처럼 시간 대기를 표현한다. 다만 언어·런타임마다 단위와 실행 모델이 다르다. 특히 JavaScript의 `setTimeout`은 callback을 예약하는 것이며 현재 스레드를 같은 방식으로 재우는 함수가 아니다.
+> [!NOTE]
+> 다른 언어에서도 C의 `sleep`, Python의 `time.sleep`, Java·C#의 `Thread.sleep/Sleep`, R의 `Sys.sleep`, Ruby·Perl·PHP의 `sleep`, MATLAB의 `pause`, SQL의 대기 기능처럼 시간 대기를 표현한다. 다만 언어·런타임마다 단위와 실행 모델이 다르다. 특히 JavaScript의 `setTimeout`은 callback을 예약하는 것이며 현재 스레드를 같은 방식으로 재우는 함수가 아니다.
 
 ### 선점 금지가 풀릴 때와 인터럽트 반환
 
@@ -143,11 +136,11 @@ wake_up_process / wake_up_state
 
 ![schedule의 반복과 선점 제어](./s2-p21.webp)
 
-## 6. __schedule: 이전 태스크 처리와 다음 태스크 선택
+## 3. 태스크 전환: __schedule과 pick_next_task
 
-*Scheduler (4), 2~4쪽*
+### __schedule: 이전 태스크 처리와 다음 태스크 선택
 
-강의 버전의 `__schedule(bool preempt)`는 현재 CPU의 `rq`, `prev`를 얻고 동기화된 상태에서 다음 작업을 한다.
+여기서 보는 버전의 `__schedule(bool preempt)`는 현재 CPU의 `rq`, `prev`를 얻고 동기화된 상태에서 다음 작업을 한다.
 
 1. 자발적 대기라면 이전 태스크의 상태를 확인한다.
 2. Interruptible 상태에서 처리할 시그널이 있으면 runnable로 되돌릴 수 있다.
@@ -164,9 +157,7 @@ wake_up_process / wake_up_state
 
 전환에는 필요한 레지스터·커널 스택·주소 공간 관리 상태가 포함된다. 같은 주소 공간을 공유하는 스레드끼리의 전환과 서로 다른 프로세스 간 전환은 필요한 MM 처리가 같지 않을 수 있다. 태스크 전환을 “메모리 전체 복사”로 이해하면 안 된다.
 
-## 7. pick_next_task와 그룹 계층 내려가기
-
-*Scheduler (4), 5~8쪽*
+### pick_next_task와 그룹 계층 내려가기
 
 현재 태스크가 fair이고 runnable 태스크가 모두 fair인 경우에는 곧바로 fair 클래스에서 찾는 빠른 경로가 있다. 후보가 없으면 부하 분산을 시도하거나 idle을 고를 수 있다. `RETRY_TASK`가 나오면 클래스 전체를 다시 살핀다.
 
@@ -180,9 +171,9 @@ CFS 내부에서는 엔티티를 골랐다고 반드시 최종 태스크인 것�
 
 전통적인 CFS의 `pick_next_entity()`는 tree의 leftmost와 현재 엔티티를 비교한다. 현재 엔티티는 tree 밖에 있으므로 따로 후보에 포함해야 한다.
 
-## 8. Runnable 집합과 RB tree는 같지 않다
+## 4. CFS run queue와 RB tree
 
-*Scheduler (4), 9~12쪽*
+### Runnable 집합과 RB tree는 같지 않다
 
 이 부분이 코드 읽기의 핵심이다.
 
@@ -210,9 +201,7 @@ A와 B가 runnable이고 A가 현재 실행 중이라면, 회계상 후보는 �
 
 ![vruntime 기준 tree 삽입과 leftmost cache](./s1-p11.webp)
 
-## 9. Enqueue·Dequeue와 상대 vruntime
-
-*Scheduler (4), 13~17쪽*
+### Enqueue·Dequeue와 상대 vruntime
 
 Waking task를 넣는 `enqueue_task_fair()`는 태스크 엔티티에서 부모로 올라간다. 각 계층의 runnable 수와 load를 반영하며 이미 올라간 부모는 중복해서 넣지 않는다.
 
@@ -226,11 +215,9 @@ Dequeue는 sleep, nice·클래스 변경, CPU affinity 변경, migration 등에�
 
 좌표 변환만 단순화하면, 이전 큐의 기준이 100이고 태스크 값이 103일 때 상대값은 3이다. 새 큐의 기준이 500이라면 503으로 놓아 그 큐의 기준보다 3만큼 앞선 관계를 유지한다. 103을 그대로 옮기면 새 큐에서는 지나치게 작은 값처럼 보일 수 있다. 숫자는 원리를 설명하는 예시이며 실제 배치는 해당 경로의 flags와 정책도 따른다.
 
-## 10. CFS 실행 예제: 1ms Tick
+## 5. CFS 실행 예제: 1ms Tick
 
-*Scheduler (4), 18~31쪽*
-
-강의 예제는 period=6ms, tick=1ms이며 태스크 5개가 처음 모두 vruntime=0이라고 가정한다.
+예제는 period=6ms, tick=1ms이며 태스크 5개가 처음 모두 vruntime=0이라고 가정한다.
 
 | 태스크 | nice | weight | 이상적 비율 | 이상적 몫(ms) |
 |---|---:|---:|---:|---:|
@@ -240,8 +227,6 @@ Dequeue는 sleep, nice·클래스 변경, CPU affinity 변경, migration 등에�
 | T4 | 5 | 335 | 약 0.02370 | 약 0.1422 |
 | T5 | 10 | 110 | 약 0.00778 | 약 0.0467 |
 | 합계 | | 14138 | 1 | 6 |
-
-슬라이드는 비율을 먼저 반올림해 곱하므로 마지막 소수 자리가 조금 다르다.
 
 Tick에서 몫 소진을 검사하는 단순화된 예에서는 T1이 5ms, T2가 2ms, 나머지가 각각 1ms 실행한다. 예를 들어 T1은 4ms 시점에는 4.05ms를 넘지 않았고, 다음 tick인 5ms에서 초과가 확인된다.
 
@@ -267,11 +252,13 @@ Tick에서 몫 소진을 검사하는 단순화된 예에서는 T1이 5ms, T2가
 
 ![33ms까지 이어진 CFS 실행 예제](./s1-p31.webp)
 
-이 타임라인은 강의의 조건을 계산한 것이며 최신 커널을 실제로 계측한 결과는 아니다. 고해상도 tick과 세부 선점 검사 등이 달라지면 실행 구간도 달라질 수 있다.
+이 타임라인은 예제의 조건을 계산한 것이며 최신 커널을 실제로 계측한 결과는 아니다. 고해상도 tick과 세부 선점 검사 등이 달라지면 실행 구간도 달라질 수 있다.
 
-## 11. 실습: fio Job 파일 읽기
+## 6. 계측 도구: fio와 calclock
 
-*Practical Class 8, PDF 2~14쪽*
+여기서부터는 실습으로, fio로 I/O workload를 만들고 calclock으로 함수 구간의 시간을 잰다.
+
+### fio Job 파일 읽기
 
 fio는 원하는 I/O 패턴을 여러 프로세스·스레드로 발생시키는 도구다. Job 파일은 workload 조건을 재현할 수 있게 기록한다.
 
@@ -289,7 +276,7 @@ size=1G
 group_reporting
 ```
 
-이것은 강의의 random write 예제다. **과제 8의 요구는 뒤에서 설명하는 sequential write**이므로 그대로 혼동하지 않는다.
+이것은 random write 예제다. **과제의 요구는 [뒤에서 설명하는](#7-과제-pxt4-쓰기-경로-프로파일링) sequential write**이므로 그대로 혼동하지 않는다.
 
 | 설정 | 의미 |
 |---|---|
@@ -316,7 +303,7 @@ Target 파일시스템을 먼저 마운트하고 job을 실행한다. `/mnt/test
 
 결과에서는 읽기·쓰기 구분, bandwidth, IOPS, latency, 총 I/O량, 실행 시간을 함께 확인한다. 고정 4KiB 요청에서는 대략 `BW = IOPS × 4KiB`로 수치 간 일관성을 점검할 수 있다.
 
-### 강의의 측정 조건
+### fio 측정 조건
 
 - Buffered random read/write는 두 번 실행한 뒤 두 번째 결과를 사용한다.
 - `numjobs`는 실습 머신의 CPU 수에 맞춘다.
@@ -326,13 +313,11 @@ Target 파일시스템을 먼저 마운트하고 job을 실행한다. `/mnt/test
 
 이 조건은 수업 비교를 위한 규칙이다. 모든 benchmark의 보편적 규칙은 아니며 cache의 영향이 완전히 사라졌다는 보장도 아니다.
 
-자료의 `verify=meta`는 블록 위치 등의 검증 예다. 현재 fio 문서에서는 deprecated이며 일반 검증 header가 해당 메타데이터를 포함한다. 사용하는 fio 버전과 검증 옵션을 기록하고, 조건을 바꿨다면 변경 내용도 남긴다. [fio 공식 문서](https://fio.readthedocs.io/en/latest/fio_doc.html#verification)
+수업 예제에 나오는 `verify=meta`는 블록 위치 등의 검증 예다. 현재 fio 문서에서는 deprecated이며 일반 검증 header가 해당 메타데이터를 포함한다([fio 공식 문서](https://fio.readthedocs.io/en/latest/fio_doc.html#verification)). 사용하는 fio 버전과 검증 옵션을 기록하고, 조건을 바꿨다면 변경 내용도 남긴다.
 
-## 12. calclock: 호출 구간의 시간을 합산하기
+### calclock: 호출 구간의 시간을 합산하기
 
-*Practical Class 8, PDF 16~31쪽*
-
-계측할 함수 전후에 시각을 저장하고 차이를 구한다. 강의는 `struct timespec`과 `getrawmonotonic()`을 이용하며, `calclock()`에 시작·끝 시각과 누적 시간·횟수의 주소를 전달한다.
+계측할 함수 전후에 시각을 저장하고 차이를 구한다. 실습의 구현은 `struct timespec`과 `getrawmonotonic()`을 이용하며, `calclock()`에 시작·끝 시각과 누적 시간·횟수의 주소를 전달한다.
 
 ```text
 시작 시각 기록
@@ -359,9 +344,9 @@ Target 파일시스템을 먼저 마운트하고 job을 실행한다. `/mnt/test
 
 Makefile에서는 복합 모듈의 객체 목록에 `calclock.o`를 포함해야 한다. Header만 include하고 구현을 링크하지 않으면 호출이 해결되지 않는다.
 
-### API와 측정 의미
+### 시계 API와 측정 의미
 
-현재 커널에서는 `ktime_get_ns()`, `ktime_get_raw_ns()`, `ktime_get_raw_ts64()` 같은 API를 확인한다. 자료에 섞여 있는 `timespec`·`timespec64`는 함수 시그니처에 맞춰 일관되게 사용해야 한다. [Linux timekeeping 문서](https://docs.kernel.org/core-api/timekeeping.html)
+현재 커널에서는 `ktime_get_ns()`, `ktime_get_raw_ns()`, `ktime_get_raw_ts64()` 같은 API를 확인한다([Linux timekeeping 문서](https://docs.kernel.org/core-api/timekeeping.html)). `timespec`·`timespec64`는 함수 시그니처에 맞춰 일관되게 사용해야 한다.
 
 나노초 단위 값을 반환한다는 것은 **정확도가 1ns라는 뜻이 아니다.** 시계 읽기와 계측 코드에도 비용이 있다. 이 구간에 잠들거나 선점된 시간이 있으면 경과 시간에 포함될 수 있으므로 순수 CPU 명령 실행 시간과도 구별한다.
 
@@ -376,13 +361,11 @@ Makefile에서는 복합 모듈의 객체 목록에 `calclock.o`를 포함해야
 
 두 스레드가 동시에 호출을 시작해 각각 10ms 뒤 반환했다면, 두 호출의 누적 구간 시간은 20ms지만 두 작업이 끝날 때까지의 wall-clock은 약 10ms일 수 있다. 반대로 같은 두 호출을 순서대로 실행하면 합계는 여전히 20ms이고 wall-clock도 약 20ms다. 합계만으로 동시 실행 정도를 알 수 없으므로, 비교할 때 지표의 분모와 시간 범위를 함께 적어야 한다.
 
-## 13. 출력과 프로파일링 결과 해석
-
-*Practical Class 8, PDF 32~39쪽*
+### 출력과 프로파일링 결과 해석
 
 측정 구간 안에서 매번 `printk()`하면 로그 비용을 함께 재게 된다. 누적만 수행하고 테스트 종료·모듈 제거 때 보고한다.
 
-강의의 선택 예제는 큰 수를 문자열로 바꾸고 세 자리마다 쉼표를 넣는다. 뒤에서 읽어 임시 역순 문자열에 쉼표를 끼운 뒤 다시 뒤집는 방식이다. 출력 버퍼의 크기와 종료 NUL을 관리해야 한다.
+선택 예제 하나는 큰 수를 문자열로 바꾸고 세 자리마다 쉼표를 넣는다. 뒤에서 읽어 임시 역순 문자열에 쉼표를 끼운 뒤 다시 뒤집는 방식이다. 출력 버퍼의 크기와 종료 NUL을 관리해야 한다.
 
 또 다른 출력 예제는 함수 호출 계층을 들여쓰고 `해당 시간 × 100 / 전체 시간`으로 비율을 계산한다. 분모가 0이면 나눗셈을 피하고, 표시를 위해 원래 측정값을 1로 바꾸지는 않는 편이 낫다.
 
@@ -392,9 +375,7 @@ Makefile에서는 복합 모듈의 객체 목록에 `calclock.o`를 포함해야
 
 단일 호출에서 상위 함수가 10ms 걸렸고 그 안의 하위 호출 하나가 6ms였다면, 둘을 합친 16ms는 실제 총 경과 시간이 아니다. 하위의 6ms가 이미 상위의 10ms에 들어 있다. 다른 중첩이나 겹침이 없다는 조건에서 나머지 4ms를 상위의 다른 작업으로 볼 수 있지만, 여러 스레드의 누적 통계에는 이런 뺄셈도 호출 범위를 맞춘 뒤 적용해야 한다.
 
-## 14. 과제 8: PXT4 쓰기 경로 프로파일링
-
-*Practical Class 8, PDF 40~46쪽*
+## 7. 과제: PXT4 쓰기 경로 프로파일링
 
 측정 대상은 `pxt4/file.c`의 `pxt4_file_write_iter()`다. 기존 구현을 내부 함수로 이름을 바꾸고 원래 이름의 wrapper에서 전후 시간을 재면 여러 return 경로를 놓치기 쉽지 않다.
 
@@ -409,7 +390,7 @@ Makefile에서는 복합 모듈의 객체 목록에 `calclock.o`를 포함해야
 | `direct` | `0` |
 | 블록 크기 | `4K` |
 | `numjobs` | 실습 머신 CPU 수 |
-| 전체 크기 | RAM의 약 3배; 공간 제약 시 자료의 예외 조건 기록 |
+| 전체 크기 | RAM의 약 3배; 공간 제약 시 예외 조건 기록 |
 | 계측 위치 | `pxt4_file_write_iter()` |
 | 출력 위치 | `pxt4_exit_fs()` |
 
@@ -430,7 +411,7 @@ size=3G
 group_reporting
 ```
 
-자료의 과제 예제에는 `verify=meta`도 포함된다. 재현 시 설치 버전이 지원하는지 확인하고, 검증 옵션의 변경 여부와 readback 단계 유무를 결과에 명시한다.
+과제의 job 예제에는 `verify=meta`도 포함된다. 재현 시 설치 버전이 지원하는지 확인하고, 검증 옵션의 변경 여부와 readback 단계 유무를 결과에 명시한다.
 
 수행 순서는 다음과 같다.
 
@@ -442,9 +423,9 @@ group_reporting
 
 Buffered write의 함수 반환은 데이터가 저장장치에 영구 반영되었다는 뜻이 아니다. 이 계측은 **해당 파일 쓰기 함수 구간의 경과 시간**이며, 전체 장치 flush 완료 시간과 같지 않다.
 
-제출 PDF에는 실제 fio script 화면과 profiling 결과 화면, 이름·학번을 넣는다. 결과 해석을 위해 RAM·CPU·커널·fio 버전, 대상 mount, job별 크기와 총 크기도 함께 기록하면 좋다.
+결과 해석을 위해 RAM·CPU·커널·fio 버전, 대상 mount, job별 크기와 총 크기도 함께 기록하면 좋다.
 
-## 15. 복습문제
+## 8. 복습문제
 
 해설을 보기 전에 각 질문에 짧게 답해 보자.
 
@@ -496,9 +477,16 @@ Weight가 110이므로 1×1024/110으로 정규화된다. 실제 실행 시간�
 
 </details>
 
+## 부록: 수업 자료와 다른 점
+
+이 글은 수업 자료의 예제와 순서를 따랐지만 몇 군데는 자료와 다르게 적었다. 자료를 옆에 두고 볼 때 헷갈리지 않도록 모아 둔다.
+
+- **`check_preempt_tick()` 코드.** 자료의 코드는 핵심 분기만 발췌한 것이다. 실제 구현에는 [본문](#scheduler_tick과-update_curr)에 적은 대로 granularity와 다른 후보의 vruntime을 고려하는 검사도 있다.
+- **이상적 몫의 소수 자리.** 자료는 비율을 먼저 반올림해 곱하므로 [실행 예제](#5-cfs-실행-예제-1ms-tick)의 이상적 몫 표와 마지막 소수 자리가 조금 다르다.
+- **`timespec`과 `timespec64`.** 자료에는 두 타입이 섞여 있다. 본문에 적은 대로 함수 시그니처에 맞춰 일관되게 사용해야 한다.
+- **실습·과제 번호.** 자료에서 [6절](#6-계측-도구-fio와-calclock)의 실습은 Practical Class 8, [7절](#7-과제-pxt4-쓰기-경로-프로파일링)의 과제는 과제 8로 번호가 붙어 있다.
+- **과제 제출.** 제출 PDF에는 실제 fio script 화면과 profiling 결과 화면, 이름·학번을 넣는다.
+
 ## 참고 자료
 
-중앙대학교 리눅스 시스템 응용 설계, 손용석 교수, Systems and Storage Lab.
-
-- 수업 자료: `7. Scheduler (3).pdf`, `7. Scheduler (4).pdf`.
-- 실습·과제 자료: `[Practical Class 8] fio+calclock.pdf`. 실습 부분의 쪽수는 PDF 순서 기준이다.
+중앙대학교 리눅스 시스템 응용 설계(손용석 교수, Systems and Storage Lab)의 강의와 실습 자료를 바탕으로 정리했다.
