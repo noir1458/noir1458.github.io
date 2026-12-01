@@ -11,9 +11,9 @@ math: false
 
 여러 실행 흐름이 같은 데이터를 수정할 때는 한 줄짜리 코드도 예상과 다른 결과를 만든다. 동기화의 출발점은 **공유 데이터에 대한 연산이 어느 지점에서 끼어들 수 있는지** 찾는 것이다.
 
-## 1. Shared resource와 Critical section
+## 1. 경쟁 조건과 임계 구역
 
-*Synchronization (1), 2~6쪽*
+### Shared resource와 Critical section
 
 공유 자원은 둘 이상의 실행 흐름이 접근하는 대상이다. 같은 프로세스의 스레드는 전역 변수와 힙 객체를 공유한다. 다른 프로세스도 공유 메모리를 매핑하면 같은 데이터를 읽고 쓸 수 있다.
 
@@ -34,9 +34,7 @@ remainder section   나머지 작업
 
 임계 구역의 경계는 지키려는 조건에서 정한다. 예를 들어 큐에 항목을 넣고 개수도 증가시켜야 한다면, 두 변경 사이를 다른 실행 흐름이 관찰해 “목록에는 있는데 개수는 0”인 상태를 사용하지 못하게 해야 한다. 단순히 마지막 대입문 하나를 보호하는 것보다 목록과 개수를 함께 일관되게 갱신하는 범위가 중요하다.
 
-## 2. i++가 원자적이지 않은 이유
-
-*Synchronization (1), 7~9쪽*
+### i++가 원자적이지 않은 이유
 
 `i++`는 개념적으로 읽기, 계산, 쓰기의 세 단계다. 기계어 한 줄처럼 보이는 연산도 다른 CPU에 대한 원자성이 자동으로 보장되는 것은 아니다.
 
@@ -63,11 +61,10 @@ store register → i
 
 `volatile`은 이런 read-modify-write를 하나의 원자적 연산으로 바꿔 주지 않는다. 단순히 소스 한 줄을 보호하는 것이 아니라, 공유 상태의 불변식을 깨뜨릴 수 있는 전체 연산을 보호해야 한다.
 
-이 시간선은 경쟁이 생기는 원리를 보여 주는 모형이다. 사용자 공간의 일반 C 코드에서 동기화 없이 같은 변수를 동시에 읽고 쓰면 언어 수준의 data race가 되어 동작 자체가 정의되지 않을 수 있다. 따라서 실제 실행 결과가 항상 8 또는 9 중 하나라고 보장하는 예제로 읽지는 않는다. 핵심은 서로의 갱신을 보존하도록 적절한 동기화 연산을 사용해야 한다는 점이다. [C11 초안 N1570 §5.1.2.4](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
+> [!NOTE]
+> 이 시간선은 경쟁이 생기는 원리를 보여 주는 모형이다. 사용자 공간의 일반 C 코드에서 동기화 없이 같은 변수를 동시에 읽고 쓰면 언어 수준의 data race가 되어 동작 자체가 정의되지 않을 수 있다([C11 초안 N1570 §5.1.2.4](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)). 따라서 실제 실행 결과가 항상 8 또는 9 중 하나라고 보장하는 예제로 읽지는 않는다. 핵심은 서로의 갱신을 보존하도록 적절한 동기화 연산을 사용해야 한다는 점이다.
 
-## 3. 커널에서 실행이 끼어드는 세 가지 경우
-
-*Synchronization (1), 10~14쪽*
+### 커널에서 실행이 끼어드는 세 가지 경우
 
 장치 드라이버의 큐를 생각해 보자. 인터럽트 핸들러는 큐에 항목을 넣고, `read()` 경로는 길이를 확인하고 메모리를 확보한 다음 항목을 꺼낸다. 길이를 확인한 시점과 실제 접근 시점 사이에 큐가 바뀌면 앞에서 계산한 조건이 더 이상 맞지 않을 수 있다.
 
@@ -89,9 +86,9 @@ store register → i
 
 한 코어에서는 A가 작업을 끝내기 전에 B가 끼어들어도 경쟁이 생기고, 여러 코어에서는 A와 B가 실제로 같은 순간에 접근할 수도 있다. 그래서 동기화 방법을 정할 때는 코어 수만 보지 말고 “이 자료에 접근할 수 있는 실행 경로가 무엇인가”를 먼저 찾아야 한다. 태스크끼리만 공유하는지, ISR도 접근하는지에 따라 필요한 보호가 달라진다.
 
-## 4. Preemption 제어
+## 2. 선점과 인터럽트 제어
 
-*Synchronization (2), 2~5쪽*
+### Preemption 제어
 
 `preempt_disable()`은 현재 CPU에서 태스크 선점을 막고, `preempt_enable()`은 대응하는 선점 금지 범위를 끝낸다. 중첩 호출을 다루기 위해 단순 Boolean 대신 카운터를 이용한다.
 
@@ -103,15 +100,13 @@ store register → i
 바깥 preempt_enable:    count = 0
 ```
 
-선점을 다시 허용할 때 재스케줄링이 필요한지도 확인할 수 있다. 강의의 `preempt_enable_no_resched()`는 재스케줄링 검사를 바로 수행하지 않는 경로를 보여 준다. `preempt_count`의 저장 위치와 매크로 세부 구현은 커널 버전·아키텍처에 따라 달라진다.
+선점을 다시 허용할 때 재스케줄링이 필요한지도 확인할 수 있다. `preempt_enable_no_resched()`는 재스케줄링 검사를 바로 수행하지 않는 경로를 보여 준다. `preempt_count`의 저장 위치와 매크로 세부 구현은 커널 버전·아키텍처에 따라 달라진다.
 
 ![선점 카운터와 preempt_disable·enable의 구현](./s1-p04.webp)
 
 **선점 금지는 인터럽트 금지가 아니다.** ISR이 같은 자료를 수정하거나 다른 CPU가 접근하는 문제는 별도로 해결해야 한다.
 
-## 5. Interrupt 제어
-
-*Synchronization (2), 6~8쪽*
+### Interrupt 제어
 
 `local_irq_disable()`과 `local_irq_enable()`은 현재 CPU의 일반적인 마스킹 가능한 인터럽트를 제어한다. 이미 인터럽트가 꺼진 문맥에서도 호출될 수 있다면 무조건 enable로 끝내면 안 된다.
 
@@ -128,9 +123,9 @@ local_irq_restore(flags);
 
 여기서 `local`이 중요하다. 다른 CPU의 인터럽트나 메모리 접근까지 막는 전역 잠금이 아니다. 선점·인터럽트 제어는 CPU 내부의 실행 관계를 다루고, CPU 사이의 경쟁에는 원자적 연산이나 락이 필요하다.
 
-## 6. Atomic operation
+## 3. 원자적 연산과 락
 
-*Synchronization (2), 9~17쪽*
+### Atomic operation: atomic_t와 비트 연산
 
 원자적 연산은 다른 참여자가 중간 상태를 관찰해 연산을 끼워 넣지 못하도록 수행하는 연산이다. 핵심은 계산 속도가 빠르다는 것이 아니라 **공유 값에 대한 읽기·변경·쓰기가 하나의 단위로 보인다**는 점이다.
 
@@ -151,9 +146,9 @@ atomic_inc(&counter);       /* 이제 7 */
 | `atomic_add_return`, `atomic_sub_return` | 연산 후 값 반환 |
 | `atomic64_*` | 64비트 정수에 대응하는 연산 |
 
-![강의의 atomic 정수 연산 목록](./s1-p15.webp)
+![atomic 정수 연산 목록](./s1-p15.webp)
 
-커널의 `atomic_t`는 `int`, `atomic64_t`는 `s64`, `atomic_long_t`는 `long`을 기반으로 한다. **각 연산 하나의 원자성과 여러 연산을 묶은 일관성은 다르다.** `atomic_read()` 후 조건을 검사하고 `atomic_set()`하는 전체 구간이 자동으로 원자적이 되는 것은 아니다. API마다 메모리 순서 보장도 구분해야 한다. [Linux atomic types 문서](https://docs.kernel.org/core-api/wrappers/atomic_t.html)
+커널의 `atomic_t`는 `int`, `atomic64_t`는 `s64`, `atomic_long_t`는 `long`을 기반으로 한다. **각 연산 하나의 원자성과 여러 연산을 묶은 일관성은 다르다.** `atomic_read()` 후 조건을 검사하고 `atomic_set()`하는 전체 구간이 자동으로 원자적이 되는 것은 아니다. API마다 메모리 순서 보장도 구분해야 한다([Linux atomic types 문서](https://docs.kernel.org/core-api/wrappers/atomic_t.html)).
 
 예를 들어 남은 슬롯이 1일 때 두 태스크가 각각 값을 읽고 “1보다 크거나 같으니 사용 가능하다”고 판단할 수 있다. 뒤의 감소 연산만 원자적으로 만들어도 두 태스크가 모두 진입하는 문제는 남는다. 자원이 있는지 확인하는 조건과 실제로 차지하는 변경을 하나의 동기화된 절차로 묶어야 한다. 단일 카운터 증가와 조건부 자원 획득이 다른 문제인 이유다.
 
@@ -167,11 +162,9 @@ atomic_inc(&counter);       /* 이제 7 */
 
 ![비트 단위 원자적 연산 목록](./s1-p17.webp)
 
-## 7. x86 atomic_add 코드 읽기
+### x86 atomic_add 코드 읽기
 
-*Synchronization (2), 12~14쪽*
-
-강의는 x86의 잠금 접두어가 붙은 덧셈으로 원자적 갱신을 설명한다.
+x86의 `atomic_add`는 잠금 접두어가 붙은 덧셈으로 원자적 갱신을 구현한다.
 
 ```c
 asm volatile(LOCK_PREFIX "addl %1,%0"
@@ -190,11 +183,9 @@ asm volatile(LOCK_PREFIX "addl %1,%0"
 
 LOCK 동작을 모든 경우 “전체 버스를 잠근다”로만 이해하면 부정확하다. 일반적인 캐시 가능한 메모리에서는 캐시 일관성 메커니즘을 통해 다른 코어와 원자적 접근을 조정한다.
 
-## 8. Fetch-and-add, Test-and-set, CAS
+### Fetch-and-add, Test-and-set, CAS
 
-*Synchronization (2), 18~23쪽*
-
-강의의 GCC `__sync_*` 예제는 **반환값이 변경 전 값**이라는 공통점을 가진다.
+아래 GCC `__sync_*` 예제는 **반환값이 변경 전 값**이라는 공통점을 가진다.
 
 | 연산 | 호출 전 | 호출 | 반환값 | 호출 후 |
 |---|---:|---|---:|---:|
@@ -215,19 +206,18 @@ while (__sync_val_compare_and_swap(&held, 0, 1) != 0) {
 }
 ```
 
-처음 `held=0`이면 1로 바꾸고 0을 반환하므로 반복문에서 빠져나온다. 이미 1이면 1을 반환하고 계속 반복한다. **아무도 0으로 돌려놓지 않으면 끝나지 않는다.** 강의의 두 번째 반복문이 계속 출력되는 이유도 여기에 있다.
+처음 `held=0`이면 1로 바꾸고 0을 반환하므로 반복문에서 빠져나온다. 이미 1이면 1을 반환하고 계속 반복한다. **아무도 0으로 돌려놓지 않으면 끝나지 않는다.** 아래 예제의 두 번째 반복문이 계속 출력되는 이유도 여기에 있다.
 
 ![CAS를 반복했을 때 종료 여부가 달라지는 예제](./s1-p23.webp)
 
-`__sync_*`는 기존 코드의 의미를 이해하기 위한 API다. GCC는 새 코드에 메모리 모델을 지정하는 `__atomic_*` 사용을 권한다. 또한 `__sync_lock_test_and_set`의 acquire와 `__sync_lock_release`의 release 의미를 구분해야 한다. [GCC atomic built-ins](https://gcc.gnu.org/onlinedocs/gcc/_005f_005fsync-Builtins.html)
+> [!NOTE]
+> `__sync_*`는 기존 코드의 의미를 이해하기 위한 API다. GCC는 새 코드에 메모리 모델을 지정하는 `__atomic_*` 사용을 권한다. 또한 `__sync_lock_test_and_set`의 acquire와 `__sync_lock_release`의 release 의미를 구분해야 한다([GCC atomic built-ins](https://gcc.gnu.org/onlinedocs/gcc/_005f_005fsync-Builtins.html)).
 
-## 9. 원자적 연산으로 락 만들기
-
-*Synchronization (2), 24~25쪽*
+### 원자적 연산으로 락 만들기
 
 단순 spinlock은 lock 값을 0에서 1로 바꾸는 데 성공한 실행 흐름만 진입하도록 한다. 대기자는 반복 검사하며 CPU를 사용한다. 해제는 임계 구역의 쓰기가 다음 소유자에게 올바른 순서로 보이도록 해야 한다.
 
-강의와 같은 GCC built-in 계열로 표현하면 다음 구조다. 커널 실습에서는 직접 만든 락보다 커널이 제공하는 `spinlock_t`를 쓰는 편이 적절하다.
+앞의 예제와 같은 GCC built-in 계열로 표현하면 다음 구조다. 커널 실습에서는 직접 만든 락보다 커널이 제공하는 `spinlock_t`를 쓰는 편이 적절하다.
 
 ```c
 /* GCC built-in 동작을 설명하는 예 */
@@ -260,9 +250,9 @@ owner를 1 증가시키며 해제
 
 예를 들어 `owner=7`, `next=8`이면 7번이 현재 차례이고, 새로 온 태스크는 8번을 받은 뒤 `next`를 9로 올린다. 8번 태스크가 기다리는 대상은 `next`가 아니라 `owner`다. 7번이 해제하면서 `owner`를 8로 바꿔야 진입할 수 있다. 번호 발급과 입장 허용을 서로 다른 값으로 관리하는 구조다.
 
-## 10. 실습: EXT4를 PXT4 모듈로 분리하기
+## 4. 실습: PXT4 파일시스템 모듈
 
-*Practical Class 5, 2~19쪽*
+### EXT4를 PXT4 모듈로 분리하기
 
 커널 모듈은 실행 중인 커널에 적재하고 제거할 수 있는 코드다. 파일시스템을 외부 모듈로 만들면 수정할 때마다 전체 커널을 다시 빌드하지 않고 해당 모듈을 교체할 수 있다.
 
@@ -317,9 +307,7 @@ lsmod
 
 `invalid module format`이면 실행 커널과 빌드 대상, 설정·심볼 버전이 맞는지 `uname -r`, 빌드 경로, `dmesg`를 확인한다. `Unknown symbol`은 의존 모듈 적재와 심볼 이름·내보내기·버전 정보를 점검한다.
 
-## 11. 실습: 새 디스크와 마운트
-
-*Practical Class 5-b, 3~10쪽; Practical Class 5, 18~19쪽*
+### 새 디스크와 마운트
 
 VirtualBox에서 VM을 끈 다음 Virtual Media Manager로 새 가상 디스크를 만들고, VM Settings → Storage에서 연결한다. VM을 부팅한 뒤 `sudo fdisk -l`이나 `lsblk`로 새 장치를 구별한다.
 
@@ -345,9 +333,7 @@ sudo rmmod pxt4
 sudo rmmod jbd3
 ```
 
-## 12. 함수 포인터와 파일시스템의 간접 호출
-
-*Practical Class 5, 20~31쪽*
+### 함수 포인터와 파일시스템의 간접 호출
 
 함수 포인터는 실행할 함수의 주소를 저장한다. 같은 호출 표현식으로도 실행 시점에 연결된 함수가 달라질 수 있다.
 
@@ -361,7 +347,7 @@ func_ptr(10);
 
 `void (*func_ptr)(int)`는 함수 포인터지만, `void *func_ptr(int)`는 `void *`를 반환하는 함수 선언이다. 괄호의 위치가 의미를 바꾼다. 초기화에서 `func`와 `&func`는 모두 사용할 수 있다.
 
-파일시스템에서는 연산 표에 함수를 연결한다. 강의 버전의 `address_space_operations`는 `write_begin`, `write_end` 등을 갖고, EXT4·EXT2·FAT가 각각 구현 함수를 넣는다.
+파일시스템에서는 연산 표에 함수를 연결한다. 수업에서 다루는 커널 버전의 `address_space_operations`는 `write_begin`, `write_end` 등을 갖고, EXT4·EXT2·FAT가 각각 구현 함수를 넣는다.
 
 ![파일시스템별 address_space_operations의 함수 연결](./s4-p28.webp)
 
@@ -385,13 +371,11 @@ generic_perform_write(file, ...)
 
 다만 실제 동시 실행에서는 `NULL` 대입만으로 안전한 unload가 보장되지 않는다. 이미 포인터를 읽었거나 함수 안에 있는 호출자가 끝날 때까지 기다리는 수명 관리도 필요하다.
 
-## 13. 과제 5: Kernel Module
+### 과제: 간단한 모듈과 PXT4 마운트
 
-*Practical Class 5, 32~35쪽*
+과제 5(Kernel Module)는 두 부분이다. 첫째는 “simple module” 메시지를 출력하는 간단한 모듈, 둘째는 JBD3·PXT4 파일시스템 모듈을 만들고 실제 장치에 마운트하는 작업이다.
 
-과제는 두 부분이다. 첫째는 “simple module” 메시지를 출력하는 간단한 모듈, 둘째는 JBD3·PXT4 파일시스템 모듈을 만들고 실제 장치에 마운트하는 작업이다.
-
-간단한 모듈은 [4주차의 외부 모듈 골격](/posts/linux-systems-week4-process-and-thread/)에서 스레드 생성 부분 없이 시작할 수 있다. 아래는 과제 요구를 구현 단계에 연결한 보충이며 실행 결과가 아니다.
+간단한 모듈은 [4주차의 외부 모듈 골격](/posts/linux-systems-week4-process-and-thread/)에서 스레드 생성 부분 없이 시작할 수 있다. 아래 네 단계는 과제 요구를 구현 단계에 연결한 것이며 실행 결과가 아니다.
 
 1. `simple_module.c`에 모듈·초기화용 헤더를 포함하고, `int`를 반환하는 초기화 함수와 `void` 종료 함수를 작성한다. 초기화 함수에서 `pr_info("simple module\n")`로 메시지를 남기고 성공 시 0을 반환한다.
 2. `module_init()`·`module_exit()`로 두 함수를 등록하고 모듈의 라이선스 정보를 선언한다. 종료 함수에는 필요하면 해제 메시지를 둔다.
@@ -400,15 +384,15 @@ generic_perform_write(file, ...)
 
 `insmod` 성공과 메시지 출력까지 확인하는 것이 첫 부분이고, 아래의 파일시스템 적재·마운트는 두 번째 부분의 증거다. 모듈의 `printk`·`pr_info` 출력은 사용자 프로그램의 터미널 표준 출력과 구별한다.
 
-제출 PDF에는 최소 다음 세 화면이 필요하다.
+확인할 화면은 최소 다음 세 가지다.
 
 1. 간단한 모듈이 출력한 메시지를 확인하는 `dmesg` 화면.
 2. JBD3·PXT4 적재 후 `lsmod | grep pxt4` 결과.
 3. 실습용 장치를 포맷하고 마운트한 뒤 `mount -l | grep pxt4` 결과.
 
-이름·학번도 포함한다. VirtualBox에서는 추가 가상 디스크, 네이티브 Linux에서는 별도 USB 같은 실습용 장치를 활용할 수 있다. 결과에서 확인할 것은 각각 **코드 실행, 모듈 적재, 파일시스템 연결**이다.
+VirtualBox에서는 추가 가상 디스크, 네이티브 Linux에서는 별도 USB 같은 실습용 장치를 활용할 수 있다. 결과에서 확인할 것은 각각 **코드 실행, 모듈 적재, 파일시스템 연결**이다.
 
-## 14. 복습문제
+## 5. 복습문제
 
 해설을 보기 전에 각 질문에 짧게 답해 보자.
 
@@ -460,9 +444,13 @@ PXT4가 JBD3의 저널링 심볼에 의존하기 때문이다. 빌드에는 심�
 
 </details>
 
+## 부록: 수업 자료와 다른 점
+
+수업 자료를 옆에 두고 볼 때 필요한 사항을 모아 둔다.
+
+- **과제의 구현 단계.** [간단한 모듈의 네 단계](#과제-간단한-모듈과-pxt4-마운트)는 과제 요구를 구현 단계에 연결해 덧붙인 보충이다.
+- **과제 제출.** 제출 PDF에는 최소 본문의 세 화면이 필요하고, 이름·학번도 포함한다.
+
 ## 참고 자료
 
-중앙대학교 리눅스 시스템 응용 설계, 손용석 교수, Systems and Storage Lab.
-
-- 수업 자료: `6. Synchronization (1).pdf`, `6. synchronization (2).pdf`.
-- 실습 자료: `[Practical Class 5] Making a File System Module.pdf`, `[Practical Class 5-b] Creating a new virtual hard disk for VirtualBox.pdf`.
+중앙대학교 리눅스 시스템 응용 설계(손용석 교수, Systems and Storage Lab) 5주차 강의와 실습을 바탕으로 정리했다.

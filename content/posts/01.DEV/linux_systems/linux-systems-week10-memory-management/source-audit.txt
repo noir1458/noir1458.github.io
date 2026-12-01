@@ -1,3 +1,96 @@
+검토일: 2026-11-17, 2026-11-18 (Asia/Seoul)
+개정일: 2026-12-01 (본문 문체 개편. 아래 "2026-12-01 개정" 참고)
+대상 글: linux-systems-week10-memory-management
+
+읽은 자료 (Drive 2026-2/리눅스응용설계/week10. 개정 전 본문 "참고 자료"와 절별 출처 표기에 적혀 있던 것)
+1. Memory Management [Overview].pdf (강의). 본문이 쪽수를 표기한 범위는 2-30쪽.
+   전체 쪽수는 본문에 적혀 있지 않았음. 2026-11-18 기록은 1-30쪽 추출 텍스트로 대조했다고 적음.
+2. Memory Management [Overview]_note.pdf (같은 강의의 필기본).
+3. [Practical Class 9] vruntime_practice.pdf, 1-12쪽 (Assignment-9 포함).
+4. cpu_hog.c (별도 제공 실습 프로그램).
+2026-12-01 개정에서는 Drive와 PDF를 다시 열지 않음. 개정 전 본문 텍스트와 첨부 그림만 사용.
+
+자료 쪽수 -> 본문 위치 (2026-12-01 개정 뒤의 제목 기준. 본문에는 쪽수를 적지 않음)
+강의 PDF (Memory Management [Overview].pdf)
+   2쪽        -> 1. > Memory hierarchy
+   3-5쪽      -> 1. > Shared memory와 UMA
+   6-7쪽      -> 1. > NUMA: 물리적 분산, 논리적 공유
+   8-9쪽      -> 2. > Node → Zone → Page, 2. > 페이지 크기의 trade-off
+   10쪽       -> 2. > Node 관리: pg_data_t, 2. > LRU와 hot·cold
+   12쪽       -> 2. > Zone 종류와 DMA
+   13-14쪽    -> 3. > Zone 구조와 Watermark, 3. > Reclaim은 항상 swap-out인가?
+   15-18쪽    -> 3. > Zonelist: 할당 후보의 탐색 순서
+   19-22쪽    -> 3. > Zonelist 출력 읽기
+   23-24쪽    -> 4. > /proc/buddyinfo: 페이지 수가 아니라 블록 수
+   25-26쪽    -> 4. > External·Internal fragmentation
+   27-29쪽    -> 4. > Buddy allocator와 Slab allocator, 4. > 해제와 병합, 4. > Buddy merge와 Compaction의 차이
+   30쪽       -> 4. > Order 안의 Migration type
+   1, 11쪽    -> 개정 전 본문에 대응 표기가 없던 쪽.
+   (쪽 없음)  -> "5. 메모리 요청을 한 흐름으로 연결하기"는 종합. 개정 전에도 쪽수 표기가 없었음.
+실습 PDF ([Practical Class 9] vruntime_practice.pdf)
+   1-7쪽      -> 6. 실습: vruntime을 멈추면 공정성은 어떻게 되는가? (첫 H3 앞의 도입부)
+   5-6쪽      -> 6. > 이름으로 태스크를 구별하기 (변경 코드 발췌는 6쪽)
+   3-4, 7쪽   -> 6. > 재스케줄링 요청과 context switch는 다르다
+   8쪽        -> 6. > 빌드 기준: Linux v5.15
+   9쪽 + cpu_hog.c -> 6. > cpu_hog.c는 무엇을 측정하는가?
+   9-10쪽     -> 6. > 같은 CPU에서 Test A와 Test B 비교하기
+   10, 12쪽   -> 6. > 무엇을 두 번 읽어 비교할까?
+   (쪽 없음)  -> "6. > 누적 share와 동시 실행 구간을 혼동하지 않기". 개정 전에도 쪽수 표기가 없었음.
+   11-12쪽    -> 6. > 과제에서 확인할 결과, 그리고 부록의 "과제" 항목
+첨부 그림 (17개, 모두 강의 PDF의 슬라이드. 파일 이름의 번호가 위 표의 쪽수 범위와 일치)
+   s2-p02, p04, p06, p07, p08, p10, p12, p13, p14, p16, p18, p22, p24, p26, p27, p29, p30.webp
+
+필기에서 온 내용 (개정 전 본문이 "필기의/필기에는"이라고 밝혔던 것. 본문에는 출처 표기 없이 문장으로 둠)
+- LLC = Last-Level Cache (1. > Memory hierarchy).
+- "CPU를 늘리면 같은 버스가 포화된다" (1. > Shared memory와 UMA).
+- 설명을 단순화해 CPU=node=socket으로 연결한 부분 (1. > NUMA). 본문은 1:1이 아니라는 점을 따로 적음.
+- 메타데이터도 메모리를 소비한다는 강조 (2. > 페이지 크기의 trade-off).
+- hot·cold와 LRU, 코어별 관리 아이디어 (2. > LRU와 hot·cold).
+- "요즘 DMA 영역을 쓰지 않는다" (2. > Zone 종류와 DMA). 본문은 특정 실습 환경의 맥락으로 읽도록 적음.
+- 필기 일부의 dirty page 비율 (3. > Zone 구조와 Watermark). watermark와 다른 개념이라고 적음.
+- "kswapd가 따라가지 못하면 요청 스레드가 직접 확보한다" (3. > Reclaim은 항상 swap-out인가?).
+
+강의·실습 자료에서 왔다고 본문이 밝혔던 내용 (개정에서 "강의는/자료는/수업의" 표기만 뺌)
+- UMA를 하나의 메모리 버스로 그린 그림(s2-p04), interconnect의 예 Intel QPI·AMD HyperTransport.
+- 계산의 4KiB 페이지 가정, x86 계열의 zone 경계 표.
+- MAX_NUMNODES=1024, MAX_NR_ZONES=5 (후보 슬롯 5120), MAX_ORDER=11.
+- zonelist 디버깅 절차 5단계와 출력 예(zonelist general 1:Normal = ...). 본문에는 "수업에서 제시된 출력 예"라고 적음.
+- /proc/buddyinfo 예시의 Node 3 Normal order 10 = 755 (s2-p24 그림 안의 값). 본문에는 "수업 예시인 위 그림"이라고 적음.
+- 실습: 약 50:50 / VIP 약 100% 그림(본문에 그림은 없음), comm과 "vip_task" 비교, 버퍼 16바이트,
+  update_curr() 변경 발췌(6쪽), current->comm 사용, v5.15 기준(8쪽)과 준비 절차,
+  배포판 인증서 설정·GCC 버전에 따른 objtool 빌드 문제, Test A/B 실행 절차, CONFIG_SCHED_DEBUG 언급,
+  과제가 요구하는 실제 실험 화면.
+
+강의 자료 범위를 넘어 본문에서 보충한 내용
+- 개정 전 본문이 표시했던 것 (2026-12-01 개정에서 표기를 떼고 본문 문장으로 둠. 부록 "덧붙인 것" 항목에도 적음):
+  "보충 관측 방법:" 두 태스크 공통 구간의 CPU 시간·wall time 증가량 비교(차분 측정),
+  "설명용 계산:" se.sum_exec_runtime 1500ms 증가 / 2초 = 75% (가상 입력, 측정값 아님).
+- 이전 검토 기록에 보충으로 적혀 있는 것 (본문에는 원래부터 표기 없음):
+  /proc/<pid>/sched의 ms 표시와 cpu_hog 출력의 초 단위 구별, SPLIT_NS (v5.15 kernel/sched/debug.c),
+  복습문제 11-15(2026-11-17), 복습문제 16(2026-11-18).
+- 복습문제가 자료의 문제인지 여부는 본문에 적혀 있지 않았음. 부록에 관련 항목을 만들지 않음.
+
+원문의 단순화·불일치 (본문 끝 "부록: 수업 자료와 다른 점"에 모음)
+- 실습 번호: 10주차에 진행했지만 자료 번호는 Practical Class 9 / Assignment-9.
+- 줄여서 적은 설명: 강의의 UMA 단일 버스 그림, 필기의 CPU=node=socket, "요즘 DMA 영역을 쓰지 않는다",
+  필기 일부의 dirty page 비율.
+- 과제 제출 요건: 실제 실험 화면(Test A, Test B, VIP의 /proc/<pid>/sched 두 시점)을 합친 PDF와
+  자료에서 요구하는 제출자 식별 정보. 무엇을 측정하는지는 본문 "과제에서 확인할 결과"에 남김.
+- 자료의 오타나 숫자 불일치는 개정 전 본문에 지적된 것이 없음.
+
+외부 1차 자료
+- 이전 검토에서 대조했다고 기록된 것: Linux v5.15 kernel/sched/fair.c, v5.15 CFS 설계 문서,
+  v5.15 kernel/sched/debug.c (아래 이전 검토 기록 참고).
+- 그 밖의 본문 링크: docs.kernel.org/mm/physical_memory.html, man7 proc_buddyinfo(5),
+  docs.kernel.org/core-api/memory-allocation.html. 이 파일에는 대조 기록이 없고, 2026-12-01 개정에서도 열어 보지 않음.
+
+검증하지 않은 것
+- 커널 빌드, 설치, 부팅, 실제 CPU 실험, 과제 제출은 수행하지 않음. 본문의 명령은 실습 절차를 옮긴 것이고
+  zonelist·buddyinfo 값은 수업 예시, 75%·224KiB·44KiB 등은 계산 예.
+- 2026-12-01 개정에서 npm run check와 빌드는 실행하지 않음(여러 글을 함께 고치는 중이라 일괄 검사에 맡김).
+
+==== 이전 검토 기록 (원문 그대로. 여기의 "N절"은 2026-12-01 개정 전의 절 번호) ====
+
 보완 검토일: 2026-11-17 (Asia/Seoul)
 대상: linux-systems-week10-memory-management
 
@@ -49,8 +142,8 @@
 학습자료 충분성 재검토 및 보완: 2026-11-18 (Asia/Seoul)
 - 이전 보완과 달리 이번에는 Memory Management [Overview].pdf와 _note.pdf의
   1-30쪽 추출 텍스트를 확보하여 기존 메모리 관리 절의 범위와 필기 해석을 대조.
-  원문/필기 추출물: /private/tmp/linux-week10-overview-review.txt,
-  /private/tmp/linux-week10-overview-note-review.txt.
+  원문/필기 추출물: linux-week10-overview-review.txt,
+  linux-week10-overview-note-review.txt.
   기존 첨부 s2-p14.webp, s2-p24.webp, s2-p30.webp의 watermark, buddyinfo,
   migration type 그림도 시각 대조. 새로 PDF 전 페이지를 렌더링했다고 주장하지 않음.
 - Practical9 9-12쪽, 제공 cpu_hog.c 전체 및 앞선 week9의 CFS/tick/현재 엔티티
@@ -63,3 +156,51 @@
   vruntime은 ms 표기여도 실제 CPU 시간이 아님을 명시. 복습문제16 추가.
 - 산술 예시는 가상 입력이며 사용자 측정이나 실제 실행 결과가 아님.
 - publishedAt/slug 유지, updatedAt=2026-11-18. 커널 빌드/부팅/실습은 미수행.
+
+==== 이전 검토 기록 끝 ====
+
+2026-12-01 개정 (문체 개편, 내용 추가·삭제 없음)
+- 목적: 본문이 "수업 자료 요약"이 아니라 기술 설명 글로 읽히도록 함. frontmatter는 그대로(updatedAt 포함).
+- 본문에서 뺀 것: 절마다 붙은 기울임 쪽수 표기 21줄, "강의는/강의의/자료는/자료 N쪽/수업의/필기의/필기에는" 표현,
+  "보충 관측 방법:"·"설명용 계산:" 표기, 참고 자료의 PDF 파일명 3개와 쪽수 범위.
+  쪽수 대응과 필기·강의·보충 구분은 이 파일의 위 항목으로 옮김.
+- 구조: 번호 붙은 H2 16개와 H3 15개를 번호 붙은 H2 7개(+부록, 참고 자료)와 H3 26개로 묶음.
+  개정 전 절 번호 -> 개정 뒤 제목
+     1  -> 1. 메모리 계층과 NUMA > Memory hierarchy
+     2  -> 1. > Shared memory와 UMA
+     3  -> 1. > NUMA: 물리적 분산, 논리적 공유
+     4  -> 2. Node, zone, page: 물리 메모리를 나누는 단위 > Node → Zone → Page (+ 페이지 크기의 trade-off)
+     5  -> 2. > Node 관리: pg_data_t (+ LRU와 hot·cold)
+     6  -> 2. > Zone 종류와 DMA
+     7  -> 3. Watermark와 zonelist: 할당할 zone을 고르는 기준 > Zone 구조와 Watermark (+ Reclaim은 항상 swap-out인가?)
+     8  -> 3. > Zonelist: 할당 후보의 탐색 순서
+     9  -> 3. > Zonelist 출력 읽기
+     10 -> 4. Buddy allocator: 연속 블록과 단편화 > /proc/buddyinfo: 페이지 수가 아니라 블록 수
+     11 -> 4. > External·Internal fragmentation (외부·내부 단편화 소제목은 굵은 머리말로 바꿈)
+     12 -> 4. > Buddy allocator와 Slab allocator (+ 해제와 병합, Buddy merge와 Compaction의 차이)
+     13 -> 4. > Order 안의 Migration type
+     14 -> 5. 메모리 요청을 한 흐름으로 연결하기
+     15 -> 6. 실습: vruntime을 멈추면 공정성은 어떻게 되는가? (H3 8개 유지)
+     16 -> 7. 복습문제
+  제목을 바꾼 H3: "LRU와 필기의 hot·cold" -> "LRU와 hot·cold", "빌드 기준은 이 실습 자료의 v5.15" -> "빌드 기준: Linux v5.15",
+  "과제 제출물의 범위" -> "과제에서 확인할 결과".
+- 이 글 안에는 자기 절 번호를 가리키는 "N절" 참조가 없어 앵커 링크로 바꾼 곳이 없음.
+  다른 글(9·11주차)의 절을 가리키는 링크는 손대지 않음. 다른 글이 이 글을 가리키는
+  "10주차 7/9/10/12/12~13/13절" 참조는 위 대응표로 고쳐야 함(이 개정에서는 다른 글을 고치지 않음).
+- 부록으로 옮긴 것: 실습 번호(Practical Class 9·Assignment-9, 실습 번호 9와 주차 10의 구별),
+  강의·필기의 줄여서 적은 설명 4가지, 보충 관측 방법·계산 예가 덧붙인 것이라는 표시, 과제 제출 요건(화면·PDF·제출자 식별 정보).
+- 문장 뒤에 따로 붙어 있던 링크 4개(physical_memory, proc_buddyinfo(5), memory-allocation, v5.15 debug.c)는
+  문장 끝 괄호 안으로 넣음. debug.c 링크는 같은 문단의 SPLIT_NS 문장 뒤로 옮김. URL은 모두 그대로.
+- 새로 넣은 문장: "수업에서 제시된 출력 예는 다음과 같다."(zonelist 출력 앞. 직접 실행한 결과로 읽히지 않게 함),
+  부록의 도입 문장과 항목 문장, 참고 자료의 출처 한 문장. 기술 내용은 추가하지 않음. Note 상자는 쓰지 않음.
+- 유지한 미실행 표시: "이 글에서 실행한 결과는 아니며"(Test A/B 명령 앞), "커널 빌드·부팅 성공, 실제 측정값,
+  제출 완료 여부를 여기서 새로 확인한 것은 아니다"(과제에서 확인할 결과), "측정값이 아니라 계산 예제"(75% 계산).
+- 대조 (개정 전 본문과 inventory.py·sentences.py로 비교):
+  코드 44줄 동일(변경 0), 수식 블록 0개, 표 63행 동일(머리글 포함 변경 0), 그림 17줄 동일(순서·파일·alt 그대로),
+  링크 27개(25종) 동일, 복습문제 16개 동일, 인라인 코드 146개 -> 144개(빠진 3종은 PDF 파일명),
+  빠진 숫자 5종(19, 23, 25, 27, "9,")은 모두 쪽수 표기와 "Practical Class 9," 줄에서 나온 것,
+  빠진 굵은 글씨 2종은 "보충 관측 방법:", "설명용 계산:" 표기.
+  개정 전 문장 445개 중 그대로 남지 않은 77개를 하나씩 확인: 쪽수 줄 21, 필기 표기 삭제 9, 강의 표기 삭제 8,
+  자료·수업 표기 삭제 13, 링크를 괄호로 넣으며 바뀐 문장 8, 제목 변경 4, 소제목의 굵은 머리말 전환 2,
+  보충 표기 삭제 2, 도입 문단 2, 과제 제출 항목의 부록 이동 1, "이 정리는" -> "이 글은" 1, 참고 자료 6.
+- 검사: 이 개정에서는 npm run check와 빌드를 실행하지 않음. 목차·앵커 렌더링은 일괄 검사에서 확인 필요.
