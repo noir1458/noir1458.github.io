@@ -1,10 +1,11 @@
 ---
-title: 'week14 : EXT4 Metadata와 Disk Layout'
+title: 'week14 : EXT4 Metadata와 Disk Layout, PCP 우회 실습'
 slug: linux-systems-week14-ext4-metadata-and-disk-layout
 publishedAt: '2026-12-02'
+updatedAt: '2026-12-08'
 categories: Linux Systems
-tags: [Linux, FileSystem, EXT4, Superblock, BlockGroup, Inode, Bitmap, 리눅스응용설계]
-description: '2GiB ext4 파티션을 예로 block group과 flex group의 배치, superblock·group descriptor·bitmap·inode table의 내용을 계산과 hexdump 해독으로 확인하고 in-memory 구조와 on-disk 구조의 대응을 정리한다.'
+tags: [Linux, FileSystem, EXT4, Superblock, BlockGroup, Inode, Bitmap, PageAllocation, Buddy, 리눅스응용설계]
+description: '2GiB ext4 파티션을 예로 block group 배치와 superblock·group descriptor·bitmap·inode table의 내용을 계산과 hexdump 해독으로 확인하고 in-memory·on-disk 구조의 대응을 정리한다. 실습에서는 6.6.8 커널의 rmqueue()를 고쳐 order-0 할당이 PCP를 건너뛰게 한다.'
 math: false
 ---
 
@@ -13,6 +14,8 @@ math: false
 이번 글은 ext4가 저장장치에 두는 메타데이터를 다룬다. Superblock, group descriptor, block bitmap, inode bitmap, inode table이 각각 무엇을 담고 어디에 놓이는지를, 4KiB 블록으로 포맷한 2GiB 파티션 하나를 예로 계산한다. 이어서 그 파티션의 블록을 hexdump로 읽어 계산한 값이 디스크에 그대로 적혀 있음을 확인하고, 마지막으로 같은 정보를 커널이 메모리에서 다루는 구조체와 짝짓는다.
 
 구조체와 함수는 실습 커널인 Linux `5.4.214`의 소스를 기준으로 한다. 실습 모듈 pxt4·jbd3는 이 소스의 ext4·jbd2를 이름만 바꾼 것이므로 디스크 형식은 같다. hexdump는 수업에서 제시된 예시 출력이며 이 글에서 장치를 직접 읽어 얻은 값이 아니다. 덤프의 바이트를 해독한 값과 산술은 모두 다시 계산해 확인했다.
+
+글의 끝에는 이번 주 [실습](#6-실습-order-0-할당이-pcp를-건너뛰게-하기)을 붙였다. 실습은 ext4가 아니라 13주차의 page allocator를 다루고, 커널도 5.4.214가 아니라 Linux `6.6.8`이다.
 
 ## 1. 파일시스템과 메타데이터
 
@@ -1065,7 +1068,310 @@ Inode의 `i_block`은 60바이트(`EXT4_N_BLOCKS` 15 × 4바이트)이고, 파�
 
 이 과정에서 읽은 것들이 [1절](#in-memory-구조와-on-disk-구조)의 in-memory 구조로 메모리에 남는다. Superblock은 `ext4_sb_info`로, 각 단계의 inode는 `ext4_inode_info`로, 파일의 내용은 그 inode의 `i_mapping`에 매달린 page cache 페이지로 올라온다. 반대로 새 파일을 만들 때는 inode bitmap에서 0인 비트를 찾아 1로 바꾸고, inode table의 그 칸을 채우고, 디렉터리 블록에 entry를 더하고, 데이터 블록을 할당할 때 block bitmap에서 빈 블록을 찾아 extent에 적는다. 그때마다 group descriptor의 빈 개수가 함께 줄고, 파일시스템 전체의 합계에도 반영된다.
 
-## 6. 복습문제
+## 6. 실습: order-0 할당이 PCP를 건너뛰게 하기
+
+이번 주 실습은 ext4가 아니라 [13주차](/posts/linux-systems-week13-page-allocation-and-dirty-pages/#5-page-allocator의-fastpath)에서 본 page allocator의 fastpath를 다룬다. 커널의 `rmqueue()`를 몇 줄 고쳐서, 태스크 이름이 `page_buddy`인 프로세스의 order-0 요청만 per-CPU page list(PCP)를 건너뛰고 buddy allocator에서 직접 받게 한다. 이름이 `page_normal`인 프로세스는 원래 경로를 그대로 탄다. 같은 프로그램을 두 이름으로 실행하고, 어느 경로로 페이지를 받았는지 커널 로그로 확인한다.
+
+대상은 Linux `6.6.8`, x86-64 Ubuntu VM, 기본 페이지 4KiB다. 12·13주차 실습은 pxt4 모듈만 다시 빌드하면 됐지만 `rmqueue()`는 커널 본체(`mm/page_alloc.c`)에 있다. 그래서 [10주차 실습](/posts/linux-systems-week10-memory-management/#6-실습-vruntime을-멈추면-공정성은-어떻게-되는가)처럼 커널 전체를 빌드해 그 커널로 부팅한다. 순서는 수정 → 빌드 → 부팅 → 실행 → 확인이다.
+
+아래의 원래 코드는 v6.6.8 소스와 대조했다. 실행 결과는 수업 자료에도 측정한 출력이 없고, 이 글에서 수정한 커널을 빌드해 얻은 값도 없다. 그래서 출력은 형식과 읽는 법만 적는다.
+
+### 실험 설계
+
+두 번의 실행에서 달라지는 것은 order-0 요청이 PCP를 건너뛰는지 하나뿐이어야 한다.
+
+| | Test A: `page_normal` | Test B: `page_buddy` |
+|---|---|---|
+| 프로그램 | 같은 C 프로그램, 같은 매핑 크기(64MiB) | 같다 |
+| 태스크 이름 | `prctl(PR_SET_NAME)`으로 `page_normal` | `prctl(PR_SET_NAME)`으로 `page_buddy` |
+| `rmqueue()`의 선택 | 원래대로 PCP를 먼저 시도한다 | order가 0이면 PCP를 건너뛴다 |
+| 로그의 `route` | `pcp` 또는 `buddy` | `buddy` |
+
+CPU, 매핑 크기, 페이지 크기, 커널은 두 실행에서 같게 둔다. 어느 쪽이 빠를 것이라고 미리 정해 두지 않는다. 확인하려는 것은 수정한 대로 경로가 갈렸는가이고, 실행 시간은 그다음이다.
+
+### 첫 쓰기에서 물리 페이지까지
+
+시험 프로그램은 익명 메모리를 `mmap()`으로 잡고 페이지마다 한 번씩 쓴다. 주소 범위가 먼저 생기고 첫 접근에서 물리 페이지가 붙는다는 점은 13주차의 [`malloc()` 예](/posts/linux-systems-week13-page-allocation-and-dirty-pages/#malloc과-brk-주소-범위만-늘어난다)와 같다.
+
+```text
+1. mmap()           가상 주소 범위만 만든다. 물리 페이지는 아직 없다.
+2. 첫 쓰기           매핑이 없는 주소이므로 page fault가 난다.
+3. fault handler    do_anonymous_page()
+4. page allocator   __alloc_pages() → get_page_from_freelist() → rmqueue()
+5. PTE 설치          가상 주소가 물리 프레임에 연결된다.
+```
+
+`mmap()`은 RAM을 바로 할당하지 않는다. 첫 쓰기 한 번이 fault 한 번, 0으로 채운 페이지 한 장, PTE 하나에 해당한다. 그래서 64MiB를 페이지마다 한 번씩 건드리면 `rmqueue()`까지 내려가는 order-0 요청이 페이지 수만큼 생긴다. Fault에서 PTE까지의 코드는 [13주차의 PTE 단계](/posts/linux-systems-week13-page-allocation-and-dirty-pages/#pte-단계-익명-페이지를-만들어-연결한다)에 있다.
+
+### PCP와 buddy: fastpath 안의 두 갈래
+
+`rmqueue()`가 빈 페이지를 얻는 방법은 둘이다.
+
+| | PCP | Buddy |
+|---|---|---|
+| 무엇인가 | CPU마다 두는 작은 빈 페이지 목록 | Zone이 order별로 관리하는 free block 목록 |
+| 특징 | 자기 CPU의 목록에서 꺼내므로 zone 공용 lock의 경합을 피한다. | Order N 블록은 연속한 페이지 `2^N`장이다. 맞는 크기가 없으면 큰 블록을 쪼갠다. |
+| 목록이 비면 | `rmqueue_bulk()`로 buddy에서 여러 장을 가져와 채운다. | 더 큰 order의 블록을 찾는다. |
+
+Buddy가 블록을 쪼개는 모양은 [`expand()`](/posts/linux-systems-week13-page-allocation-and-dirty-pages/#expand-큰-블록을-반으로-쪼갠다)에서 본 그대로다. Order 3 블록 하나로 order-0 요청을 처리하면 한 장을 내주고 4장, 2장, 1장짜리 블록이 각 order의 free list로 돌아간다.
+
+```text
+order 3   [8장]
+             ├─ 4장 → order 2 free list
+             └─ 4장
+                  ├─ 2장 → order 1 free list
+                  └─ 2장
+                       ├─ 1장 → order 0 free list
+                       └─ 1장 → 요청한 쪽으로
+```
+
+두 가지를 구분해 둔다.
+
+- **둘 다 fastpath다.** `get_page_from_freelist()`가 `rmqueue()`로 페이지를 얻으면 그것이 PCP에서 왔든 buddy에서 직접 왔든 fastpath다. 회수, compaction, 재시도를 하는 `__alloc_pages_slowpath()`는 fastpath가 페이지를 얻지 못했을 때만 간다. Buddy에서 받았다는 것이 slowpath에 들어갔다는 뜻은 아니다.
+- **PCP가 비어 buddy에서 채우는 것과 buddy를 직접 쓰는 것은 다르다.** PCP 목록이 비면 PCP 경로 안에서 `rmqueue_bulk()`가 buddy의 페이지를 가져온다. 이 요청은 PCP 경로로 끝난 것이고 이 실습에서도 `pcp`로 기록한다. 직접 할당은 `rmqueue()`가 PCP를 거치지 않고 `rmqueue_buddy()`를 부르는 것이다.
+
+```text
+__alloc_pages()
+  ├─ get_page_from_freelist() → rmqueue()                 fastpath
+  │     ├─ PCP 경로    rmqueue_pcplist()   목록에서 한 장. 비었으면 rmqueue_bulk()로 채운 뒤 한 장
+  │     └─ buddy 경로  rmqueue_buddy()     zone->lock을 잡고 free list에서 직접
+  └─ __alloc_pages_slowpath()                             fastpath가 실패했을 때만
+```
+
+### rmqueue()의 원래 분기
+
+6.6.8의 `rmqueue()`에서 경로를 고르는 부분은 다음과 같다.
+
+```c
+/* 6.6.8 mm/page_alloc.c, rmqueue() */
+    if (likely(pcp_allowed_order(order))) {         /* PCP로 처리하는 order인가 */
+        page = rmqueue_pcplist(preferred_zone, zone, order,
+                               migratetype, alloc_flags);
+        if (likely(page))                           /* 1. PCP 경로에서 얻었으면 끝 */
+            goto out;
+    }
+
+    page = rmqueue_buddy(preferred_zone, zone, order, alloc_flags,
+                         migratetype);              /* 2. 아니면 buddy에서 직접 */
+
+out:
+```
+
+[13주차](/posts/linux-systems-week13-page-allocation-and-dirty-pages/#rmqueue와-per-cpu-page-list)에서 본 5.4.214는 order가 0일 때만 PCP를 썼다. 6.6.8의 조건은 `order == 0`이 아니라 `pcp_allowed_order(order)`다. 이 함수는 order가 `PAGE_ALLOC_COSTLY_ORDER`(3) 이하이면 참이고, THP를 지원하는 커널에서는 order가 `pageblock_order`와 같을 때도 참이다. 작은 order 몇 개도 PCP로 처리한다는 뜻이다.
+
+| order | 페이지 수 | 크기 (4KiB 페이지) |
+|---:|---:|---:|
+| 0 | 1 | 4KiB |
+| 1 | 2 | 8KiB |
+| 2 | 4 | 16KiB |
+| 3 | 8 | 32KiB |
+
+이 실습이 바꾸는 것은 이 가운데 order 0뿐이다.
+
+원래 코드에서도 PCP를 시도한 요청이 buddy로 넘어갈 수 있다. 6.6.8의 `rmqueue_pcplist()`는 이 CPU의 PCP를 `pcp_spin_trylock()`으로 잠그는데, 잠그지 못하면 기다리지 않고 `NULL`을 돌려준다. 소스의 주석은 그 원인으로 병행하는 drain과 IRQ 재진입을 든다. 목록이 비어 `rmqueue_bulk()`를 불렀는데 한 장도 채우지 못한 경우에도 `NULL`이다. 어느 쪽이든 `rmqueue()`는 이어서 `rmqueue_buddy()`를 부른다. `page_normal`의 로그에 `buddy`가 섞일 수 있는 이유다.
+
+### 수정 1: page_buddy만 PCP를 건너뛴다
+
+`rmqueue()`에 변수 둘을 더하고 PCP를 시도하는 조건을 바꾼다.
+
+```c
+/* mm/page_alloc.c, rmqueue() */
+    struct page *page;
+    bool skip_pcp;                                  /* 추가 */
+    const char *route = "buddy";                    /* 추가: 로그에 남길 경로 이름 */
+
+    WARN_ON_ONCE((gfp_flags & __GFP_NOFAIL) && (order > 1));
+
+    skip_pcp = order == 0 &&                        /* 추가: order가 0이고 */
+            !strcmp(current->comm, "page_buddy");   /*       태스크 이름이 page_buddy일 때만 참 */
+
+    if (likely(pcp_allowed_order(order)) && !skip_pcp) {    /* 조건에 && !skip_pcp */
+        page = rmqueue_pcplist(preferred_zone, zone, order,
+                               migratetype, alloc_flags);
+        if (likely(page)) {
+            route = "pcp";                          /* 추가: PCP 경로에서 얻었다 */
+            goto out;
+        }
+    }
+
+    /* 원래의 rmqueue_buddy() 호출은 그대로 둔다 */
+```
+
+- **`current->comm`.** 지금 실행 중인 태스크의 이름이다. NUL을 포함해 16바이트(`TASK_COMM_LEN`)이고, 프로그램을 실행하면 실행 파일 이름이 들어가며 `prctl(PR_SET_NAME)`으로 바꿀 수 있다. 시험 프로그램은 이 이름으로 모드를 고른다. [10주차 실습](/posts/linux-systems-week10-memory-management/#이름으로-태스크를-구별하기)에서 `vip_task`를 가려낸 것과 같은 방법이다.
+- **`skip_pcp`.** Order가 0이고 이름이 `page_buddy`일 때만 참이다. `&&`는 왼쪽이 거짓이면 오른쪽을 계산하지 않으므로 order가 0이 아닌 요청에서는 `strcmp()`를 부르지 않는다.
+- **`route`.** `"buddy"`에서 시작하고 `rmqueue_pcplist()`가 페이지를 돌려줬을 때만 `"pcp"`가 된다. PCP 목록이 비어 buddy에서 채워 온 뒤 꺼낸 페이지도 `rmqueue_pcplist()`가 돌려준 것이므로 `pcp`다.
+- **바꾸는 범위.** 경로를 고르는 조건만 바꾼다. 통계 갱신과 페이지 검사는 `rmqueue_pcplist()`와 `rmqueue_buddy()` 안에 있고 손대지 않는다. 해제 쪽도 그대로여서 `page_buddy`가 돌려주는 페이지는 평소처럼 PCP를 거친다.
+- **용도.** 태스크 이름으로 할당 경로를 가르는 것은 실험을 위한 장치이고 실제 allocator 정책으로 쓸 방식은 아니다.
+
+수정한 뒤 `page_buddy`의 order-0 요청은 한 장마다 `rmqueue_buddy()`에서 `zone->lock`을 잡는다. `page_normal`의 요청은 PCP 목록에서 꺼내고, 목록이 비었을 때 lock을 한 번 잡아 [여러 장을 한꺼번에](/posts/linux-systems-week13-page-allocation-and-dirty-pages/#rmqueue와-per-cpu-page-list) 가져온다.
+
+### 수정 2: 고른 경로를 로그로 남긴다
+
+`out:` 바로 아래에 로그를 넣는다.
+
+```c
+out:
+    if (page && order == 0 &&
+        (!strcmp(current->comm, "page_normal") ||
+         !strcmp(current->comm, "page_buddy")))
+        pr_info_ratelimited(
+            "mmfp: comm=%s order=%u route=%s\n",
+            current->comm, order, route);
+
+    /* 원래 코드는 이 아래에 그대로 둔다 */
+```
+
+할당에 성공했고(`page`가 `NULL`이 아니다) order가 0이며 태스크 이름이 둘 중 하나일 때만 한 줄을 남긴다. 줄의 모양은 `mmfp: comm=page_buddy order=0 route=buddy`다.
+
+`pr_info_ratelimited()`는 같은 자리에서 나오는 메시지의 수를 제한한다. 6.6.8의 기본값은 5초 구간에 10줄이다(`DEFAULT_RATELIMIT_INTERVAL`, `DEFAULT_RATELIMIT_BURST`). 64MiB를 건드리면 order-0 할당이 만 번 넘게 일어나지만 로그에 남는 것은 그 가운데 몇 줄이다. 로그를 읽을 때 다음을 기억한다.
+
+- **로그는 표본이다.** 할당 횟수가 아니므로 `pcp`와 `buddy`가 찍힌 줄 수를 세어 비율로 비교하면 안 된다.
+- **두 모드가 같은 제한을 나눠 쓴다.** 제한 상태는 호출 지점마다 하나이고 두 모드가 같은 지점을 지난다. 한 모드를 실행한 직후에 다른 모드를 실행하면 같은 5초 구간에 걸려 한 줄도 나오지 않을 수 있다. 그때는 몇 초 뒤에 다시 실행한다.
+- **데이터 페이지만 찍히는 것이 아니다.** 조건은 그 이름의 태스크가 실행 중일 때 성공한 order-0 할당이다. 프로그램이 건드린 페이지뿐 아니라 그 과정에서 커널이 받는 page table용 페이지도 order 0이면 같은 줄을 남긴다.
+
+### 커널 빌드와 부팅
+
+VM의 snapshot을 먼저 찍어 두고, 원래 쓰던 커널은 지우지 않는다.
+
+```bash
+tar -xf linux-6.6.8.tar.xz
+cd linux-6.6.8
+cp /boot/config-$(uname -r) .config
+make olddefconfig
+scripts/config --set-str LOCALVERSION "-mmfp"
+scripts/config --disable LOCALVERSION_AUTO
+scripts/config --set-str SYSTEM_TRUSTED_KEYS ""
+scripts/config --set-str SYSTEM_REVOCATION_KEYS ""
+make olddefconfig
+vi mm/page_alloc.c          # 위의 두 수정을 넣는다
+make -s kernelrelease
+make -j$(nproc)
+sudo make modules_install
+sudo make install
+sudo update-grub && sudo reboot
+```
+
+| 명령 | 뜻 |
+|---|---|
+| `cp /boot/config-$(uname -r) .config` | 지금 실행 중인 배포판 커널의 설정을 출발점으로 삼는다. |
+| `make olddefconfig` | 그 설정에 없는 옵션을 기본값으로 채운다. 옵션을 바꾼 뒤 한 번 더 실행해 설정을 정리한다. |
+| `--set-str LOCALVERSION "-mmfp"` | 커널 이름 뒤에 `-mmfp`를 붙여 원래 커널과 구분한다. |
+| `--disable LOCALVERSION_AUTO` | 버전 문자열에 자동으로 붙는 접미사를 끈다. |
+| `--set-str SYSTEM_TRUSTED_KEYS ""`, `SYSTEM_REVOCATION_KEYS ""` | 배포판 설정이 가리키는 인증서 파일을 찾지 않도록 값을 비운다. kernel.org 소스에는 그 파일이 없어서 그대로 두면 빌드가 멈춘다. |
+| `make -s kernelrelease` | 빌드될 커널의 이름을 출력한다. `6.6.8-mmfp`인지 확인한다. |
+| `make -j$(nproc)` | CPU 수만큼 병렬로 빌드한다. |
+| `make modules_install`, `make install` | 모듈과 커널 이미지를 설치한다. |
+| `update-grub`, `reboot` | 부트 메뉴를 갱신하고 재부팅한다. |
+
+재부팅하기 전에 확인할 것은 셋이다. VM snapshot을 찍었는지, 디스크에 여유 공간이 충분한지, 고친 소스를 다시 읽어 봤는지다. 재부팅할 때는 GRUB에서 수정한 커널을 고르고, 부팅한 뒤 `uname -r`이 `6.6.8-mmfp`를 출력하는지 확인한다. 부팅에 실패하면 원래 커널로 부팅해 복구한다.
+
+### 시험 프로그램 page_touch
+
+한 번 컴파일하고 `argv[1]`로 `page_normal`이나 `page_buddy`를 준다.
+
+```c
+/* page_touch.c */
+#define _GNU_SOURCE
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/mman.h>
+#include <sys/prctl.h>
+
+static double now(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec + t.tv_nsec / 1e9;
+}
+
+int main(int argc, char **argv) {
+    const char *name = argc > 1 ? argv[1] : "page_normal";
+    size_t bytes = 64UL * 1024 * 1024;              /* 64MiB */
+    long ps = sysconf(_SC_PAGESIZE);
+    double a, b, c;
+    volatile unsigned char *p;
+
+    if (ps <= 0 || (strcmp(name, "page_normal") &&
+                    strcmp(name, "page_buddy"))) return 1;
+    if (prctl(PR_SET_NAME, name, 0, 0, 0)) return 1;    /* 태스크 이름을 바꾼다 */
+
+    p = mmap(NULL, bytes, PROT_READ | PROT_WRITE,
+             MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (p == MAP_FAILED) { perror("mmap"); return 1; }
+    if (madvise((void *)p, bytes, MADV_NOHUGEPAGE)) {
+        perror("madvise"); munmap((void *)p, bytes);
+        return 1;
+    }
+
+    a = now();
+    for (size_t i = 0; i < bytes; i += (size_t)ps) p[i] = 1;    /* first: 페이지마다 첫 쓰기 */
+    b = now();
+    for (size_t i = 0; i < bytes; i += (size_t)ps) p[i] = 2;    /* second: 같은 자리에 다시 쓰기 */
+    c = now();
+    printf("%s first=%.6f s second=%.6f s\n",
+           name, b-a, c-b);
+    munmap((void *)p, bytes);
+    return 0;
+}
+```
+
+| 부분 | 하는 일 |
+|---|---|
+| `argv[1]` | 모드 이름이다. 생략하면 `page_normal`이고, 두 이름이 아니면 바로 1로 끝난다. |
+| `prctl(PR_SET_NAME, ...)` | 태스크 이름을 바꾼다. 이 호출이 끝난 뒤부터 커널의 `current->comm`이 그 이름이다. |
+| `mmap()` | 64MiB 익명 영역의 주소 범위를 얻는다. |
+| `madvise(..., MADV_NOHUGEPAGE)` | 이 영역에 huge page를 쓰지 않게 한다. |
+| 첫 번째 루프 | 페이지마다 첫 바이트에 1을 쓴다. Page fault, 할당, 0으로 채우기, 매핑이 일어난다. |
+| 두 번째 루프 | 같은 자리에 2를 쓴다. 대부분 이미 있는 매핑을 다시 쓴다. |
+| `now()` | `CLOCK_MONOTONIC`으로 경과 시간을 잰다. |
+
+- 페이지 크기는 `sysconf(_SC_PAGESIZE)`로 얻는다. 4KiB에서 64MiB는 16,384페이지이므로 루프 한 번이 16,384번의 쓰기다.
+- `prctl()` 전의 태스크 이름은 실행 파일 이름인 `page_touch`다. 커널에 넣은 두 조건 어디에도 맞지 않으므로, 그때까지의 할당은 원래 경로를 타고 로그도 남지 않는다.
+- `MADV_NOHUGEPAGE`는 huge page의 영향을 줄이려는 것이다. THP가 이 영역에 적용되면 첫 쓰기가 2MiB 단위로 처리될 수 있고, 그 요청은 order 0이 아니어서 수정한 조건에도 로그 조건에도 걸리지 않는다.
+- `p`를 `volatile`로 선언해서 `-O2`로 컴파일해도 쓰기가 생략되거나 합쳐지지 않는다.
+- 두 시간은 allocator만 잰 값이 아니다. First에는 fault 처리와 0으로 채우는 시간이 함께 들어 있다.
+
+### 실행
+
+터미널을 둘 쓴다. 한쪽에서 커널 로그를 보고 다른 쪽에서 프로그램을 실행한다.
+
+```bash
+# 터미널 B: 경로 기록만 골라 본다
+sudo dmesg -w | grep --line-buffered "mmfp:"
+```
+
+```bash
+# 터미널 A
+gcc -O2 -Wall -Wextra -o page_touch page_touch.c
+uname -r                                # 수정한 커널로 부팅했는가
+getconf PAGESIZE                        # 이 VM에서는 4096
+taskset -c 0 ./page_touch page_normal
+taskset -c 0 ./page_touch page_buddy
+```
+
+- `taskset -c 0`은 프로세스를 CPU 0에 묶는다. PCP는 CPU마다 따로 있으므로 두 실행이 같은 CPU의 목록을 쓰게 하려는 것이다.
+- `dmesg -w`는 끝나지 않고 새 메시지를 기다렸다가 계속 출력하고, `grep --line-buffered`는 걸러 낸 줄을 모아 두지 않고 바로 내보낸다.
+- 프로그램은 `page_normal first=<초> s second=<초> s` 모양의 한 줄을 출력한다.
+- 어느 모드의 로그가 한 줄도 없으면 rate limit에 걸린 것일 수 있으므로 다시 실행한다. 기록으로 남기는 것은 자기 환경에서 실제로 나온 출력이어야 한다.
+
+### 결과 해석
+
+경로에 대한 질문에 먼저 답하고, 실행 시간 비교는 그다음에 둔다.
+
+| 수정이 맞게 들어갔다는 근거 | 이 실험이 증명하지 않는 것 |
+|---|---|
+| `page_buddy`의 order-0 로그에는 `route=buddy`만 나온다. | Buddy 할당이 항상 더 빠르다거나 항상 더 느리다는 것 |
+| `page_normal`의 로그에는 `pcp`도 `buddy`도 나올 수 있다. | 모든 할당이 로그에 남았다는 것 |
+| 커널이 부팅되고 프로그램이 끝까지 실행된다. | First 시간이 allocator에서 쓴 시간과 같다는 것 |
+| First 시간이 대체로 second 시간보다 길다. | `page_buddy`가 `__alloc_pages_slowpath()`에 들어갔다는 것 |
+
+- `route=buddy`는 그 요청이 PCP 목록을 거치지 않고 `rmqueue_buddy()`에서 페이지를 받았다는 뜻이다. Free list에서 바로 얻었으므로 여전히 fastpath다.
+- `page_normal`에서 나온 `route=buddy`는 [원래 분기](#rmqueue의-원래-분기)에서 본 대로 `rmqueue_pcplist()`가 `NULL`을 돌려준 요청이다. PCP가 비어 buddy에서 채운 요청은 `pcp`로 남는다.
+- First 시간에는 fault 진입, 할당, 페이지를 0으로 채우기, PTE 설치가 페이지 수만큼 들어 있고 allocator의 경로 차이는 그 일부다. 두 모드의 first 시간이 달라도 그 차이를 PCP와 buddy의 속도 차이로 바로 읽을 수 없다.
+
+## 7. 복습문제
 
 <details><summary>1. File data와 metadata를 구분하고, ext4의 metadata 다섯 가지가 각각 무엇을 저장하는지 설명하라.</summary>
 
@@ -1145,6 +1451,42 @@ Superblock에서 블록 크기와 그룹당 블록·inode 수를 얻고 GDT에�
 
 </details>
 
+<details><summary>13. 6.6.8의 rmqueue()는 어떤 요청에서 PCP를 먼저 시도하는가? 5.4.214와 무엇이 다르고, PCP를 시도한 요청이 rmqueue_buddy()로 넘어가는 것은 어떤 경우인가?</summary>
+
+`pcp_allowed_order(order)`가 참인 요청이다. Order가 `PAGE_ALLOC_COSTLY_ORDER`(3) 이하이거나, THP를 지원하는 커널에서 `pageblock_order`와 같은 요청이 해당한다. 5.4.214는 order가 0일 때만 PCP를 썼다. PCP를 시도한 요청이 buddy로 넘어가는 것은 `rmqueue_pcplist()`가 `NULL`을 돌려준 경우다. `pcp_spin_trylock()`으로 PCP를 잠그지 못했거나, 목록이 비어 `rmqueue_bulk()`를 불렀는데도 한 장도 채우지 못했을 때다.
+
+</details>
+
+<details><summary>14. 실습의 수정에서 PCP 목록이 비어 buddy에서 채워 온 뒤 꺼낸 페이지는 pcp와 buddy 가운데 어느 쪽으로 기록되는가? 코드의 어느 부분이 그렇게 만드는가?</summary>
+
+`pcp`로 기록된다. `route`는 `"buddy"`에서 시작하고 `rmqueue_pcplist()`가 페이지를 돌려줬을 때 `"pcp"`로 바뀐다. 목록을 채우는 `rmqueue_bulk()`는 `rmqueue_pcplist()` 안에서 불리므로, 채운 뒤 꺼낸 페이지도 이 함수가 돌려준 페이지다. `buddy`로 남는 것은 `rmqueue()`가 `rmqueue_buddy()`를 직접 부른 경우뿐이다. `skip_pcp`가 참이어서 PCP를 건너뛰었거나 PCP 경로가 `NULL`을 돌려준 요청이다.
+
+</details>
+
+<details><summary>15. ./page_touch page_buddy를 실행하면 어느 시점부터 PCP를 건너뛰는가? 프로그램에서 prctl() 호출을 빼면 로그는 어떻게 되는가?</summary>
+
+`prctl(PR_SET_NAME)`이 끝난 뒤부터다. 그 전의 `current->comm`은 실행 파일 이름인 `page_touch`이므로 프로그램을 적재하는 동안의 할당은 원래 경로를 탄다. `prctl()`을 빼면 이름이 끝까지 `page_touch`여서 `skip_pcp`가 참이 되는 일이 없고 로그 조건에도 맞지 않아 `mmfp:` 줄이 한 줄도 나오지 않는다. 커널이 보는 것은 명령행 인자가 아니라 태스크 이름이다.
+
+</details>
+
+<details><summary>16. 4KiB 페이지에서 64MiB 영역을 페이지마다 한 번씩 쓰면 first 루프에서 order-0 요청은 적어도 몇 번 생기는가? 로그가 그만큼 찍히지 않는 이유와, 두 모드를 연달아 실행했을 때 둘째 모드의 로그가 보이지 않을 수 있는 이유를 설명하라.</summary>
+
+`64MiB ÷ 4KiB = 16,384`번이다. 페이지마다 첫 쓰기에서 fault가 나고 한 장씩 할당한다. 로그는 `pr_info_ratelimited()`로 남기는데 6.6.8의 기본 제한은 5초 구간에 10줄이어서 나머지는 찍히지 않는다. 제한 상태는 호출 지점마다 하나이고 두 모드가 같은 지점을 지나므로, 첫 모드가 그 구간의 몫을 다 쓰면 같은 구간에 실행한 둘째 모드의 줄은 나오지 않는다. 그래서 로그는 표본으로만 읽고 줄 수를 횟수처럼 비교하지 않으며, 한 모드가 보이지 않으면 몇 초 뒤에 다시 실행한다.
+
+</details>
+
+<details><summary>17. 시험에서 MADV_NOHUGEPAGE와 taskset -c 0은 각각 무엇을 통제하려는 것인가?</summary>
+
+`MADV_NOHUGEPAGE`는 영역이 4KiB 페이지로 채워지게 한다. THP가 적용되면 첫 쓰기가 2MiB 단위의 요청이 될 수 있고, 그 요청은 order 0이 아니어서 수정한 조건과 로그 조건에 걸리지 않는다. `taskset -c 0`은 두 실행을 같은 CPU에 묶는다. PCP는 CPU마다 따로 있으므로 두 실행이 같은 CPU의 목록을 쓰게 해서, 의도한 차이가 PCP를 건너뛰는지 하나만 남게 한다.
+
+</details>
+
+<details><summary>18. First 시간이 second 시간보다 대체로 긴 이유는 무엇인가? 두 모드의 first 시간 차이만으로 buddy가 PCP보다 느리다고 말할 수 없는 이유는 무엇인가?</summary>
+
+First 루프에서는 페이지마다 page fault가 나고 물리 페이지를 할당해 0으로 채운 뒤 PTE를 설치한다. Second 루프는 이미 매핑된 페이지에 쓰기만 한다. First 시간에는 fault 처리와 0으로 채우는 시간처럼 allocator 밖의 비용이 함께 들어 있고, 경로 차이는 그 일부일 뿐이다. 로그도 표본이어서 각 경로가 실제로 몇 번 쓰였는지 알려 주지 않는다. 이 실험이 보여 주는 것은 경로가 갈렸다는 사실이고, 어느 경로가 항상 빠르거나 느리다는 결론은 여기서 나오지 않는다.
+
+</details>
+
 ## 부록: 수업 자료와 다른 점
 
 이 글은 수업 자료의 예제와 순서를 따랐지만 몇 군데는 자료와 다르게 적었다. 자료를 옆에 두고 볼 때 헷갈리지 않도록 모아 둔다.
@@ -1162,15 +1504,22 @@ Superblock에서 블록 크기와 그룹당 블록·inode 수를 얻고 GDT에�
 - **예약 inode의 범위.** 자료는 "inodes 1–11 (reserved)", "8,192 − 11 reserved inodes", "first normal inode = 12"라고 적는다. 예약된 것은 1~10이고 `s_first_ino`가 11이다(자료의 superblock 해독도 "First non-reserved inode = 11"이라고 적는다). 11번을 lost+found가 쓰고 있어서 새 파일이 12번부터 받는다는 결과는 같다.
 - **Bitmap 그림.** Inode bitmap의 in-memory·on-disk 그림은 1을 13개 그렸는데, 실제 덤프에서 1인 비트는 11개다. Block bitmap 그림은 on-disk 블록에도 "4KB in-memory page"라는 이름을 붙였다.
 - **자료에 없는 것.** GDT 덤프를 얻은 명령과 block bitmap의 덤프는 자료에 없다. Feature 필드와 `s_jnl_blocks`의 해독, flag 값의 뜻, inode 번호로 위치를 구하는 식, extent와 directory entry의 형식, 경로 탐색의 순서, 각 구조체를 잇는 커널 코드는 5.4.214 소스와 커널 문서, e2fsprogs 문서를 보고 덧붙인 것이다.
+- **실습의 주제와 번호.** 이번 주 실습 자료의 표지는 `Practical Class 13`·`Assignment-13`이고, 내용은 이번 주 강의(ext4 metadata)가 아니라 13주차 강의의 page allocation fastpath다.
+- **실습 코드의 따옴표.** 실습 자료의 코드와 명령은 문자열을 둥근 따옴표(“ ”)로 적었고, 시험 프로그램과 `grep` 명령에는 여는 따옴표 뒤에 공백이 하나 들어가 있다(`“ page_normal”`, `“ mmfp:”`). C 소스와 셸에서는 곧은 따옴표 `"`를 쓰고 공백을 넣지 않는다. `strcmp(name, " page_normal")`처럼 공백이 들어가면 인자와 일치하지 않아 프로그램이 바로 1로 끝난다. 셸은 둥근 따옴표를 따옴표로 처리하지 않으므로 `scripts/config` 명령에 그대로 쓰면 그 글자가 설정값에 들어간다.
+- **`mm/page_alloc`.** PCP를 건너뛰는 수정을 설명하는 쪽의 파일 이름에는 `.c`가 빠져 있다. 고칠 파일은 `mm/page_alloc.c`다.
+- **실습의 예시 로그.** 실행 명령 옆의 주석은 예로 "page_normal → buddy; page_buddy → buddy"를 든다. 실험 설계와 해석 쪽은 `page_normal`에서 `pcp`와 `buddy`가 모두 나올 수 있다고 적는다. 자료는 이 예시가 측정한 결과가 아니라고 밝힌다.
+- **실습에서 자료에 없는 것.** `rmqueue_pcplist()`가 `NULL`을 돌려주는 조건, rate limit의 기본값과 두 모드가 제한을 나눠 쓴다는 점, page table용 페이지도 로그 조건에 걸린다는 점, 해제 경로가 그대로라는 점, `prctl()` 전의 태스크 이름, THP가 적용될 때의 order, 빌드 명령과 설정 옵션의 뜻은 v6.6.8 소스와 man page를 보고 덧붙인 것이다. 시험 프로그램은 두 쪽에 나뉜 코드를 하나로 이어 적었다.
+- **과제.** 수정한 커널로 부팅해 `uname -r` 화면(Evidence A), 두 모드의 실행 출력(Evidence B), 모드마다 `route`가 보이는 `dmesg` 화면(Evidence C)을 캡처한다. `page_normal`은 PCP를 쓸 수 있는데 `page_buddy`는 buddy를 직접 쓰는 이유와, 성공한 `route=buddy`가 증명하는 것과 증명하지 않는 것을 한두 문장으로 설명한다. 세 화면을 PDF 하나로 내고 화면마다 제출자 식별 정보(이름·학번)가 보이게 한다. 둘째 질문은 자료에 "Why does … prove"로 적혀 있는데 "What does … prove"로 읽는다.
 - **복습문제.** 자료에 있는 문제가 아니라 내용을 점검하려고 만든 문제다.
 
 ## 참고 자료
 
-중앙대학교 리눅스 시스템 응용 설계(Systems and Storage Laboratory) 14주차 강의를 바탕으로 정리했다.
+중앙대학교 리눅스 시스템 응용 설계(Systems and Storage Laboratory) 14주차 강의와 실습을 바탕으로 정리했다.
 
 - 커널 소스 (5.4.214): [`fs/ext4/ext4.h`](https://elixir.bootlin.com/linux/v5.4.214/source/fs/ext4/ext4.h), [`fs/ext4/ext4_extents.h`](https://elixir.bootlin.com/linux/v5.4.214/source/fs/ext4/ext4_extents.h), [`fs/ext4/super.c`](https://elixir.bootlin.com/linux/v5.4.214/source/fs/ext4/super.c), [`fs/ext4/balloc.c`](https://elixir.bootlin.com/linux/v5.4.214/source/fs/ext4/balloc.c), [`fs/ext4/ialloc.c`](https://elixir.bootlin.com/linux/v5.4.214/source/fs/ext4/ialloc.c), [`fs/ext4/inode.c`](https://elixir.bootlin.com/linux/v5.4.214/source/fs/ext4/inode.c), [`fs/ext4/namei.c`](https://elixir.bootlin.com/linux/v5.4.214/source/fs/ext4/namei.c), [`include/linux/fs.h`](https://elixir.bootlin.com/linux/v5.4.214/source/include/linux/fs.h), [`include/linux/buffer_head.h`](https://elixir.bootlin.com/linux/v5.4.214/source/include/linux/buffer_head.h). `s_orphan_file_inum`의 유무는 v5.14와 [v5.15](https://elixir.bootlin.com/linux/v5.15/source/fs/ext4/ext4.h)의 `fs/ext4/ext4.h`로 확인했다.
+- 커널 소스 (6.6.8, 실습): [`mm/page_alloc.c`](https://elixir.bootlin.com/linux/v6.6.8/source/mm/page_alloc.c), [`include/linux/mmzone.h`](https://elixir.bootlin.com/linux/v6.6.8/source/include/linux/mmzone.h), [`include/linux/sched.h`](https://elixir.bootlin.com/linux/v6.6.8/source/include/linux/sched.h), [`include/linux/printk.h`](https://elixir.bootlin.com/linux/v6.6.8/source/include/linux/printk.h), [`include/linux/ratelimit_types.h`](https://elixir.bootlin.com/linux/v6.6.8/source/include/linux/ratelimit_types.h), [`lib/ratelimit.c`](https://elixir.bootlin.com/linux/v6.6.8/source/lib/ratelimit.c).
 - 커널 문서 (v5.4): [ext4 High Level Design](https://www.kernel.org/doc/html/v5.4/filesystems/ext4/overview.html), [Global Structures](https://www.kernel.org/doc/html/v5.4/filesystems/ext4/globals.html), [Dynamic Structures](https://www.kernel.org/doc/html/v5.4/filesystems/ext4/dynamic.html). 최신판은 [docs.kernel.org의 ext4 문서](https://docs.kernel.org/filesystems/ext4/index.html)에 있다.
 - e2fsprogs: [mke2fs(8)](https://man7.org/linux/man-pages/man8/mke2fs.8.html), [ext4(5)](https://man7.org/linux/man-pages/man5/ext4.5.html), [e2fsck(8)](https://man7.org/linux/man-pages/man8/e2fsck.8.html), 소스 v1.47.0의 [`lib/ext2fs/initialize.c`](https://github.com/tytso/e2fsprogs/blob/v1.47.0/lib/ext2fs/initialize.c), [`misc/mke2fs.c`](https://github.com/tytso/e2fsprogs/blob/v1.47.0/misc/mke2fs.c).
-- 도구: [hexdump(1)](https://man7.org/linux/man-pages/man1/hexdump.1.html), [dd(1)](https://man7.org/linux/man-pages/man1/dd.1.html), [fsync(2)](https://man7.org/linux/man-pages/man2/fsync.2.html).
+- 도구: [hexdump(1)](https://man7.org/linux/man-pages/man1/hexdump.1.html), [dd(1)](https://man7.org/linux/man-pages/man1/dd.1.html), [fsync(2)](https://man7.org/linux/man-pages/man2/fsync.2.html). 실습: [prctl(2)](https://man7.org/linux/man-pages/man2/prctl.2.html), [mmap(2)](https://man7.org/linux/man-pages/man2/mmap.2.html), [madvise(2)](https://man7.org/linux/man-pages/man2/madvise.2.html), [clock_gettime(2)](https://man7.org/linux/man-pages/man2/clock_gettime.2.html), [taskset(1)](https://man7.org/linux/man-pages/man1/taskset.1.html), [dmesg(1)](https://man7.org/linux/man-pages/man1/dmesg.1.html).
 
 앞선 내용: [week13 : Page Allocation Fastpath와 Dirty Page 조절](/posts/linux-systems-week13-page-allocation-and-dirty-pages/), [week12 : Per-core calclock](/posts/linux-systems-week12-per-core-calclock/), [week11 : Address Space와 XArray](/posts/linux-systems-week11-address-space-and-xarray/), [week9 : Scheduler와 fio 계측](/posts/linux-systems-week9-scheduler/), [week5 : Synchronization](/posts/linux-systems-week5-synchronization/).

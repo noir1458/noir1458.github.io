@@ -1484,4 +1484,4 @@ do {                                                    \
 - [week11 : Address Space와 XArray](/posts/linux-systems-week11-address-space-and-xarray/)
 - [week12 : Per-core calclock](/posts/linux-systems-week12-per-core-calclock/)
 - [week13 : Page Allocation Fastpath와 Dirty Page 조절](/posts/linux-systems-week13-page-allocation-and-dirty-pages/)
-- [week14 : EXT4 Metadata와 Disk Layout](/posts/linux-systems-week14-ext4-metadata-and-disk-layout/)
+- [week14 : EXT4 Metadata와 Disk Layout, PCP 우회 실습](/posts/linux-systems-week14-ext4-metadata-and-disk-layout/)

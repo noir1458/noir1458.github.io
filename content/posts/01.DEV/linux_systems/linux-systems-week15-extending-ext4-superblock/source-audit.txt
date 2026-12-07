@@ -1,0 +1,62 @@
+작성일: 2026-12-08 (Asia/Seoul)
+대상 글: linux-systems-week15-extending-ext4-superblock
+
+읽은 자료 (전 쪽 텍스트 추출 + 전 쪽 렌더링 대조)
+1. [Practical Class 14] Extending_Ext4_Superblock_practice.pdf, 16쪽. 표지 "Extending Ext4 Superblock",
+   과제 표지 "Assignment-14". 손글씨 필기 없음(주석 객체 없음, 렌더링으로도 확인).
+2. 문체와 링크 대상 확인용으로 저장소의 week14 글(3절, 5절), week13 글(6절)과 각 source-audit.txt를 읽음.
+
+자료 쪽수 -> 본문 위치 (본문에는 쪽수를 적지 않음)
+   1쪽        -> 표지
+   2쪽        -> 1. > Superblock의 위치와 크기
+   3쪽        -> 1. > struct ext4_super_block의 끝부분
+   4쪽        -> 1. > 어느 4바이트를 쓸 것인가
+   5쪽        -> 2. > s_sbh와 s_es / 버퍼를 dirty로 표시하고 sync()를 기다린다
+   6쪽        -> 2. > 값이 디스크에 닿는 경로
+   7쪽        -> 3. > ext4.h: 필드와 ioctl 번호
+   8쪽        -> 3. > ioctl.c: 값을 쓰는 ext4_ioctl_lab_set()
+   9쪽        -> 3. > ioctl.c: 값을 읽는 ext4_ioctl_lab_get()과 분기
+   10쪽       -> 3. > 빌드와 부팅
+   11쪽       -> 4. 사용자 프로그램 labctl
+   12쪽       -> 5. > 저장하고 다시 읽기
+   13쪽       -> 5. > sync 전후의 디스크
+   14쪽       -> 5. > 다시 마운트해도 남는가
+   15쪽       -> 과제 표지
+   16쪽       -> 5. > 학번으로 해 보기, 부록의 "과제" 항목
+   대응 쪽 없음(덧붙임): 6. 복습문제
+
+커널 소스 대조 (git.kernel.org stable 트리 원문)
+- struct ext4_super_block의 끝 세 줄(s_orphan_file_inum, s_reserved[94], s_checksum)은 v6.6.8, v6.12, v6.17의
+  fs/ext4/ext4.h에서 같음. 자료는 구조체 그림을 6.12에서 가져왔고 6.6~6.17이 같다고 적음.
+- 5.4.214와의 비교(s_reserved[95], s_orphan_file_inum 없음)는 week14 글과 그 source-audit.txt의 확인 결과를 따름.
+- offset: s_orphan_file_inum 0x280, s_reserved 0x284~0x3FB, 새 필드 0x3F8, s_checksum 0x3FC. 장치 기준 1024 + 0x3F8 = 0x7F8 = 2040.
+- ext4_superblock_csum_set(), ext4_superblock_csum_verify()와 mount 시 -EFSBADCRC(fs/ext4/super.c).
+- __ext4_ioctl()의 default는 -ENOTTY, ext4_ioctl_getuuid()의 위치(fs/ext4/ioctl.c). 디렉터리의 ioctl도
+  ext4_dir_operations.unlocked_ioctl = ext4_ioctl 로 같은 함수에 들어옴(fs/ext4/dir.c).
+- 커널의 label·UUID 변경 경로: ext4_update_superblocks_fn() / ext4_update_primary_sb()가 journal transaction 안에서
+  primary를 고치고 sync_dirty_buffer()로 쓰며 백업도 갱신(fs/ext4/ioctl.c).
+- umount 경로: ext4_put_super() -> ext4_commit_super()(fs/ext4/super.c).
+- ioctl 번호: 6.6.8에서 ext4의 기존 번호는 include/uapi/linux/ext4.h에 있음. fs/ext4/ext4.h, include/uapi/linux/
+  {ext4.h, fs.h, fscrypt.h, fsverity.h}가 'f'로 정의한 번호는 1-9, 11, 12, 15-27, 40-44, 133-135. 60과 61은 없음.
+  다른 파일시스템이 'f'를 쓰는 범위까지 모두 확인한 것은 아님(본문은 위 헤더로 범위를 한정해 적음).
+
+산술 검증 (python 재계산)
+- _IOR('f', 60, __u32) = 0x8004663C, _IOW('f', 61, __u32) = 0x4004663D.
+- 2026 = 0x000007EA -> little-endian ea 07 00 00. 20261234 = 0x01352972 -> 72 29 35 01(학번 예는 임의의 숫자).
+- checksum 범위 0x000~0x3FB(1,020바이트), s_reserved[94] -> [93] + 4바이트 필드.
+
+원문과 다르게 적거나 덧붙인 것 (부록에 모음)
+- 자료의 "Practical Class 11" 언급은 week13 글의 dirty page 실습을 가리킴.
+- 자료는 ioctl 매크로를 fs/ext4/ext4.h에 추가. 6.6.8의 기존 정의는 uapi 헤더에 있다는 점을 덧붙임.
+- 빌드 절차: 자료는 SYSTEM_TRUSTED_KEYS만 끔. week14 실습(Practical Class 13)의 절차와의 차이를 부록에 적음.
+- hexdump -C의 마지막 offset 줄은 자료의 출력 예에 없음.
+- labctl.c의 #include 목록은 자료가 생략("#include lines omitted")한 것을 채움.
+- 5.4.214와 6.6.8의 구조체 비교, 번호를 합친 수치, checksum을 다시 계산해야 하는 이유, 커널의 label·UUID 경로와의 비교,
+  12바이트 덤프의 필드별 구분, 복습문제 10개는 자료에 없음.
+
+검증하지 않은 것
+- 커널을 빌드·부팅하지 않음. labctl을 실행하지 않음. 이미지를 만들거나 dd/hexdump로 읽지 않음.
+  본문의 실행 예와 hexdump는 자료의 예시 출력이고, 본문에 그렇게 한 번 적음.
+- labctl.c를 Linux에서 컴파일하지 않음.
+- Ubuntu에서 make install이 부트 메뉴를 갱신하는지는 확인하지 않음(본문은 단정하지 않고, 부록에 update-grub을 안내).
+- 다른 커널 버전(6.6.y의 다른 릴리스)의 소스는 보지 않음.
