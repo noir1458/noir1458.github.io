@@ -1,9 +1,11 @@
 검토일: 2026-12-02 (Asia/Seoul)
+개정일: 2026-12-08 (실습 자료가 나중에 올라와 "6. 실습" 절을 추가. 아래 "2026-12-08 개정" 참고)
 대상 글: linux-systems-week14-ext4-metadata-and-disk-layout
 
 읽은 자료 (week14, 전 쪽 텍스트 추출 + 전 쪽 렌더링 대조)
 1. lecture.pdf, 30쪽. 표지 제목 "File and Storage System (Metadata and Disk Layout)".
-   작업용으로 전달받은 파일 이름이며 별도의 실습 자료는 없음(이번 주차는 강의만).
+   작업용으로 전달받은 파일 이름. 2026-12-02 시점에는 실습 자료가 없었고, 이후 올라온 실습 자료는
+   아래 "2026-12-08 개정"에 따로 적음.
    PDF 자체에 손글씨 필기 포함. 100dpi로 전 쪽을 보고, 필기가 있는 부분은 400dpi로 잘라 다시 읽음.
    읽히는 부분만 사용하고 판독이 어려운 부분은 옮기지 않음.
 2. lecture.txt (같은 PDF의 pdftotext -layout 결과). 문장 확인용. 그림·표·덤프는 렌더링 이미지 기준.
@@ -161,3 +163,83 @@
   보이며 이번 강의 범위가 아님), 8쪽 제목 옆 메모와 9쪽 그림 옆 한 단어(판독 불확실), 30쪽 둘째 메모의
   인터페이스 관련 구절(일부 판독 불가). 29쪽 메모는 "한 페이지를 그대로 쓴다"로 읽었으나 확실하지 않아 자료 본문의
   내용(메모리와 디스크의 형식이 같음) 범위에서만 반영.
+
+2026-12-08 개정: 실습 절 추가
+
+읽은 자료
+- [Practical Class 13] Memory Management [Fastpath].pdf, 19쪽. 표지 "Practical Class 13", 과제 표지 "Assignment-13".
+  부제는 Linux 6.6.8의 PCP와 buddy 할당. 손글씨 필기 없음(주석 객체 없음, 전 쪽 렌더링으로도 확인).
+  전 쪽 텍스트 추출 + 전 쪽 렌더링 대조. 코드 쪽(9, 11-16쪽)은 한 쪽씩 크게 렌더링해 읽음.
+- 문체와 링크 대상 확인용으로 저장소의 week13 글(5절, 7절, 부록)을 다시 읽음.
+
+본문에서 바뀐 곳
+- frontmatter: title에 ", PCP 우회 실습" 추가(slug 그대로), updatedAt 추가, tags에 PageAllocation·Buddy 추가,
+  description에 실습 한 문장 추가.
+- 도입부 끝에 실습 안내 문단 하나 추가.
+- "6. 실습: order-0 할당이 PCP를 건너뛰게 하기" 절 신설. 기존 "6. 복습문제"는 "7. 복습문제"가 됨
+  (저장소 안에 #6-복습문제로 들어오는 링크가 없음을 grep으로 확인).
+- 복습문제 13~18 추가, 부록에 실습 관련 항목 6개 추가, 참고 자료에 6.6.8 소스와 man page 추가.
+- 제목을 인용한 다른 글 두 곳(week15의 "앞선 내용", 서술형 문제 모음의 목록)의 링크 글자를 새 제목으로 바꿈.
+- 1~5절과 기존 복습문제 1~12, 기존 부록 항목은 손대지 않음.
+
+실습 자료 쪽수 -> 본문 위치 (본문에는 쪽수를 적지 않음)
+   1쪽        -> 표지
+   2쪽        -> 6. 도입(목표, 수정 -> 빌드 -> 부팅 -> 실행 -> 확인, 환경) / 실험 설계의 "미리 정해 두지 않는다"
+   3-4쪽      -> 6. > 첫 쓰기에서 물리 페이지까지
+   5-8쪽      -> 6. > PCP와 buddy: fastpath 안의 두 갈래 (5쪽 비교, 6쪽 order 3 -> 0 분할, 7쪽 호출 구조, 8쪽 refill과 직접 할당의 구분)
+   9쪽        -> 6. > rmqueue()의 원래 분기
+   10쪽       -> 6. > 실험 설계
+   11쪽       -> 6. > 수정 1: page_buddy만 PCP를 건너뛴다
+   12쪽       -> 6. > 수정 2: 고른 경로를 로그로 남긴다
+   13쪽       -> 6. > 커널 빌드와 부팅
+   14-15쪽    -> 6. > 시험 프로그램 page_touch
+   16쪽       -> 6. > 실행
+   17쪽       -> 6. > 결과 해석
+   18쪽       -> 과제 표지
+   19쪽       -> 부록의 "과제" 항목
+
+커널 소스 대조 (git.kernel.org stable 트리 v6.6.8 원문)
+- 9쪽의 원래 분기는 mm/page_alloc.c rmqueue()와 일치(pcp_allowed_order -> rmqueue_pcplist -> goto out, 아니면 rmqueue_buddy).
+- pcp_allowed_order(): order <= PAGE_ALLOC_COSTLY_ORDER 이면 true, CONFIG_TRANSPARENT_HUGEPAGE에서 order == pageblock_order도 true.
+  PAGE_ALLOC_COSTLY_ORDER = 3 (include/linux/mmzone.h).
+- rmqueue_pcplist(): pcp_spin_trylock() 실패 시 NULL(주석 "parallel drain or IRQ reentrancy"), __rmqueue_pcplist()는
+  목록이 비면 rmqueue_bulk()로 채우고 그래도 비면 NULL. 통계(__count_zid_vm_events, zone_statistics)는 이 함수 안.
+- rmqueue_buddy(): spin_lock_irqsave(&zone->lock) 안에서 __rmqueue(). 통계는 이 함수 안.
+- current->comm: char comm[TASK_COMM_LEN], TASK_COMM_LEN = 16 (include/linux/sched.h).
+- pr_info_ratelimited -> printk_ratelimited: 호출 지점마다 static DEFINE_RATELIMIT_STATE(DEFAULT_RATELIMIT_INTERVAL = 5 * HZ,
+  DEFAULT_RATELIMIT_BURST = 10) (include/linux/printk.h, ratelimit_types.h). ___ratelimit()의 동작은 lib/ratelimit.c.
+- free_unref_page(), free_unref_page_list()가 6.6.8에 있음(해제는 PCP 경유. 실습은 이 경로를 고치지 않음).
+
+원문의 오기·불일치 (부록에 모음. 괄호는 자료 쪽수)
+- (11-16쪽) 문자열이 둥근 따옴표. (14-16쪽) 여는 따옴표 뒤에 공백(" page_normal", " page_buddy", " mmap", " madvise",
+  " %s first=...", " mmfp:"). 본문 코드는 곧은 따옴표, 공백 없음.
+- (11쪽) 상자 제목의 파일 이름이 "mm/page_alloc"(.c 없음). 12쪽은 mm/page_alloc.c.
+- (16쪽) 주석 "Expected examples: page_normal -> buddy; page_buddy -> buddy" vs (10쪽) "Possible log: route=pcp or buddy",
+  (17쪽) "page_normal can show pcp or buddy". 16쪽 하단은 "Examples in slides are NOT measured results".
+- (19쪽) "Why does a successful route = buddy prove - and what does it not prove?": What으로 읽음.
+
+자료 범위를 넘어 덧붙인 내용 (근거)
+- rmqueue_pcplist()가 NULL을 돌려주는 두 조건, page_normal에서 route=buddy가 나오는 경로(v6.6.8 소스).
+- && 단락 평가로 order != 0 요청에서는 strcmp()를 부르지 않는다는 점(C 규칙), 해제 경로는 그대로라는 점(소스).
+- page_buddy는 한 장마다 zone->lock, page_normal은 refill 때 한 번(소스 + week13 글의 설명).
+- rate limit 기본값 5초·10줄, 호출 지점마다 상태 하나라 두 모드가 공유한다는 점, 연달아 실행하면 둘째 모드가 안 보일 수 있다는 점
+  (printk.h, ratelimit_types.h, lib/ratelimit.c. 자료 16쪽은 "rerun if rate limiting suppresses a mode"만 적음).
+- page table용 페이지도 order 0이면 로그 조건에 걸린다는 점(조건식에서 유도).
+- prctl() 전의 comm이 실행 파일 이름이라는 점(prctl(2), 일반 동작), THP가 적용되면 2MiB 단위 요청이 되어 order 0 조건에
+  걸리지 않는다는 점(pcp_allowed_order의 pageblock_order 분기와 일반 동작에서 유도. 실행으로 확인하지 않음).
+- volatile의 효과, taskset·dmesg -w·grep --line-buffered의 뜻(man page).
+- 빌드 명령 표의 뜻. SYSTEM_TRUSTED_KEYS / SYSTEM_REVOCATION_KEYS를 비우는 이유(배포판 설정이 가리키는 인증서 파일이
+  kernel.org 소스에 없음)는 널리 알려진 내용으로 적었고 Ubuntu 설정 파일을 직접 열어 보지는 않음.
+- "6.6.8-mmfp"라는 커널 이름은 LOCALVERSION 값에서 유도(자료에 출력 예 없음).
+- 16,384 = 64MiB / 4KiB.
+- 복습문제 13~18(자료의 문제가 아님). 과제의 서술 문항 두 개는 부록에 문항만 옮기고 모범답안 형태로 쓰지 않음.
+
+검증하지 않은 것
+- 수정한 커널을 빌드·부팅하지 않음. page_touch를 그 커널에서 실행하지 않음. 본문에 측정값·로그 출력 예를 적지 않고 형식만 적음.
+- page_touch.c는 두 쪽의 코드를 이어 적은 뒤 문법만 확인: Linux가 아닌 환경에서 prctl()을 빈 함수로 대체하고
+  MADV_NOHUGEPAGE를 정의해 cc -O2 -Wall -Wextra로 경고 없이 컴파일, 두 이름으로 실행되고 다른 이름에는 1로 끝남을 확인.
+  Linux의 gcc로 컴파일하지는 않음.
+- rmqueue()에 넣은 코드가 6.6.8에서 컴파일되는지(current, strcmp, pr_info_ratelimited가 이 파일에서 쓸 수 있는지)는
+  소스의 include와 기존 사용처로만 판단.
+- page_normal에서 pcp와 buddy가 실제로 어떤 비율로 나오는지, 두 모드의 first 시간이 어떻게 다른지는 알 수 없음(본문도 단정하지 않음).
+
