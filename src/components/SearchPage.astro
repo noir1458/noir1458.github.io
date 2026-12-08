@@ -1,16 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Icon from "@/components/Icon.astro";
-import { getPublishedPosts, postDescription, postUrl } from "@/utils/content";
-
-const fallbackPosts = (await getPublishedPosts()).map((post) => ({
-  title: post.data.title,
-  description: postDescription(post),
-  url: postUrl(post),
-  terms: post.data.categories.join(" "),
-  body: post.body
-}));
-const fallbackSearchData = JSON.stringify(fallbackPosts).replaceAll("<", "\\u003c");
 ---
 
 <BaseLayout title="Search" description="Search all published posts." noindex fullWidth>
@@ -41,17 +31,18 @@ const fallbackSearchData = JSON.stringify(fallbackPosts).replaceAll("<", "\\u003
     <div class="pagination-track" data-search-pagination-track></div>
     <span class="pagination-meta" data-search-pagination-meta></span>
   </nav>
-  <script
-    is:inline
-    id="fallback-search-data"
-    type="application/json"
-    set:html={fallbackSearchData}
-  ></script>
   <script>
     type PagefindResult = { data: () => Promise<unknown> };
     type PagefindModule = {
       options: (options: { excerptLength: number }) => Promise<void>;
       search: (query: string) => Promise<{ results: PagefindResult[] }>;
+    };
+    type FallbackPost = {
+      title: string;
+      description: string;
+      url: string;
+      terms: string;
+      body: string;
     };
 
     // Pagefind always serves the index that matches this page's <html lang> and has no
@@ -70,6 +61,23 @@ const fallbackSearchData = JSON.stringify(fallbackPosts).replaceAll("<", "\\u003
       // A failed load must not be remembered, or search could never recover.
       loading.catch(() => {
         if (pagefindReady === loading) pagefindReady = undefined;
+      });
+      return loading;
+    }
+
+    // Every post body is in this file, so it is fetched only after Pagefind has failed.
+    let fallbackReady: Promise<FallbackPost[]> | undefined;
+
+    function loadFallbackPosts() {
+      if (fallbackReady) return fallbackReady;
+      const loading = (async () => {
+        const response = await fetch("/search-fallback.json");
+        if (!response.ok) throw new Error(`Fallback search data returned ${response.status}`);
+        return (await response.json()) as FallbackPost[];
+      })();
+      fallbackReady = loading;
+      loading.catch(() => {
+        if (fallbackReady === loading) fallbackReady = undefined;
       });
       return loading;
     }
@@ -94,14 +102,6 @@ const fallbackSearchData = JSON.stringify(fallbackPosts).replaceAll("<", "\\u003
     let loadPageResults = async (_page: number) =>
       [] as Array<{ url: string; title: string; excerpt: string }>;
     if (input) input.value = initialQuery;
-    const fallbackDataElement = document.querySelector<HTMLScriptElement>("#fallback-search-data");
-    const fallbackPosts = JSON.parse(fallbackDataElement?.textContent ?? "[]") as Array<{
-      title: string;
-      description: string;
-      url: string;
-      terms: string;
-      body: string;
-    }>;
 
     function escapeHtml(value: string) {
       return value.replace(/[&<>"']/g, (character) => ({
@@ -113,7 +113,7 @@ const fallbackSearchData = JSON.stringify(fallbackPosts).replaceAll("<", "\\u003
       })[character] ?? character);
     }
 
-    function fallbackSearch(query: string) {
+    function fallbackSearch(fallbackPosts: FallbackPost[], query: string) {
       const keywords = query.toLocaleLowerCase().split(/\s+/u).filter(Boolean);
 
       return fallbackPosts
@@ -259,7 +259,15 @@ const fallbackSearchData = JSON.stringify(fallbackPosts).replaceAll("<", "\\u003
           }));
         };
       } catch {
-        const results = fallbackSearch(normalizedQuery);
+        let results: ReturnType<typeof fallbackSearch>;
+        try {
+          results = fallbackSearch(await loadFallbackPosts(), normalizedQuery);
+        } catch {
+          if (sequence !== searchSequence) return;
+          resultCount = 0;
+          status.textContent = "Search is unavailable right now. Please try again.";
+          return;
+        }
         if (sequence !== searchSequence) return;
         resultCount = results.length;
         loadPageResults = async (page) => {

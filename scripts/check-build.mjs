@@ -203,7 +203,7 @@ const required = [
   "pagefind/pagefind.js",
   ...(FEATURES.rss ? ["rss.xml"] : []),
   ...(FEATURES.sitemap ? ["sitemap-index.xml"] : []),
-  ...(FEATURES.search ? ["search/index.html"] : []),
+  ...(FEATURES.search ? ["search/index.html", "search-fallback.json"] : []),
   ...(FEATURES.projects ? ["projects/index.html"] : [])
 ];
 for (const target of required) {
@@ -557,6 +557,31 @@ const contentEntries = walk(contentRoot, (file) => file.endsWith(".md"))
     };
   })
   .filter((entry) => !entry.draft);
+
+const searchPagePath = path.join(distRoot, "search/index.html");
+const searchFallbackPath = path.join(distRoot, "search-fallback.json");
+if (FEATURES.search && fs.existsSync(searchPagePath) && fs.existsSync(searchFallbackPath)) {
+  const fallbackPosts = JSON.parse(fs.readFileSync(searchFallbackPath, "utf8"));
+  if (!Array.isArray(fallbackPosts) || fallbackPosts.length !== contentEntries.length) {
+    errors.push(
+      `search-fallback.json: expected ${contentEntries.length} posts, found ${
+        Array.isArray(fallbackPosts) ? fallbackPosts.length : "no list"
+      }`
+    );
+  } else if (
+    fallbackPosts.some((post) =>
+      [post.title, post.description, post.url, post.terms, post.body].some(
+        (value) => typeof value !== "string"
+      )
+    )
+  ) {
+    errors.push("search-fallback.json: every post needs title, description, url, terms and body");
+  }
+  // The fallback holds every post body. The page must fetch it on demand, not carry it.
+  if (fs.statSync(searchPagePath).size >= fs.statSync(searchFallbackPath).size) {
+    errors.push("search/index.html: post text must stay in search-fallback.json, not in the page");
+  }
+}
 
 // Check the emitted archive HTML against source content, independently of the paginator.
 const archiveYears = new Map();
