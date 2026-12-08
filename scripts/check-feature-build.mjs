@@ -68,6 +68,7 @@ try {
   }
 
   assert.equal(fs.existsSync(path.join(outputDirectory, "search/index.html")), false);
+  assert.equal(fs.existsSync(path.join(outputDirectory, "search-fallback.json")), false);
   assert.equal(fs.existsSync(path.join(outputDirectory, "rss.xml")), false);
   assert.equal(fs.existsSync(path.join(outputDirectory, "sitemap-index.xml")), false);
   assert.equal(fs.existsSync(path.join(outputDirectory, "projects/index.html")), false);
