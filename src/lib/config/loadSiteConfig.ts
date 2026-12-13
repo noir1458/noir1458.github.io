@@ -5,6 +5,7 @@ import matter from "gray-matter";
 import { parseDocument } from "yaml";
 import type { z } from "zod";
 import {
+  aboutSectionFrontmatterSchema,
   categoriesFileSchema,
   featuresFileSchema,
   navigationFileSchema,
@@ -12,7 +13,7 @@ import {
   siteFileSchema,
   socialFileSchema
 } from "./schema.ts";
-import type { UserConfig } from "./types.ts";
+import type { AboutSectionConfig, UserConfig } from "./types.ts";
 
 const DEFAULT_CONFIG_DIRECTORY = fileURLToPath(new URL("../../../config/", import.meta.url));
 const DEFAULT_PUBLIC_DIRECTORY = fileURLToPath(new URL("../../../public/", import.meta.url));
@@ -118,6 +119,48 @@ function loadMarkdownConfig<T extends z.ZodType>(
   };
 }
 
+const ABOUT_SECTIONS_DIRECTORY = "about";
+const ABOUT_SECTION_FILENAME = /^(?:\d+-)?([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/u;
+const RESERVED_ABOUT_SECTION_IDS = new Set(["cv"]);
+
+/** Extra About sections, ordered by file name; the directory is optional. */
+function loadAboutSections(configDirectory: string): AboutSectionConfig[] {
+  const directory = path.join(configDirectory, ABOUT_SECTIONS_DIRECTORY);
+  if (!fs.existsSync(directory)) return [];
+
+  const sections: AboutSectionConfig[] = [];
+  const errors: string[] = [];
+  const filenames = fs
+    .readdirSync(directory, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+    .map((entry) => entry.name)
+    .sort();
+
+  for (const filename of filenames) {
+    const file = path.posix.join(ABOUT_SECTIONS_DIRECTORY, filename);
+    const fileLabel = `config/${file}`;
+    const id = ABOUT_SECTION_FILENAME.exec(filename)?.[1];
+    if (!id) {
+      errors.push(
+        `${fileLabel}: file name must be lowercase words joined by hyphens, optionally after a number such as 01-`
+      );
+      continue;
+    }
+    if (RESERVED_ABOUT_SECTION_IDS.has(id) || sections.some((section) => section.id === id)) {
+      errors.push(`${fileLabel}: section id "${id}" is already used`);
+      continue;
+    }
+    sections.push({
+      id,
+      file,
+      ...loadMarkdownConfig(configDirectory, file, aboutSectionFrontmatterSchema)
+    });
+  }
+
+  if (errors.length > 0) throw new SiteConfigError(errors.join("\n"));
+  return sections;
+}
+
 function validateCombinedConfig(config: UserConfig, publicDirectory: string): void {
   const errors: string[] = [];
   const { timeZone } = config.site;
@@ -191,7 +234,8 @@ export function loadSiteConfig(options: LoadSiteConfigOptions = {}): UserConfig 
     navigation,
     social,
     features,
-    profile
+    profile,
+    aboutSections: loadAboutSections(configDirectory)
   };
 
   validateCombinedConfig(config, publicDirectory);
