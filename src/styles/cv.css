@@ -62,4 +62,7 @@
   .cv-document .profile-copy thead { display: table-header-group; }
   .cv-document .profile-copy tr { break-inside: avoid; }
   .cv-document .profile-copy pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* The one-page CV leaves JLPT out: it prints alone on page 2, so print page 1 only. Matched by its jlpt.jp link in config/profile.md. */
+  .cv-document .profile-copy ul:has(> li a[href*="jlpt.jp"]) { display: flex; flex-direction: column; break-inside: auto; }
+  .cv-document .profile-copy li:has(a[href*="jlpt.jp"]) { order: 1; break-before: page; }
 }
