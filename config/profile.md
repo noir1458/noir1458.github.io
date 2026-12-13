@@ -23,7 +23,7 @@ Post-Quantum Cryptography, Cryptographic Engineering, Applied Cryptography
 
 ### Chung-Ang University *Mar 2024 - Feb 2027 (Expected)*
 
-B.S. in Computer Software Engineering (Transfer Student) · GPA: 3.95/4.5
+B.S. in Computer Software Engineering (Transfer Student) · GPA: 4.04/4.5
 
 ### Academic Credit Bank System (학점은행제) *Mar 2018 - Aug 2023*
 
