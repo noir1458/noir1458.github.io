@@ -1,4 +1,4 @@
-/* One Markdown body supplies both the responsive About page and its printed CV. */
+/* Each About section (the CV, then config/about/*.md) is one Markdown body for both screen and print. */
 .cv-document { width: 100%; max-width: 920px; margin-inline: auto; }
 .cv-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; width: 100%; max-width: 920px; margin: 0 auto 36px; }
 .cv-toolbar .eyebrow { margin: 0; }
@@ -26,6 +26,7 @@
 .cv-document .profile-copy li > p { margin-bottom: 6px; }
 .cv-document .profile-copy :is(h2, h3)::before { content: none; }
 .cv-document .profile-copy a { color: inherit; text-underline-offset: 3px; }
+.cv-section + .cv-section { margin-top: 96px; }
 
 @media (max-width: 700px) {
   .cv-toolbar { margin-bottom: 28px; }
@@ -62,7 +63,7 @@
   .cv-document .profile-copy thead { display: table-header-group; }
   .cv-document .profile-copy tr { break-inside: avoid; }
   .cv-document .profile-copy pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-  /* The one-page CV leaves JLPT out: it prints alone on page 2, so print page 1 only. Matched by its jlpt.jp link in config/profile.md. */
-  .cv-document .profile-copy ul:has(> li a[href*="jlpt.jp"]) { display: flex; flex-direction: column; break-inside: auto; }
-  .cv-document .profile-copy li:has(a[href*="jlpt.jp"]) { order: 1; break-before: page; }
+  /* Each About section is its own printed document; print.ts hides the ones not being printed. */
+  .cv-section[data-print-hidden] { display: none !important; }
+  .cv-section:not([data-print-hidden]) ~ .cv-section:not([data-print-hidden]) { break-before: page; }
 }

@@ -5,6 +5,7 @@ import matter from "gray-matter";
 import { postCategoriesSchema } from "../src/lib/content/postCategories.ts";
 import { slugifyTermValue } from "../src/lib/content/termSlugs.ts";
 import {
+  ABOUT_SECTIONS,
   APPEARANCE,
   FEATURES,
   NAVIGATION,
@@ -494,8 +495,17 @@ if (!aboutHtml.includes(`>${PROFILE.data.name ?? SITE.author.displayName}</h1>`)
 if (!PROFILE.body || !aboutHtml.includes('class="profile-copy"')) {
   errors.push("about/index.html: configured profile Markdown is missing");
 }
-if ((aboutHtml.match(/data-profile-body(?:\s|=|>)/gu) ?? []).length !== 1) {
-  errors.push("about/index.html: screen and print must share exactly one profile body");
+const aboutSectionIds = ["cv", ...ABOUT_SECTIONS.map((section) => section.id)];
+if ((aboutHtml.match(/data-profile-body(?:\s|=|>)/gu) ?? []).length !== aboutSectionIds.length) {
+  errors.push("about/index.html: each About section must share one body between screen and print");
+}
+for (const id of aboutSectionIds) {
+  if (
+    !aboutHtml.includes(`data-cv-section="${id}"`)
+    || !aboutHtml.includes(`data-print-section="${id}"`)
+  ) {
+    errors.push(`about/index.html: About section "${id}" is missing or has no print button`);
+  }
 }
 const profileEmail = PROFILE.data.email ?? SOCIAL.email;
 const cvContacts =

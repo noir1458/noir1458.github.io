@@ -8,6 +8,7 @@ export const NAVIGATION = USER_CONFIG.navigation;
 export const SOCIAL = USER_CONFIG.social;
 export const FEATURES = USER_CONFIG.features;
 export const PROFILE = USER_CONFIG.profile;
+export const ABOUT_SECTIONS = USER_CONFIG.aboutSections;
 export const APPEARANCE = USER_CONFIG.appearance;
 
 const basePath = siteBasePath(USER_CONFIG.site.url);

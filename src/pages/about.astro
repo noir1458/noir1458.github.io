@@ -2,7 +2,7 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import Icon from "@/components/Icon.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { PROFILE, SITE, SOCIAL } from "@/config";
+import { ABOUT_SECTIONS, PROFILE, SITE, SOCIAL } from "@/config";
 import { remarkGfmPlugin } from "@/lib/markdown/remarkGfm";
 import "@/styles/cv.css";
 
@@ -30,9 +30,35 @@ const markdown = await createMarkdownProcessor({
   gfm: false,
   remarkPlugins: [remarkGfmPlugin]
 });
-const { code: profileHtml } = await markdown.render(PROFILE.body, {
-  fileURL: new URL("../../config/profile.md", import.meta.url)
-});
+// The CV comes first and is what Ctrl+P / ⌘P prints; config/about/*.md add sections below it.
+const sources = [
+  {
+    id: "cv",
+    file: "profile.md",
+    eyebrow: PROFILE.data.eyebrow,
+    subtitle: PROFILE.data.subtitle,
+    body: PROFILE.body,
+    printLabel: "CV 인쇄 및 PDF 저장"
+  },
+  ...ABOUT_SECTIONS.map((section) => ({
+    id: section.id,
+    file: section.file,
+    eyebrow: section.data.eyebrow,
+    subtitle: section.data.subtitle,
+    body: section.body,
+    printLabel: `${section.data.eyebrow} 인쇄 및 PDF 저장`
+  }))
+];
+const documents = await Promise.all(
+  sources.map(async (source) => ({
+    ...source,
+    html: (
+      await markdown.render(source.body, {
+        fileURL: new URL(`../../config/${source.file}`, import.meta.url)
+      })
+    ).code
+  }))
+);
 ---
 
 <BaseLayout
@@ -71,43 +97,53 @@ const { code: profileHtml } = await markdown.render(PROFILE.body, {
       </div>
     </div>
   </header>
-  <div class="cv-toolbar">
-    <span class="eyebrow">{PROFILE.data.eyebrow}</span>
-    <div class="cv-print-actions">
-      <button type="button" data-print-page aria-label="CV 인쇄 및 PDF 저장" title="CV 인쇄 및 PDF 저장">
-        <Icon name="printer" />
-      </button>
-      <span>Ctrl+P / ⌘P</span>
-    </div>
-  </div>
-  <article class="cv-document" data-print-title={`${name} - ${PROFILE.data.eyebrow}`}>
-    <header class="cv-header">
-      <h1>{name}</h1>
-      {PROFILE.data.subtitle && <p class="cv-subtitle">{PROFILE.data.subtitle}</p>}
-      <ul class="cv-contacts" aria-label="Contact and profile links">
-        {email && (
-          <li>
-            <span class="cv-email">
-              <span class="cv-link-label">Email</span>
-              <span class="cv-link-url" data-profile-email>{email.replace("@", " (at) ")}</span>
-            </span>
-          </li>
-        )}
-        {profileLinks.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              data-icon={link.icon}
-              target={link.href.startsWith("mailto:") ? undefined : "_blank"}
-              rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-            >
-              <span class="cv-link-label">{link.label}</span>
-              <span class="cv-link-url">{link.href.replace(/^(https?:\/\/|mailto:)/u, "").replace(/\/$/u, "")}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </header>
-    <div class="profile-copy" data-profile-body set:html={profileHtml} />
-  </article>
+  {documents.map((doc, index) => (
+    <section class="cv-section" data-cv-section={doc.id}>
+      <div class="cv-toolbar">
+        <span class="eyebrow">{doc.eyebrow}</span>
+        <div class="cv-print-actions">
+          <button
+            type="button"
+            data-print-page
+            data-print-section={doc.id}
+            aria-label={doc.printLabel}
+            title={doc.printLabel}
+          >
+            <Icon name="printer" />
+          </button>
+          {index === 0 && <span>Ctrl+P / ⌘P</span>}
+        </div>
+      </div>
+      <article class="cv-document" data-print-title={`${name} - ${doc.eyebrow}`}>
+        <header class="cv-header">
+          <h1>{name}</h1>
+          {doc.subtitle && <p class="cv-subtitle">{doc.subtitle}</p>}
+          <ul class="cv-contacts" aria-label="Contact and profile links">
+            {email && (
+              <li>
+                <span class="cv-email">
+                  <span class="cv-link-label">Email</span>
+                  <span class="cv-link-url" data-profile-email>{email.replace("@", " (at) ")}</span>
+                </span>
+              </li>
+            )}
+            {profileLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  data-icon={link.icon}
+                  target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                >
+                  <span class="cv-link-label">{link.label}</span>
+                  <span class="cv-link-url">{link.href.replace(/^(https?:\/\/|mailto:)/u, "").replace(/\/$/u, "")}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </header>
+        <div class="profile-copy" data-profile-body set:html={doc.html} />
+      </article>
+    </section>
+  ))}
 </BaseLayout>

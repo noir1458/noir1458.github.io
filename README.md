@@ -54,6 +54,7 @@ Markdown, 수식, 검색, 태그, 카테고리, 아카이브와 Giscus 댓글을
 3. `config/social.yaml`: GitHub, LinkedIn, X, Facebook, 이메일 링크
 4. `config/features.yaml`: search, RSS, sitemap, dark mode, 목차, Mermaid, 프로젝트, 댓글
 5. `config/profile.md`: About / CV의 이름, 연락처, 언어와 단일 본문 Markdown
+6. `config/about/*.md`: CV 아래에 붙는 About 섹션(개발용 프로필 등)
 
 빈 선택 값은 화면에서 자동으로 숨겨집니다. 메뉴의 `requiresFeature`를 사용하면
 기능이 꺼졌을 때 연결된 메뉴도 함께 숨길 수 있습니다. YAML과 Markdown 설정은
@@ -269,6 +270,12 @@ Degree · GPA
 
 [Repository](https://github.com/username/project)
 ```
+
+CV 아래에 섹션을 더 두려면 `config/about/`에 Markdown 파일을 추가합니다. 파일 이름
+순서대로 붙고, 앞의 번호(`01-`)는 순서용, 나머지 이름은 섹션 id입니다
+(`01-developer.md` → `developer`, `cv`는 예약). 파일 위쪽에 섹션 제목 `eyebrow`가
+필요하고 `subtitle`은 선택입니다. 이름과 연락처는 `profile.md`의 값을 함께 씁니다.
+섹션마다 인쇄 버튼이 있어 누른 섹션만 새 페이지부터 인쇄됩니다.
 
 About의 **CV · PDF 저장** 버튼 또는 Ctrl+P / ⌘P를 누르면 같은 내용을 A4 문서로
 인쇄합니다. 화면에서는 여유 있게 표시하고, 인쇄에서는 메뉴·버튼을 숨기며 간격을 줄입니다.

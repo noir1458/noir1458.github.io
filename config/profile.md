@@ -12,7 +12,7 @@ language: en
 학력·점수·기간·역할 등을 갱신할 때 이 문서를 수정하세요.
 소제목 끝의 기울임꼴은 기간을 나타냅니다: ### 기관 또는 프로젝트 *기간*
 별도 CV 저장소나 Overleaf에서 같은 내용을 중복 관리할 필요가 없습니다.
-JLPT 줄의 jlpt.jp 링크는 인쇄할 때 그 줄만 2페이지로 보내는 표시로도 쓰입니다(src/styles/cv.css). 링크를 지우면 1페이지에 함께 인쇄됩니다.
+CV 아래 섹션(개발용 프로필 등)은 config/about/ 폴더의 파일로 따로 관리합니다.
 -->
 
 ## Research Interests
@@ -91,7 +91,6 @@ Korea Information Security Industry Association (KISIA)
 
 ## Test Scores
 
-- JLPT N2: 126/180 ([CEFR B2](https://www.jlpt.jp/e/about/cefr_reference.html)), Aug 2026
 - PCCE (Python): 1000/1000, Programmers, Jul 2026
 - TOEIC Speaking: IM3 (130), May 2026
 - TOPCIT: 635/1000, Level 3, May 2026

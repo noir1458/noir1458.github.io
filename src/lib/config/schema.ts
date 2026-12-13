@@ -231,3 +231,11 @@ export const profileFrontmatterSchema = z
     language: languageCode.optional()
   })
   .strict();
+
+/** An extra About section below the CV, from config/about/*.md; it shares the CV's name and contacts. */
+export const aboutSectionFrontmatterSchema = z
+  .object({
+    eyebrow: nonEmptyString,
+    subtitle: optionalString
+  })
+  .strict();

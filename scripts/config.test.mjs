@@ -42,6 +42,10 @@ test("the repository configuration is valid", () => {
   assert.equal("resume" in config.social, false);
   assert.equal(config.appearance.defaultTheme, "system");
   assert.equal(config.appearance.accentHue, 250);
+  assert.deepEqual(
+    config.aboutSections.map((section) => section.id),
+    ["developer"]
+  );
   assert.deepEqual(config.appearance.banner, {
     enabled: false,
     image: "/images/site/banner.webp",
@@ -66,6 +70,56 @@ test("one profile Markdown config supplies the CV header and body", () => {
   assert.equal(config.profile.data.language, "en");
   assert.match(config.profile.body, /One shared body/u);
   assert.equal("cv" in config, false);
+});
+
+test("config/about Markdown files add ordered About sections after the CV", () => {
+  const directory = configFixture();
+  const aboutDirectory = path.join(directory, "about");
+  fs.rmSync(aboutDirectory, { recursive: true, force: true });
+  fs.mkdirSync(aboutDirectory);
+  fs.writeFileSync(
+    path.join(aboutDirectory, "02-other.md"),
+    "---\neyebrow: Other\n---\n\nSecond body\n"
+  );
+  fs.writeFileSync(
+    path.join(aboutDirectory, "01-developer.md"),
+    "---\neyebrow: Developer Profile\nsubtitle:\n---\n\nFirst body\n"
+  );
+  const config = loadSiteConfig({ configDirectory: directory });
+  assert.deepEqual(
+    config.aboutSections.map(({ id, file, data }) => [id, file, data.eyebrow, data.subtitle]),
+    [
+      ["developer", "about/01-developer.md", "Developer Profile", undefined],
+      ["other", "about/02-other.md", "Other", undefined]
+    ]
+  );
+  assert.match(config.aboutSections[0].body, /First body/u);
+});
+
+test("About sections are optional and report invalid files", () => {
+  const directory = configFixture();
+  const aboutDirectory = path.join(directory, "about");
+  fs.rmSync(aboutDirectory, { recursive: true, force: true });
+  assert.deepEqual(loadSiteConfig({ configDirectory: directory }).aboutSections, []);
+
+  fs.mkdirSync(aboutDirectory);
+  for (const [filename, source, message] of [
+    ["Developer.md", "---\neyebrow: X\n---\nBody\n", /config\/about\/Developer\.md: file name/u],
+    ["01-cv.md", "---\neyebrow: X\n---\nBody\n", /config\/about\/01-cv\.md: section id "cv"/u],
+    ["01-developer.md", "---\ntitle: X\n---\nBody\n", /config\/about\/01-developer\.md: eyebrow:/u],
+    [
+      "01-developer.md",
+      "---\neyebrow: X\n---\n<!-- only -->\n",
+      /config\/about\/01-developer\.md: body:/u
+    ]
+  ]) {
+    fs.writeFileSync(path.join(aboutDirectory, filename), source);
+    assert.throws(
+      () => loadSiteConfig({ configDirectory: directory }),
+      (error) => error instanceof SiteConfigError && message.test(error.message)
+    );
+    fs.rmSync(path.join(aboutDirectory, filename));
+  }
 });
 
 test("older profile settings without CV metadata remain valid", () => {

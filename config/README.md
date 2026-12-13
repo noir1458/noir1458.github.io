@@ -25,6 +25,13 @@ This folder is the user-facing source for site settings.
    Ctrl+P, ⌘P, or the PDF button prints the same content in a compact A4 layout.
    All profile content is public. Update this file instead of maintaining
    separate LaTeX and blog copies of the CV.
+6. Add more About sections below the CV, such as a developer profile, as
+   Markdown files in `about/`. They appear in file-name order; a number prefix
+   such as `01-` only sets the order, and the rest of the name is the section id
+   (`01-developer.md` is `developer`; `cv` is reserved). Each file needs an
+   `eyebrow` (the section label) and may set a `subtitle`; the name and contacts
+   come from `profile.md`. Each section has its own print button that prints
+   only that section, starting on a new page. Ctrl+P and ⌘P print the CV.
 
 The standalone Projects feature is disabled on this blog, and its header link has
 been removed. Keep project write-ups in ordinary posts with a `project` category.
