@@ -68,3 +68,43 @@
   .cv-section + .cv-section { margin-top: 0; }
   .cv-section:not([data-print-hidden]) ~ .cv-section:not([data-print-hidden]) { break-before: page; }
 }
+
+/* The Developer Profile reads apart from the CV: one accent color and section titles in a left column. */
+[data-cv-section="developer"] { --dev-accent: color-mix(in srgb, var(--accent) 86%, var(--text)); }
+[data-cv-section="developer"] .cv-header { border-bottom-color: var(--dev-accent); }
+[data-cv-section="developer"] .cv-header h1 { color: var(--dev-accent); }
+[data-cv-section="developer"] .profile-copy { display: grid; grid-template-columns: 172px minmax(0, 1fr); column-gap: 28px; }
+[data-cv-section="developer"] .profile-copy > * { grid-column: 2; min-width: 0; }
+[data-cv-section="developer"] .profile-copy > p { margin-bottom: 6px; }
+[data-cv-section="developer"] .profile-copy > :has(+ h2) { margin-bottom: 16px; }
+[data-cv-section="developer"] .profile-copy > h2 { grid-column: 1; margin: 0; padding: 22px 0 0; border: 0; color: var(--dev-accent); font-size: 17px; }
+[data-cv-section="developer"] .profile-copy > h2 + * { margin-top: 0; padding-top: 20px; border-top: 1px solid var(--line); }
+[data-cv-section="developer"] .profile-copy > h2:first-child { padding-top: 2px; }
+[data-cv-section="developer"] .profile-copy > h2:first-child + * { padding-top: 0; border-top: 0; }
+[data-cv-section="developer"] .profile-copy h3 a { color: var(--dev-accent); }
+[data-cv-section="developer"] .profile-copy code { padding: 0; border: 0; background: none; color: inherit; font: 0.92em/1.6 var(--font-mono); }
+[data-cv-section="developer"] .profile-copy > p > code:only-child { color: var(--dev-accent); font-size: 13.5px; }
+
+@media (max-width: 700px) {
+  [data-cv-section="developer"] .profile-copy { display: block; }
+  [data-cv-section="developer"] .profile-copy > h2 { padding: 18px 0 10px; font-size: 19px; }
+  [data-cv-section="developer"] .profile-copy > h2 + * { padding-top: 14px; }
+}
+
+@media print {
+  /* print.css turns --accent black, so the color is set again here. Text and rules keep it without background graphics. */
+  [data-cv-section="developer"] { --dev-accent: oklch(from #c94712 0.47 c calc(h + var(--accent-hue) - 18)); }
+  [data-cv-section="developer"] .cv-document { line-height: 1.32; }
+  [data-cv-section="developer"] .cv-header { border-bottom: 1.5pt solid var(--dev-accent); }
+  [data-cv-section="developer"] .profile-copy { display: grid; grid-template-columns: 31mm minmax(0, 1fr); column-gap: 5mm; }
+  [data-cv-section="developer"] .profile-copy h3 { margin: 1.4mm 0 0.3mm; font-size: 10pt; }
+  [data-cv-section="developer"] .profile-copy > ul { margin-bottom: 2mm; }
+  [data-cv-section="developer"] .profile-copy > p { margin-bottom: 0.6mm; }
+  [data-cv-section="developer"] .profile-copy > :has(+ h2) { margin-bottom: 2mm; }
+  [data-cv-section="developer"] .profile-copy > h2 { margin: 0; padding: 2.6mm 0 0; border: 0; color: var(--dev-accent); font-size: 10pt; }
+  [data-cv-section="developer"] .profile-copy > h2 + * { margin-top: 0; padding-top: 2.4mm; border-top: 0.5pt solid #aaa; }
+  [data-cv-section="developer"] .profile-copy > h2:first-child { padding-top: 0; }
+  [data-cv-section="developer"] .profile-copy > h2:first-child + * { padding-top: 0; border-top: 0; }
+  [data-cv-section="developer"] .profile-copy li { margin-bottom: 0.5mm; }
+  [data-cv-section="developer"] .profile-copy > p > code:only-child { font-size: 8pt; }
+}
