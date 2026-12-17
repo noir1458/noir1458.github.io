@@ -7,6 +7,7 @@ About의 CV 아래에 나오는 개발 취업용 프로필입니다. 인쇄 버�
 CV(config/profile.md)와 같은 항목을 개발 직무 기준 순서로 두었고, 내용은 이 파일에서 따로 고칩니다.
 config/about/ 아래 파일은 이름 순서대로 About에 붙습니다. 앞의 번호(01-)는 순서용이고,
 뒤의 이름(developer)은 섹션 id입니다. eyebrow는 섹션 제목, subtitle은 선택 항목입니다.
+프로젝트의 기술 스택은 설명 아래에 한 줄을 `백틱`으로 감싸서 적으면 강조색으로 나옵니다.
 -->
 
 ## Technical Skills
@@ -16,21 +17,48 @@ config/about/ 아래 파일은 이름 순서대로 About에 붙습니다. 앞의
 
 ## Projects
 
-### Non-PQC (Non-Post-Quantum Cryptography) Detection Tool *Sep 2025 - Dec 2025*
+### [SnapSpot](https://github.com/CAU-2026-2-capstone-5-team-8/snapspot) *Oct 2026 - Dec 2026*
 
-Best of the Best (BoB) 14th - Security Product Development Track
+Capstone Design, Chung-Ang University. Android app that reminds you of saved places and gift coupons when you walk near them.
 
-- Role: Project Manager, Dynamic Analysis Developer.
-- Developed a detection tool to identify quantum-vulnerable cryptographic implementations in software.
-- Implemented a dynamic analysis module to detect non-PQC usage at runtime.
-- Coordinated project planning, task allocation, and integration across analysis modules.
+`Kotlin, Jetpack Compose, Geofencing API, Foreground Service, Kakao Local API`
+
+- Role: Team Leader, Android Developer (walking alerts, route planning, QR sharing).
+- Found in field walks that geofence alerts arrived 80 seconds to 10 minutes late. Changed the design so that geofences only wake the app and a foreground service checks the location every 5 seconds.
+- After the change, all 7 alerts in a 1.1 km test walk fired 193-199 m before the shop. Two bus rides entered the alert radius 13 times without a false alert.
+- Added place and route sharing by QR code with no server or login, and a web page that opens the route from an ordinary camera.
+
+### [Non-PQC Detection Tool](https://github.com/BOB14th-project/DynamicAnalysis) *Sep 2025 - Dec 2025*
+
+Best of the Best (BoB) 14th, Security Product Development Track. Scanner that finds quantum-vulnerable cryptography in software.
+
+`C++, CMake, LD_PRELOAD, Microsoft Detours, OpenSSL`
+
+- Role: Project Manager of a five-person team, Dynamic Analysis Developer.
+- Built a library that hooks cryptographic calls while a program runs and records the algorithm and key length, which static analysis often cannot tell for symmetric ciphers.
+- Wrote the Linux hooks with LD_PRELOAD (OpenSSL, libsodium, PyCryptodome, and the kernel's AF_ALG sockets) and the Windows OpenSSL hooks with Detours DLL injection.
+- Coordinated project planning, task allocation, and integration across the static, dynamic, and LLM analysis modules.
+- Led to two CISC-W '25 posters and the KISIA Excellence Award.
+
+### [ext4 Directory Name Lookup](https://github.com/noir1458/lsa-2026-team8-ext4-name-compare) *Nov 2026 - Dec 2026*
+
+Linux System Application Design team project, Chung-Ang University. Kernel patch and measurement.
+
+`C, Linux 5.4 and 6.18, ftrace, Python`
+
+- Added one condition to the ext4 lookup path that compares the last 8 bytes of equal-length file names first.
+- Name lookup took 20-28% less time in directories whose names share a prefix, and `ls -l` ran 5-6% faster (Linux 5.4, four boots per kernel).
+- Measured the cost as well: looking up missing names was 5% slower when every name ends the same way.
 
 ### [SafePlate](https://github.com/GDGoC-CAU-Team-9) *Jan 2026 - Apr 2026*
 
-GDGoC Chung-Ang University Team Project
+GDGoC Chung-Ang University team project. App that reads a menu photo and points out ingredients a person or group avoids.
 
-- Developed the Flutter frontend for a multilingual dietary menu-analysis app.
-- Implemented authentication, team, history, and REST API flows; contributed to selected Spring Boot features.
+`Flutter, Dart, Riverpod, Spring Boot, Spring Security, MySQL, Next.js`
+
+- Built the Flutter app: sign-up and auto-login, avoided ingredients, teams, menu photo analysis, and history, in six languages.
+- On the Spring Boot server, implemented JWT login, the avoided-ingredient API, and daily analysis limits.
+- Built the landing page with Next.js.
 
 ## Training & Activities
 
