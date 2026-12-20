@@ -4,12 +4,12 @@ slug: ai-security-final-essay-questions
 publishedAt: '2026-12-02T10:00:00+09:00'
 categories: Modern Cryptography
 tags: [기말대비, Zero-Knowledge Proof, SNARK, KZG, Plonk, MPC, Garbled Circuit, 인공지능보안]
-description: '영지식 증명, SNARK와 KZG, Plonk, MPC와 Garbled Circuit을 정의·비교·흐름·유도·계산 문제로 묶고, 여러 글을 잇는 종합 문제, 모의시험 2회분을 더해 모범 답안과 원래 글의 해당 절 링크를 붙였다.'
+description: '영지식 증명, SNARK와 KZG, Plonk, MPC와 Garbled Circuit을 정의·비교·흐름·유도·계산 문제로 묶고, 여러 글을 잇는 종합 문제, 모의시험 3회분을 더해 모범 답안과 원래 글의 해당 절 링크를 붙였다.'
 math: true
 draft: false
 ---
 
-학기 후반에 다룬 내용을 서술형 문제로 다시 묶었다. 영지식 증명에서 시작해 SNARK와 KZG 다항식 commitment, Plonk, 다자간 계산과 Garbled Circuit 순서로 간다. 그 뒤에 여러 글의 내용을 한 답안으로 이어야 하는 종합 문제를 두었다. 마지막에는 앞의 내용을 시험처럼 묶은 모의시험 2회분이 있다.
+학기 후반에 다룬 내용을 서술형 문제로 다시 묶었다. 영지식 증명에서 시작해 SNARK와 KZG 다항식 commitment, Plonk, 다자간 계산과 Garbled Circuit 순서로 간다. 그 뒤에 여러 글의 내용을 한 답안으로 이어야 하는 종합 문제를 두었다. 마지막에는 앞의 내용을 시험처럼 묶은 모의시험 3회분이 있다.
 
 주제마다 따로 정리한 글이 있고 그 글 끝에 복습문제가 있다. 여기 모은 문제는 그것과 겹치지 않게 새로 만든 것으로, 답안을 처음부터 끝까지 직접 써 보는 데 쓴다. 정의는 조건과 양화사의 순서까지, 프로토콜은 누가 무엇을 언제 보내는지까지 적어야 답이 된다.
 
@@ -33,9 +33,9 @@ draft: false
 | [3. Plonk](#3-plonk) | 30~45 | 18·19번 글 |
 | [4. MPC와 Garbled Circuit](#4-mpc와-garbled-circuit) | 46~61 | 20·21번 글 |
 | [5. 여러 글을 잇는 문제](#5-여러-글을-잇는-문제) | 62~65 | 14~21번 글 |
-| [6. 모의시험](#6-모의시험) | 2회분, 회마다 100점 | 13~21번 글 |
+| [6. 모의시험](#6-모의시험) | 0회(한 줄 개념쓰기), 1·2회(계산 포함) | 13~21번 글 |
 
-시간이 부족하면 아래 문제부터 쓰고 모의시험으로 넘어간다.
+시간이 부족하면 [모의시험 0회](#모의시험-0회)부터 쓰고, 막힌 주제를 아래 문제로 보충한다.
 
 | 주제 | 먼저 볼 문제 | 계산 |
 | --- | --- | --- |
@@ -1864,9 +1864,552 @@ $d_0$은 $p_c^0=1$ 자리에, $d_1$은 $p_c^1=0$ 자리에 놓이므로 $D\langl
 
 ## 6. 모의시험
 
-앞의 문제는 하나씩 떼어 연습하는 것이고, 여기서는 시험처럼 묶어서 쓴다. 한 회는 큰 문제 네 개이고 문제마다 25점, 합해서 100점이다. 소문항은 정의, 이유, 과정, 작은 숫자 계산을 섞었다. 1회를 안 보고 끝까지 쓴 다음 답안을 펴서 채점하고, 틀린 소문항만 표시해 두었다가 다시 쓴다.
+앞의 문제는 하나씩 떼어 연습하는 것이고, 여기서는 시험처럼 묶어서 쓴다. 0회는 "정의하라", "왜 그런가"를 한 줄로 묻는 개념쓰기이고, 1회와 2회는 조건을 주고 정의, 이유, 과정, 작은 숫자 계산을 섞어 묻는다. 1회와 2회는 큰 문제 네 개이고 문제마다 25점, 합해서 100점이다. 안 보고 끝까지 쓴 다음 답안을 펴서 채점하고, 틀린 소문항만 표시해 두었다가 다시 쓴다.
 
 앞의 문제와 주제가 겹치는 소문항이 많다. 답안은 시험에서 쓸 만한 길이로 줄여 적었고, 더 자세한 답안이 있는 문제의 번호를 끝에 붙였다.
+
+### 모의시험 0회
+
+조건도 숫자도 주지 않고 한 줄로만 묻는다. "파라미터를 사용하여"라는 말이 있으면 기호를 스스로 정해 무엇인지 밝히고 식까지 쓴다. 열두 문제이고, 네 문제씩 끊으면 시험 한 번 분량쯤 된다. 답안은 외워서 쓸 수 있는 길이로 줄였다.
+
+**문제 1. 영지식 증명의 정의**
+
+- (a) 대화형 증명의 completeness와 soundness를 정의하라.
+- (b) 검증자의 view란 무엇인가?
+- (c) 시뮬레이터란 무엇인가? 어떤 프로토콜이 영지식임을 보이려면 무엇을 제시해야 하는가?
+- (d) 파라미터를 사용하여 zero-knowledge를 정의하라.
+- (e) HVZK와 full ZK를 정의하고 차이를 쓰라.
+
+<details><summary>모의시험 0회 문제 1 답안</summary>
+
+**(a)** 언어 $L$, 공통 입력 $x$, 증명자 $P$, 다항시간 검증자 $V$에 대해
+
+- Completeness: $x\in L$이면 $\Pr[\langle P,V\rangle(x)=\mathrm{accept}]=1$이다.
+- Soundness: $x\notin L$이면 모든 $P^*$에 대해 $\Pr[\langle P^*,V\rangle(x)=\mathrm{accept}]\le\operatorname{negl}(\lambda)$다.
+
+확률은 $V$와 증명자의 난수에 대한 것이다. $P^*$는 계산 능력에 제한이 없고 프로토콜을 어겨도 된다.
+
+**(b)** 검증자가 프로토콜 동안 본 모든 것이다. 입력 $x$, 자신의 난수, 받은 메시지로 이루어진다. $P$와 $V$가 난수를 쓰므로 view는 값 하나가 아니라 확률분포다.
+
+**(c)** 시뮬레이터 $\mathsf{Sim}$은 witness $w$ 없이 statement $x$만 받아 가짜 view를 출력하는 확률적 다항시간(PPT) 알고리즘이다. 영지식임을 보이려면 이런 시뮬레이터를 제시하고, 그 출력이 실제 view와 구별되지 않음을 보인다. 검증자가 혼자 만들 수 있는 것을 받았을 뿐이므로 대화에서 새로 알아낸 것이 없다.
+
+**(d)** $L$에 대한 프로토콜 $(P,V)$가 영지식이라는 것은, PPT 시뮬레이터 $\mathsf{Sim}$이 존재해서 모든 $x\in L$에 대해
+
+$$
+\mathrm{view}_V(P,V)[x]\approx_c\mathsf{Sim}(x,1^\lambda)
+$$
+
+라는 뜻이다. $\lambda$는 보안 매개변수다. $\approx_c$는 어떤 PPT 구별자 $D$도 두 분포를 무시할 수 있는 차이로밖에 구별하지 못한다는 뜻이다. $x\notin L$이면 지킬 비밀이 없으므로 $x\in L$에만 요구한다.
+
+**(e)**
+
+- HVZK: $V$가 프로토콜을 그대로 따른다고 보고, PPT $\mathsf{Sim}$이 존재해서 모든 $x\in L$에 대해 $\mathrm{view}_V(P,V)[x]\approx_c\mathsf{Sim}(x,1^\lambda)$이다.
+- Full ZK: 모든 PPT $V^*$에 대해 PPT $\mathsf{Sim}$이 존재해서 모든 $x\in L$에 대해 $\mathrm{view}_{V^*}(P,V^*)[x]\approx_c\mathsf{Sim}(x,1^\lambda)$이다.
+
+차이는 검증자의 범위다. HVZK는 정직한 검증자에게만 보장하고, full ZK는 질문을 마음대로 고르는 악의적인 검증자에게도 보장한다. 실제로 원하는 것은 full ZK이고 HVZK는 그 첫 단계다.
+
+더 자세한 답안: 3, 7, 8번 문제.
+
+</details>
+
+**문제 2. QR 프로토콜과 "안다"의 정의**
+
+- (a) 파라미터를 사용하여 QR 프로토콜의 한 라운드를 쓰라.
+- (b) $x$를 모르고 검증을 통과하는 $(s,b,z)$를 만드는 방법을 쓰라. 이것이 실제 기록과 같다는 말은 무슨 뜻인가?
+- (c) 시뮬레이터가 있는데도 soundness가 깨지지 않는 이유를 쓰라.
+- (d) 프로토콜의 기록을 제삼자에게 보여 주면 증명이 되는가?
+- (e) 검증자가 악의적이면 시뮬레이터를 어떻게 만드는가?
+- (f) "$x$를 안다"는 것은 무슨 뜻인가? Proof of knowledge를 정의하라.
+
+<details><summary>모의시험 0회 문제 2 답안</summary>
+
+**(a)** 공통 입력은 $(N,y)$이고 증명자는 $y\equiv x^2\pmod N$인 $x\in\mathbb Z_N^*$를 안다.
+
+1. $P$가 무작위 $r\in\mathbb Z_N^*$를 골라 $s=r^2$을 보낸다.
+2. $V$가 무작위 비트 $b\in\{0,1\}$을 보낸다.
+3. $P$가 $b=1$이면 $z=r$, $b=0$이면 $z=rx$를 보낸다.
+4. $V$는 $b=1$이면 $z^2\equiv s$, $b=0$이면 $z^2\equiv sy$인지 확인한다.
+
+$b$의 0과 1을 서로 바꿔 정해도 되지만, 답안 안에서는 하나로 통일한다.
+
+**(b)** $b$와 $z\in\mathbb Z_N^*$를 먼저 무작위로 고르고, $s$를 거꾸로 계산한다. $b=1$이면 $s=z^2$, $b=0$이면 $s=z^2y^{-1}$이다. 검증식이 항상 성립하고 $x$는 쓰지 않는다.
+
+$s,b,z$는 확률변수이므로 같다는 것은 값이 아니라 분포가 같다는 뜻이다. 실제 기록에서도 $b$와 $z$는 서로 독립이고 균등하며 $s$는 둘로 정해진다. 그래서 두 분포가 정확히 같고, QR 프로토콜은 perfect HVZK다.
+
+**(c)** 메시지의 순서가 다르다. 실제 증명자는 $s$를 먼저 보낸 뒤 $b$를 받는다. $x$가 없으면 한쪽 $b$에만 대비할 수 있어 성공 확률이 $1/2$이다. 시뮬레이터는 $b$를 먼저 정하고 $s$를 나중에 계산하며, 누구와 대화하는 것이 아니라 기록을 혼자 쓸 뿐이다.
+
+**(d)** 되지 않는다. $x$를 몰라도 누구나 같은 분포의 기록을 만들 수 있기 때문이다. 확신을 얻는 것은 $s$를 받은 뒤에 자기가 $b$를 무작위로 고른 검증자뿐이다.
+
+**(e)** $V^*$의 질문 $b$를 추측하고, 틀리면 되감는다.
+
+1. $V^*$의 난수를 고정한다. 추측 $b'$과 $z$를 무작위로 고르고 (b)처럼 $s$를 계산한다.
+2. $V^*$에게 $s$를 주고 실제 질문 $b$를 받는다.
+3. $b=b'$이면 $(s,b,z)$를 출력한다. 아니면 되감아 1부터 다시 한다.
+
+$s$의 분포는 $b'$과 무관하므로 $V^*$는 추측에 맞춰 질문을 바꿀 수 없다. 한 번에 성공할 확률이 $1/2$이고 평균 두 번이면 끝난다.
+
+**(f)** 그 증명자에게서 $x$를 효율적으로 뽑아낼 수 있다는 뜻이다. 관계 $R$에 대한 proof of knowledge는, PPT 추출기 $E$가 존재해서 모든 $P^*$와 $x$에 대해 $P^*$가 건전성 오류보다 눈에 띄게 큰 확률로 $V$를 통과하면 $E^{P^*}(x)$가 기대 다항시간에 $(x,w)\in R$인 $w$를 출력한다는 것이다. 여기서 $x$는 statement, $w$는 witness다. $E$는 $P^*$를 블랙박스로 실행하고 되감을 수 있다.
+
+그러므로 witness를 모르고는 통과할 수 없다. "그런 $w$가 존재한다"보다 강한 주장이다. QR에서는 같은 $s$에 대해 $b=1$의 응답 $z_1$과 $b=0$의 응답 $z_0$을 받아 $z_0z_1^{-1}$을 출력한다.
+
+더 자세한 답안: 9, 10, 11, 12번 문제.
+
+</details>
+
+**문제 3. SNARK와 argument**
+
+- (a) SNARK란 무엇인가? 글자마다 뜻을 쓰라.
+- (b) 산술회로를 정의하고, 증명할 내용을 $C(x,w)=0$으로 바꾸는 이유를 쓰라.
+- (c) 파라미터를 사용하여 interactive argument를 정의하라.
+- (d) Proof와 argument의 차이를 쓰라.
+- (e) 일반적인 회로의 SNARK를 만드는 두 재료는 무엇인가?
+
+<details><summary>모의시험 0회 문제 3 답안</summary>
+
+**(a)** Succinct Non-interactive ARgument of Knowledge다.
+
+- Succinct: 증명이 짧고 검증이 빠르다. 계산을 검증하는 비용이 계산을 다시 하는 비용보다 훨씬 작다. 예를 들면 $|\pi|=O(\log|C|)$, 검증 시간 $O(|x|+\log|C|)$이다.
+- Non-interactive: 증명자가 메시지 $\pi$ 하나만 보내고, 누구나 나중에 검증할 수 있다.
+- Argument: soundness가 다항시간 증명자에 대해서만 성립한다.
+- of Knowledge: 통과하는 증명자는 witness를 안다. 효율적인 추출기가 존재한다는 뜻이다.
+
+증명이 witness를 드러내지 않는 성질까지 있으면 zk-SNARK다.
+
+**(b)** 유한체 $\mathbb F_p$ 위의 산술회로는 방향 비순환 그래프(DAG)다. 입력 노드에는 상수와 변수가, 내부 노드인 게이트에는 $+$, $-$, $\times$가 붙고, 마지막 게이트가 출력을 낸다. 다변수 다항식 하나와 그것을 계산하는 순서를 함께 나타내며, 크기 $|C|$는 게이트 수다.
+
+SNARK는 특정 문제 하나가 아니라 어떤 statement에도 쓸 수 있어야 한다. NP 증명에서 검증자가 하는 검사를 회로 $C$로 쓰면 모든 주장이 "$C(x,w)=0$인 $w$를 안다"는 한 모양이 된다. 여기서 $x$는 공개 입력, $w$는 비밀 witness다. 산술회로로 쓰면 다항식으로 다룰 수 있다.
+
+**(c)** 언어 $L$과 관계 $R$, 보안 매개변수 $\lambda$에 대해 $(P,V)$가 interactive argument라는 것은 다음을 뜻한다. $V$는 PPT이고, 정직한 $P$도 witness $w$를 받으면 PPT다.
+
+- Completeness: $(x,w)\in R$이면 $\Pr[\langle P(w),V\rangle(x)=\mathrm{accept}]=1$이다.
+- Computational soundness: 모든 **PPT** $P^*$와 모든 $x\notin L$에 대해 $\Pr[\langle P^*,V\rangle(x)=\mathrm{accept}]\le\operatorname{negl}(\lambda)$다.
+
+**(d)**
+
+| | Proof | Argument |
+| --- | --- | --- |
+| 속이는 증명자 | 계산 능력에 제한 없음 | PPT만 |
+| Soundness | 통계적 | 계산적 |
+| 기대는 것 | 가정 없음 | 해시, 이산로그 같은 암호학적 가정 |
+| 가정이 깨지면 | 그래도 속일 수 없다 | 속일 수 있다 |
+| 예 | QR, GI 프로토콜 | Fiat-Shamir 증명, SNARK |
+
+**(e)** Functional commitment scheme과 그에 맞는 interactive oracle proof(IOP)다. 앞의 것은 암호학적 도구이고 뒤의 것은 가정 없이 성립하는 정보이론적 도구다. 둘을 합치고 Fiat-Shamir를 적용하면 일반 회로의 SNARK가 된다.
+
+더 자세한 답안: 16, 17, 28번 문제.
+
+</details>
+
+**문제 4. Commitment**
+
+- (a) Commitment란 무엇인가? Binding과 hiding을 정의하라.
+- (b) 해시 함수로 commitment를 만들고, binding과 hiding이 성립하는 이유를 쓰라.
+- (c) Commit할 때 난수 $r$을 넣는 이유를 쓰라.
+- (d) 파라미터를 사용하여 functional commitment를 정의하라.
+- (e) 다항식의 계수를 모두 해시하는 방법은 왜 polynomial commitment로 쓸 수 없는가?
+
+<details><summary>모의시험 0회 문제 4 답안</summary>
+
+**(a)** 값을 먼저 봉투에 넣어 고정해 두고 나중에 열어 보이는 도구다. $\mathrm{commit}(m,r)\to\mathrm{com}$과 $\mathrm{verify}(m,\mathrm{com},r)\to$ accept/reject로 이루어진다.
+
+- Binding: $m\ne m'$이면서 같은 $\mathrm{com}$에 대해 둘 다 통과하는 $(m,r)$, $(m',r')$을 만들 수 없다. 보낸 사람이 나중에 값을 바꿀 수 없다는 뜻이다.
+- Hiding: $\mathrm{com}$은 $m$에 대해 아무것도 드러내지 않는다. 받은 사람이 열기 전에 값을 알 수 없다는 뜻이다.
+
+**(b)** $\mathrm{com}=H(m,r)$로 두고, 검증은 $\mathrm{com}=H(m,r)$인지 확인한다.
+
+- Binding: 서로 다른 두 방법으로 열면 $H(m,r)=H(m',r')$인 충돌을 찾은 것이다. $H$가 충돌 저항성을 가지면 어렵다.
+- Hiding: $r$이 무작위이고 충분히 길면, $H$를 random oracle로 볼 때 $H(m,r)$은 $m$을 드러내지 않는다.
+
+이 binding은 다항시간 공격자에게만 성립한다. 그래서 이것으로 만든 프로토콜은 argument다.
+
+**(c)** $m$의 후보가 적으면 $\mathrm{com}=H(m)$은 후보를 모두 해시해 비교하는 것만으로 $m$이 드러난다. 가위바위보라면 세 번이면 된다. $r$을 새로 뽑아 넣으면 같은 $m$이라도 commitment가 매번 달라지고 무작위로 보인다.
+
+**(d)** 함수족 $\mathcal F=\{f:X\to Y\}$에 대한 functional commitment는 세 부분으로 이루어진다.
+
+- $\mathrm{setup}(1^\lambda)\to gp$: 공개 매개변수를 만든다.
+- $\mathrm{commit}(gp,f,r)\to\mathrm{com}_f$: $f\in\mathcal F$에 대한 commitment다. Binding은 필수이고 hiding은 선택이다.
+- $\mathrm{eval}(P,V)$: $\mathrm{com}_f$와 $x\in X$, $y\in Y$에 대해 $P(gp,f,x,y,r)$이 짧은 증명 $\pi$를 만들고 $V(gp,\mathrm{com}_f,x,y,\pi)$가 accept 또는 reject한다.
+
+$\mathrm{eval}$이 증명하는 것은 "$f(x)=y$이고, $f\in\mathcal F$이고, $\mathrm{commit}(gp,f,r)=\mathrm{com}_f$"다. 함수 전체를 여는 것이 아니라 물어본 점의 값만 보인다. $\mathcal F$가 차수 $d$ 이하 다항식 $\mathbb F_p^{(\le d)}[X]$이면 polynomial commitment다.
+
+**(e)** $\mathrm{com}_f=H((f_0,\ldots,f_d),r)$로 commit하면, $f(u)=v$를 증명할 때 계수 전체와 $r$을 보내야 한다. 증명 크기와 검증 시간이 $d$에 비례하므로 $\pi$가 succinct하지 않다. 목표는 둘 다 $O(\log d)$이고, $f$를 보내지 않고 $f(u)=v$를 증명하는 방법이 필요하다.
+
+더 자세한 답안: 20번 문제. Functional commitment는 17번 글에 있다.
+
+</details>
+
+**문제 5. KZG**
+
+- (a) 다항식이 0인지 무작위 한 점에서만 확인해도 되는 이유를 쓰라.
+- (b) 파라미터를 사용하여 KZG의 setup과 commit을 쓰라.
+- (c) 이산로그 문제를 정의하고, KZG에서 무엇을 지켜 주는지 쓰라.
+- (d) KZG commitment가 binding인 이유를 쓰라.
+- (e) $f(u)=v$를 어떻게 증명하는가? 증명자가 만드는 것과 검증할 식을 쓰라.
+- (f) Pairing을 정의하고, KZG 검증에 왜 필요한지 쓰라.
+
+<details><summary>모의시험 0회 문제 5 답안</summary>
+
+**(a)** 0이 아닌 $d$차 이하 다항식 $f\in\mathbb F_p[X]$의 근은 최대 $d$개다. 그래서 $r\in\mathbb F_p$를 균등하게 뽑으면 $\Pr[f(r)=0]\le d/p$다. $p$가 $d$보다 훨씬 크면 이 값은 무시할 만하므로, $f(r)=0$이면 높은 확률로 $f$는 0인 다항식이다. 변수가 여럿이어도 $d$를 전체 차수로 두면 성립하고, 이것이 Schwartz-Zippel(SZDL) lemma다. $f-g$에 적용하면 $f=g$인지도 확인할 수 있다.
+
+**(b)** 위수가 소수 $p$인 군 $\mathbb G$의 생성원을 $G$라 한다.
+
+- Setup: 무작위 $\tau\in\mathbb F_p$를 뽑아 $gp=(H_0=G,\ H_1=\tau G,\ \ldots,\ H_d=\tau^dG)$를 공개하고 $\tau$를 지운다.
+- Commit: $f(X)=f_0+f_1X+\cdots+f_dX^d$에 대해 $\mathrm{com}_f=f_0H_0+\cdots+f_dH_d=f(\tau)G$다.
+
+증명자는 $\tau$를 모르고 $gp$만으로 계산한다. 결과는 차수와 상관없이 타원곡선 위의 점 하나다.
+
+**(c)** $G$와 $kG$가 주어졌을 때 $k$를 구하는 문제다. 큰 타원곡선 군에서는 효율적으로 풀 수 없다고 가정한다. KZG에서는 공개된 $\tau G$에서 $\tau$를 알아내지 못하게 한다. $\tau$를 알면 $f(\tau)=g(\tau)$인 다른 $g$를 만들어 binding을 깰 수 있다.
+
+**(d)** $f\ne g$인데 $f(\tau)G=g(\tau)G$라고 하자. 그러면 $f(\tau)=g(\tau)$이므로 $\tau$는 $f-g$의 근이다. $f-g$는 0이 아닌 $d$차 이하 다항식이라 근이 최대 $d$개다. $\tau$는 비밀이고 무작위이므로, Schwartz-Zippel에 의해 이런 일이 일어날 확률은 $d/p$ 이하다. 다만 공격자는 $gp$를 보고 $f,g$를 고르므로, 엄밀하게는 이산로그의 변형인 $d$-SDH 가정에 기댄다.
+
+**(e)** 다음 세 가지가 같은 말이라는 점을 쓴다.
+
+$$
+f(u)=v\iff (X-u)\mid f(X)-v\iff \exists\,q\in\mathbb F_p[X]:\ q(X)(X-u)=f(X)-v
+$$
+
+증명자는 몫 $q(X)=\dfrac{f(X)-v}{X-u}$를 계산해 $\pi=\mathrm{com}_q=q(\tau)G$를 보낸다. $q$가 $f(u)=v$의 witness 역할을 한다. 검증할 식은 위 항등식을 $X=\tau$에서 본 것이다.
+
+$$
+(\tau-u)\cdot\mathrm{com}_q=\mathrm{com}_f-v\cdot G
+$$
+
+$f(u)\ne v$이면 이런 다항식 $q$가 없다. 증명은 군 원소 하나다.
+
+**(f)** Pairing은 $e(aG,bG)=e(G,G)^{ab}$를 만족하는 함수 $e:\mathbb G\times\mathbb G\to\mathbb G_T$다. (e)의 식은 숨겨진 두 값 $\tau-u$와 $q(\tau)$의 곱인데, 검증자는 $\tau$를 모르고 군 원소만으로는 덧셈만 할 수 있다. Pairing은 지수에서 곱셈을 한 번 할 수 있게 해 준다. 검증자는 다음을 확인한다.
+
+$$
+e(\mathrm{com}_q,\ H_1-uG)=e(\mathrm{com}_f-vG,\ G)
+$$
+
+좌변은 $e(G,G)^{q(\tau)(\tau-u)}$, 우변은 $e(G,G)^{f(\tau)-v}$다. 필요한 것은 $G$와 $H_1=\tau G$, pairing 두 번뿐이라 검증 시간이 $d$와 무관하다.
+
+더 자세한 답안: 21, 23, 24번 문제.
+
+</details>
+
+**문제 6. Fiat-Shamir와 IOP**
+
+- (a) Public-coin 프로토콜이란 무엇인가?
+- (b) Fiat-Shamir 변환을 설명하고, 두 다항식이 같은지 검사하는 프로토콜에 적용하라.
+- (c) Oracle이란 무엇인가?
+- (d) IOP란 무엇인가? 보통의 대화형 증명과 무엇이 다른가?
+- (e) 공개 집합 $X$가 비밀 집합 $W$에 포함됨을 증명하는 Poly-IOP를 쓰라.
+- (f) IOP를 실제 증명으로 바꿀 때 oracle과 질의는 각각 무엇이 되는가?
+
+<details><summary>모의시험 0회 문제 6 답안</summary>
+
+**(a)** 검증자의 난수가 모두 공개되는 프로토콜이다. 검증자가 보내는 메시지는 무작위 비트뿐이다.
+
+**(b)** Public-coin 대화형 프로토콜을 비대화형으로 바꾸는 방법이다. 검증자가 하는 일이 난수를 고르는 것뿐이므로, 증명자가 암호학적 해시 함수 $H$로 그 난수를 직접 계산한다. 증명자가 값을 마음대로 고르지 못하는 이유는 입력과 앞서 보낸 메시지가 해시에 들어가기 때문이다.
+
+$\mathrm{com}_f,\mathrm{com}_g$가 공개되어 있고 $f=g$를 증명할 때는 다음과 같다.
+
+1. 증명자가 $r=H(\mathrm{com}_f,\mathrm{com}_g)$를 계산한다.
+2. $y=f(r)$, $y'=g(r)$과 두 평가 증명 $\pi_f,\pi_g$를 한 번에 보낸다.
+3. 검증자는 같은 해시로 $r$을 다시 계산하고, 두 평가 증명이 유효한지와 $y=y'$인지 확인한다.
+
+메시지가 하나이고 누구나 검증할 수 있다. 해시는 random oracle로 보고 분석한다.
+
+**(c)** 함수 $f$에 대한 oracle은 점 $u$를 주면 $f(u)$를 돌려주는 블랙박스다. 어느 점이든 물을 수 있고 답은 언제나 고정된 $f$ 하나와 일치하지만, $f$ 전체를 읽을 수는 없다.
+
+**(d)** Interactive Oracle Proof, 곧 대화형 증명에 oracle을 더한 것이다. 보통의 대화형 증명에서는 증명자가 보낸 메시지를 검증자가 전부 읽는다. IOP에서는 증명자가 함수 $f_1,\ldots,f_t\in\mathcal F$를 oracle로 보내고, 검증자는 그 사이에 난수 $r_1,\ldots,r_{t-1}$을 보낸 뒤 몇 개의 점에서만 값을 물어 accept 여부를 정한다. 검증자의 메시지가 난수뿐이라 public-coin이고, Fiat-Shamir를 적용할 수 있다.
+
+**(e)** 집합의 원소를 근으로 하는 다항식을 쓴다.
+
+$$
+f(Z)=\prod_{w\in W}(Z-w),\qquad g(Z)=\prod_{x\in X}(Z-x)
+$$
+
+$X\subseteq W$는 $g$가 $f$를 나눈다는 것과 같다.
+
+1. 증명자가 $q=f/g$를 계산해 $f$와 $q$의 oracle을 보낸다.
+2. 검증자가 무작위 $r\in\mathbb F_p$를 고르고 $f(r)$, $q(r)$을 묻는다.
+3. $g(r)$은 공개된 $X$로 직접 계산하고, $f(r)=g(r)\,q(r)$이면 accept한다.
+
+통과하면 Schwartz-Zippel에 의해 높은 확률로 $f=g\cdot q$이고, 따라서 $X\subseteq W$다.
+
+**(f)** "$f$의 oracle을 보낸다"는 $\mathrm{com}_f$를 보내는 것이 되고, "$u$에서 묻는다"는 증명자가 $f(u)$와 평가 증명을 보내는 것이 된다. 답이 고정된 $f$ 하나와 일치한다는 것은 commitment의 binding이 보장한다.
+
+더 자세한 답안: 21, 26, 28, 29번 문제.
+
+</details>
+
+**문제 7. ZeroTest, ProdCheck, 순열 검사**
+
+- (a) 원시 $k$차 단위근을 정의하고, 이것을 쓰는 이유를 쓰라.
+- (b) ZeroTest의 목표와 프로토콜을 쓰라.
+- (c) ZeroTest의 soundness를 보이라.
+- (d) ProdCheck의 목표와 누적곱 다항식 $t$를 정의하라.
+- (e) $t$가 만족해야 하는 두 조건을 쓰고, 두 조건이 성립하면 곱이 1인 이유를 쓰라.
+- (f) $\prod_{a\in\Omega}f(a)/g(a)=1$은 어떻게 검사하는가?
+- (g) Permutation check의 목표를 쓰고, ProdCheck로 바꾸는 방법을 쓰라.
+
+<details><summary>모의시험 0회 문제 7 답안</summary>
+
+**(a)** $\omega\in\mathbb F_p$가 원시 $k$차 단위근이라는 것은 $\omega^k=1$이고 $0<i<k$인 모든 $i$에서 $\omega^i\ne1$이라는 뜻이다. $\Omega=\{1,\omega,\ldots,\omega^{k-1}\}$은 크기 $k$인 곱셈 부분군이고, $k\mid p-1$일 때 이런 $\omega$가 있다.
+
+쓰는 이유는 계산이 편하기 때문이다. $\Omega$의 소멸다항식이 $Z_\Omega(X)=X^k-1$로 간단해져 검증자가 $O(\log k)$번의 연산으로 직접 계산할 수 있고, $\omega$를 곱하면 다음 점으로 옮겨 가며, 보간과 나눗셈에 NTT를 쓸 수 있다.
+
+**(b)** 목표는 $f\in\mathbb F_p^{(\le d)}[X]$가 $\Omega$의 모든 점에서 0임을 증명하는 것이다. 이것은 $Z_\Omega(X)=X^k-1$이 $f$를 나눈다는 것과 같다.
+
+1. 증명자가 $q(X)=f(X)/(X^k-1)$을 계산해 $q$의 oracle을 보낸다.
+2. 검증자가 무작위 $r\in\mathbb F_p$를 고르고 $f(r)$, $q(r)$을 묻는다.
+3. $f(r)=q(r)(r^k-1)$이면 accept한다.
+
+**(c)** $f$가 $\Omega$ 위에서 0이 아니면 $X^k-1$이 $f$를 나누지 않는다. 그러면 어떤 $q$에 대해서도 $f(X)-q(X)(X^k-1)$은 0이 아닌 다항식이고 차수는 $d+k$ 이하다. $q$가 고정된 뒤 $r$을 뽑으므로 Schwartz-Zippel에 의해
+
+$$
+\Pr[\text{통과}]\le\frac{d+k}{p}\le\frac{2d}{p}
+$$
+
+이다. 마지막 부등식은 $k\le d$일 때다.
+
+**(d)** 목표는 $\prod_{a\in\Omega}f(a)=1$을 증명하는 것이다. $t$는 $\Omega$ 위에서 앞에서부터의 누적곱을 담는 다항식이다.
+
+$$
+t(1)=f(1),\qquad t(\omega^s)=\prod_{i=0}^{s}f(\omega^i)\quad(s=1,\ldots,k-1)
+$$
+
+그러면 $t(\omega^{k-1})$이 전체 곱이다.
+
+**(e)** 두 조건은 다음과 같다.
+
+1. $t(\omega^{k-1})=1$
+2. 모든 $x\in\Omega$에서 $t(\omega x)-t(x)f(\omega x)=0$
+
+이 두 조건을 만족하는 $t$가 하나라도 있으면 $\prod_{a\in\Omega}f(a)=1$이다. 조건 2에 $x=\omega^{k-1}$을 넣으면 $\omega x=1$이므로 $t(1)=t(\omega^{k-1})f(1)=f(1)$이다. 여기서 조건 1을 썼다. 이어서 $x=1,\omega,\ldots$를 차례로 넣으면 $t(\omega^s)=\prod_{i\le s}f(\omega^i)$이고, $s=k-1$에서 $\prod_{a\in\Omega}f(a)=t(\omega^{k-1})=1$이다. 조건 1은 값 하나를 물어 확인하고, 조건 2는 ZeroTest로 확인한다.
+
+**(f)** $\Omega$에서 $g$가 0이 아니라고 하고, $t$에 $f/g$의 누적곱을 담는다. $t(\omega x)=t(x)\,f(\omega x)/g(\omega x)$의 양변에 $g(\omega x)$를 곱해 나눗셈을 없앤다. 검사할 조건은 $t(\omega^{k-1})=1$과, 모든 $x\in\Omega$에서 $t(\omega x)g(\omega x)-t(x)f(\omega x)=0$이다. 뒤의 것은 다시 ZeroTest다.
+
+**(g)** 목표는 $(f(1),f(\omega),\ldots,f(\omega^{k-1}))$이 $(g(1),g(\omega),\ldots,g(\omega^{k-1}))$의 순서만 바꾼 것임을 증명하는 것이다. 중복까지 세는 multiset으로서 같다는 뜻이다. 값들을 근으로 하는 다항식을 만든다.
+
+$$
+\hat f(X)=\prod_{a\in\Omega}(X-f(a)),\qquad \hat g(X)=\prod_{a\in\Omega}(X-g(a))
+$$
+
+인수분해가 유일하므로 $\hat f=\hat g$는 서로 순열이라는 것과 같다. 검증자가 무작위 $r$을 보내고 $\hat f(r)=\hat g(r)$을 확인하면 되는데, 이것은 분수의 ProdCheck다.
+
+$$
+\frac{\hat f(r)}{\hat g(r)}=\prod_{a\in\Omega}\frac{r-f(a)}{r-g(a)}=1
+$$
+
+더 자세한 답안: 30, 31, 32, 34, 36번 문제.
+
+</details>
+
+**문제 8. Plonk**
+
+- (a) Prescribed permutation check의 목표를 쓰고, permutation check와의 차이를 쓰라.
+- (b) 이 검사에서 값이 아니라 쌍을 비교하는 이유와, 쌍을 다항식으로 나타내는 방법을 쓰라.
+- (c) Computation trace란 무엇인가? 파라미터를 사용하여 trace를 담는 다항식 $T$를 정의하라.
+- (d) $T$가 올바른 trace임을 보이려면 무엇을 검증해야 하는가?
+- (e) Gate identity를 쓰고 설명하라.
+- (f) 배선이 올바르다는 것을 어떻게 검사하는가?
+
+<details><summary>모의시험 0회 문제 8 답안</summary>
+
+**(a)** 전단사 $W:\Omega\to\Omega$가 주어졌을 때, 모든 $y\in\Omega$에서 $f(y)=g(W(y))$임을 증명하는 것이다. Permutation check는 어떤 순열이든 하나 있으면 되지만, 여기서는 어느 자리가 어느 자리로 가는지를 $W$로 고정한다. Plonk에서는 회로의 연결 관계를 $W$로 지정한다.
+
+**(b)** 값만 비교하면 어느 자리의 값인지 알 수 없다. 자리를 값 옆에 붙여 $(W(a),f(a))_{a\in\Omega}$와 $(a,g(a))_{a\in\Omega}$를 비교한다. 두 목록이 서로 순열이면, 첫 좌표가 $W(y)$인 오른쪽 쌍은 $(W(y),g(W(y)))$ 하나뿐이므로 모든 $y$에서 $f(y)=g(W(y))$다.
+
+쌍 $(u,v)$는 변수를 하나 더 써서 일차식 $X-Y\cdot u-v$로 나타낸다.
+
+$$
+\hat f(X,Y)=\prod_{a\in\Omega}(X-Y\cdot W(a)-f(a)),\qquad \hat g(X,Y)=\prod_{a\in\Omega}(X-Y\cdot a-g(a))
+$$
+
+$\mathbb F_p[X,Y]$에서도 인수분해가 유일하므로 $\hat f=\hat g$이면 쌍들의 목록이 서로 순열이다. 이 등식은 무작위 점을 넣어 ProdCheck로 확인한다.
+
+**(c)** 회로의 모든 게이트에 대해 왼쪽 입력, 오른쪽 입력, 출력을 적고 입력값까지 적은 표다. 게이트의 중간값도 모두 들어가는, 계산 전체의 기록이다.
+
+게이트 수를 $|C|$, 입력 수를 $|I|=|I_x|+|I_w|$라 하고 $d=3|C|+|I|$로 둔다. $\omega$는 원시 $d$차 단위근이고 $\Omega=\{1,\omega,\ldots,\omega^{d-1}\}$이다. $T\in\mathbb F_p^{(\le d)}[X]$는 다음 값을 보간한 다항식이다.
+
+- 입력: $T(\omega^{-j})=$ 입력 $j$ $(j=1,\ldots,|I|)$
+- 게이트 $l$ $(l=0,\ldots,|C|-1)$: $T(\omega^{3l})=$ 왼쪽 입력, $T(\omega^{3l+1})=$ 오른쪽 입력, $T(\omega^{3l+2})=$ 출력
+
+계수는 NTT로 $O(d\log d)$ 시간에 구한다.
+
+**(d)** 네 가지다.
+
+1. $T$가 올바른 공개 입력을 담고 있다. 공개 입력을 보간한 $v(X)$에 대해, 공개 입력 자리에서 $T-v$가 0인지 ZeroTest한다. 비밀 입력은 여기서 검사하지 않는다.
+2. 모든 게이트가 올바르게 계산되었다. Gate identity를 ZeroTest한다.
+3. 배선이 올바르다. Prescribed permutation check를 쓴다.
+4. 마지막 게이트의 출력이 0이다. $T(\omega^{3|C|-1})=0$인지 값 하나를 묻는다.
+
+**(e)** 게이트 종류를 담는 selector 다항식 $S$를 쓴다. 게이트 $l$이 덧셈이면 $S(\omega^{3l})=1$, 곱셈이면 $0$이다. 각 게이트의 첫 자리를 모은 $\Omega_{\mathrm{gates}}=\{1,\omega^3,\ldots,\omega^{3(|C|-1)}\}$의 모든 $y$에서 다음이 성립해야 한다.
+
+$$
+S(y)\,[T(y)+T(\omega y)]+(1-S(y))\,T(y)\,T(\omega y)=T(\omega^2y)
+$$
+
+$T(y)$, $T(\omega y)$, $T(\omega^2y)$는 같은 게이트의 왼쪽 입력, 오른쪽 입력, 출력이다. $S(y)=1$이면 더한 값이, $S(y)=0$이면 곱한 값이 출력과 같다는 식이 된다. $S$는 회로에만 의존하므로 setup에서 만든다.
+
+**(f)** 같은 선의 값은 trace의 여러 자리에 나타나고 모두 같아야 한다. 같아야 하는 자리끼리 묶어 한 칸씩 돌리는 순열 $W:\Omega\to\Omega$를 만든다. 다른 자리와 연결되지 않은 자리는 $W(y)=y$다. 모든 $y\in\Omega$에서 $T(y)=T(W(y))$이면 한 묶음 안의 값이 차례로 같으므로 모두 같고, 배선 제약이 전부 성립한다. 이것은 $f=g=T$인 prescribed permutation check다. $W$도 회로에만 의존하므로 setup에서 만든다.
+
+이 검사가 없으면 증명자가 같은 선에 게이트마다 다른 값을 쓸 수 있다.
+
+더 자세한 답안: 38, 40, 41, 42, 44번 문제. 38번은 $X,Y$ 대신 $Y,Z$로 적었다.
+
+</details>
+
+**문제 9. MPC와 준정직 공격자**
+
+- (a) MPC에서 "안전하다"를 위반 목록으로 정의하지 않는 이유는 무엇이고, 대신 어떻게 정의하는가?
+- (b) 이상 세계에서 저절로 성립하는 성질을 쓰라.
+- (c) Semi-honest 공격자를 정의하라.
+- (d) 참여자의 view를 정의하라.
+- (e) MPC의 시뮬레이터는 무엇을 받아 무엇을 만드는가? 시뮬레이터가 있으면 왜 안전한가?
+- (f) 파라미터를 사용하여 semi-honest 안전성을 정의하라.
+- (g) 정의에 정직한 참여자의 출력까지 넣는 이유를 쓰라.
+
+<details><summary>모의시험 0회 문제 9 답안</summary>
+
+**(a)** 목록은 길고 틀리기 쉬우며, 언제 다 적었는지 알 수 없다. 대신 정의부터 안전한 이상 세계를 정해 두고, 실제 프로토콜이 그만큼 안전할 것을 요구한다. 이상 세계에서는 모두가 입력을 믿을 수 있는 제삼자 $T$에게 보내고 $T$가 $\mathcal F(x_1,\ldots,x_n)$을 계산해 돌려준다. 실제 세계에서 공격자가 얻는 것을 이상 세계에서도 만들 수 있음을 보이는 것이므로, 시뮬레이터를 제시하면 된다.
+
+**(b)**
+
+- Privacy: 공격자가 받는 것은 $\mathcal F$의 출력뿐이다.
+- Correctness: 정직한 참여자의 출력이 서로 맞고 올바르다.
+- Input independence: 공격자는 정직한 참여자의 입력을 보지 못한 채 자기 입력을 정한다.
+
+**(c)** 프로토콜은 그대로 따르지만, 받은 메시지에서 다항시간에 알아낼 수 있는 것은 최대한 알아내려는 공격자다. Passive 또는 honest-but-curious라고도 한다.
+
+**(d)** 참여자의 비밀 입력, random tape, 받은 모든 메시지다. 공격자의 view는 부패한 참여자들의 view를 합친 것이다.
+
+**(e)** 부패한 참여자들의 입력과 출력만 받아 실제 view와 구별되지 않는 것을 만드는 다항시간 알고리즘이다. 이상 세계의 공격자가 아는 것만으로 view를 만들 수 있으므로, 프로토콜의 메시지에는 입력과 출력 말고 새로운 정보가 없다.
+
+**(f)** 프로토콜 $\pi$, functionality $\mathcal F$, 보안 매개변수 $\kappa$, 부패한 참여자의 집합 $C$에 대해
+
+- $\mathsf{Real}_\pi(\kappa,C;x_1,\ldots,x_n)$: $\pi$를 정직하게 실행하고 $(\{V_i\mid i\in C\},\ (y_1,\ldots,y_n))$을 출력한다. $V_i$와 $y_i$는 $P_i$의 view와 출력이다.
+- $\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}(\kappa,C;x_1,\ldots,x_n)$: $(y_1,\ldots,y_n)\leftarrow\mathcal F(x_1,\ldots,x_n)$을 계산하고 $(\mathsf{Sim}(C,\{(x_i,y_i)\mid i\in C\}),\ (y_1,\ldots,y_n))$을 출력한다.
+
+시뮬레이터 $\mathsf{Sim}$이 존재해서 모든 $C$와 모든 입력에 대해 $\mathsf{Real}_\pi\approx\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}$이면, $\pi$는 semi-honest 공격자에 대해 $\mathcal F$를 안전하게 실현한다.
+
+**(g)** 정확성까지 정의에 넣기 위해서다. 모두가 0을 출력하는 프로토콜은 아무것도 새지 않지만 $\mathcal F$를 계산하지 않는다. $C=\varnothing$일 때도 두 세계의 출력이 같아야 하므로 이런 프로토콜이 걸러진다. $\mathcal F$가 무작위 함수이면 view와 출력이 함께 맞는지도 보아야 하므로 둘의 결합분포를 비교한다.
+
+더 자세한 답안: 46, 47, 48번 문제.
+
+</details>
+
+**문제 10. MPC와 악의적 공격자**
+
+- (a) Malicious 공격자를 정의하고, 정의를 새로 해야 하는 두 가지 이유를 쓰라.
+- (b) 악의적인 참여자의 입력이 "잘 정의되지 않는다"는 말은 무슨 뜻인가?
+- (c) Input extraction이란 무엇인가? Secure sum에서 악의적인 $P_2$가 $a$를 받고 $b$를 보냈을 때를 예로 쓰라.
+- (d) 시뮬레이터는 공격자의 메시지를 어떻게 볼 수 있는가?
+- (e) 파라미터를 사용하여 malicious 안전성을 정의하라.
+- (f) 부패한 참여자의 출력은 왜 비교하지 않는가?
+
+<details><summary>모의시험 0회 문제 10 답안</summary>
+
+**(a)** 부패한 참여자가 프로토콜을 마음대로 어길 수 있는 공격자다. Active 공격자라고도 한다. 새로 생기는 문제는 둘이다. 공격자가 정직한 참여자의 출력을 바꿀 수 있고, 부패한 참여자의 입력이 무엇인지 정해져 있지 않다.
+
+**(b)** 악의적인 참여자는 받은 입력 $x_i$를 쓰지 않고 아무 메시지나 보낼 수 있다. 그래서 실제 세계에서 "이 참여자의 입력"이라고 부를 값이 없고, 이상 세계에서 $T$에게 무엇을 내야 하는지도 바로 알 수 없다.
+
+**(c)** 시뮬레이터가 공격자의 행동을 보고, 그 행동을 설명하는 실효 입력을 뽑아 $T$에게 내는 것이다. Secure sum에서 $P_2$는 원래 $a=x_1+r$을 받아 $a+x_2$를 보낸다. $b$를 보냈다면 $x_2'=b-a$를 입력으로 넣은 것과 같으므로, 시뮬레이터는 $x_2'=b-a$를 $T$에게 낸다. $P_2$가 $x_2+1000$을 더했더라도 입력을 그렇게 고른 것일 뿐 위반이 아니다. MPC는 참여자가 진짜 입력을 쓰는 것까지 보장하지 않는다.
+
+**(d)** 공격자 $\mathcal A$를 안에서 실행하면서 정직한 참여자 역할을 맡는다. 그러면 $\mathcal A$가 보내는 메시지가 모두 시뮬레이터에게 온다. Secure sum에서는 균등한 $a$를 $\mathcal A$에게 주고, $P_3$ 역할로 $b$를 받아 $x_2'=b-a$를 $T$에 낸 다음, 돌려받은 합 $y$를 $P_1$의 발표값으로 $\mathcal A$에게 준다.
+
+**(e)** $\operatorname{corrupt}(\mathcal A)$를 $\mathcal A$가 부패시킨 참여자의 집합이라 한다.
+
+- $\mathsf{Real}_{\pi,\mathcal A}(\kappa;\{x_i\mid i\notin\operatorname{corrupt}(\mathcal A)\})$: 정직한 참여자는 $\pi$를 따르고 부패한 참여자의 메시지는 $\mathcal A$가 정한다. $(\{V_i\mid i\in\operatorname{corrupt}(\mathcal A)\},\ \{y_i\mid i\notin\operatorname{corrupt}(\mathcal A)\})$를 출력한다.
+- $\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}(\kappa;\{x_i\mid i\notin\operatorname{corrupt}(\mathcal A)\})$: $\mathsf{Sim}$이 부패한 참여자의 입력을 먼저 낸다. $\mathcal F$를 계산해 부패한 참여자의 출력을 $\mathsf{Sim}$에게 주고, $\mathsf{Sim}$의 최종 출력을 $V^*$라 한다. $(V^*,\ \{y_i\mid i\notin\operatorname{corrupt}(\mathsf{Sim})\})$을 출력한다.
+
+모든 $\mathcal A$에 대해 $\operatorname{corrupt}(\mathcal A)=\operatorname{corrupt}(\mathsf{Sim})$인 $\mathsf{Sim}$이 존재해서, 정직한 참여자의 모든 입력에 대해 $\mathsf{Real}_{\pi,\mathcal A}\approx\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}$이면 $\pi$는 malicious 공격자에 대해 $\mathcal F$를 안전하게 실현한다.
+
+**(f)** 악의적인 참여자는 무엇이든 출력할 수 있어서 그 출력에 대해 보장할 수 있는 것이 없다. 공격자가 알아낸 것은 이미 view에 들어 있으므로, 출력은 정직한 참여자 $i\notin\operatorname{corrupt}(\mathcal A)$의 것만 비교한다.
+
+더 자세한 답안: 52, 53, 54번 문제.
+
+</details>
+
+**문제 11. Oblivious Transfer**
+
+- (a) 파라미터를 사용하여 1-out-of-2 OT를 정의하라.
+- (b) 공개키 암호로 OT를 만드는 방법을 쓰라.
+- (c) (b)의 프로토콜은 semi-honest 공격자에 대해 왜 안전한가?
+- (d) (b)의 프로토콜은 악의적인 수신자에 대해서도 안전한가?
+
+<details><summary>모의시험 0회 문제 11 답안</summary>
+
+**(a)** 송신자 $S$는 $x_0,x_1\in\{0,1\}^n$을, 수신자 $R$은 선택 비트 $b\in\{0,1\}$을 갖는다. Functionality $\mathcal F_{\mathsf{OT}}$는 $R$에게 $x_b$를, $S$에게 $\bot$을 준다. $R$은 $x_{1-b}$에 대해 아무것도 모르고, $S$는 $b$를 포함해 아무것도 모른다. 1-out-of-2 OT는 $\mathcal F_{\mathsf{OT}}$를 안전하게 구현하는 프로토콜이다.
+
+**(b)** 비밀키를 모른 채 무작위 공개키를 뽑을 수 있는 공개키 암호를 쓴다.
+
+1. $R$이 키 쌍 $(sk,pk)$를 만들고 무작위 공개키 $pk'$을 뽑는다. $b=0$이면 $(pk,pk')$, $b=1$이면 $(pk',pk)$을 보낸다.
+2. $S$가 받은 것을 $(pk_0,pk_1)$이라 하고 $e_0=\mathsf{Enc}_{pk_0}(x_0)$, $e_1=\mathsf{Enc}_{pk_1}(x_1)$을 보낸다.
+3. $R$이 $sk$로 $e_b$를 복호화해 $x_b$를 얻는다.
+
+**(c)** 각 참여자의 view를 시뮬레이터로 만들 수 있다.
+
+- $S$가 부패한 경우: $S$가 보는 것은 공개키 두 개뿐이고, 어느 쪽이 비밀키와 함께 만든 것인지 구별할 수 없다. $\mathsf{Sim}_S$는 무작위 공개키 두 개를 준다. $S$는 $b$를 알 수 없다.
+- $R$이 부패한 경우: $\mathsf{Sim}_R$은 $b$와 $x_b$만 안다. $(sk,pk)$와 $pk'$을 만들고 암호문을 $\mathsf{Enc}_{pk}(x_b)$와 $\mathsf{Enc}_{pk'}(0)$으로 둔다. 실제와 다른 것은 $\mathsf{Enc}_{pk'}(x_{1-b})$ 자리에 $\mathsf{Enc}_{pk'}(0)$이 들어간 것뿐이고, $pk'$의 비밀키를 모르면 암호의 안전성에 의해 구별되지 않는다.
+
+**(d)** 안전하지 않다. 악의적인 $R$은 $pk'$도 비밀키와 함께 만들어 두 쌍 $(sk_0,pk_0)$, $(sk_1,pk_1)$을 갖고 $(pk_0,pk_1)$을 보낼 수 있다. $S$는 차이를 알 수 없고, $R$은 두 암호문을 모두 열어 $x_0,x_1$을 다 얻는다. 이상 세계에서는 하나만 받으므로 있을 수 없는 일이다.
+
+더 자세한 답안: 55, 56번 문제.
+
+</details>
+
+**문제 12. Garbled Circuit**
+
+- (a) Wire label과 active label을 정의하라.
+- (b) Garbled table이란 무엇인가? AND 게이트를 예로 쓰라.
+- (c) 평가자는 중간 선의 값을 아는가? 이유와 함께 쓰라.
+- (d) Point-and-permute란 무엇인가? 쓰지 않으면 어떻게 되는가?
+- (e) 파라미터를 사용하여 레이블과 garbled table의 항목을 식으로 쓰라.
+- (f) 게이트가 셋인 회로 $v_4=v_0\land v_1$, $v_5=v_2\lor v_3$, $v_6=v_4\land v_5$를 garble하고 평가하는 과정을 설명하라. 생성자의 입력은 $(v_0,v_2)=(1,0)$, 평가자의 입력은 $(v_1,v_3)=(0,1)$이다.
+
+<details><summary>모의시험 0회 문제 12 답안</summary>
+
+**(a)** 생성자 $P_1$이 선 $w_i$마다 값 0과 1에 하나씩 대응시킨 두 키 $k_i^0,k_i^1$이 wire label이다. 이번 실행에서 그 선이 실제로 갖는 값에 대응하는 것이 active label이고 다른 하나가 inactive label이다. 평가자 $P_2$는 active label만 가지며, 그것이 나타내는 값도 inactive label도 모른다.
+
+**(b)** 게이트의 입력 조합마다 출력선의 레이블을 두 입력 레이블로 암호화한 표다. 입력선 $w_i,w_j$, 출력선 $w_t$인 AND 게이트에서는 다음과 같다.
+
+| 입력 | 암호문 |
+| --- | --- |
+| $(0,0)$ | $\mathsf{Enc}_{k_i^0,k_j^0}(k_t^0)$ |
+| $(0,1)$ | $\mathsf{Enc}_{k_i^0,k_j^1}(k_t^0)$ |
+| $(1,0)$ | $\mathsf{Enc}_{k_i^1,k_j^0}(k_t^0)$ |
+| $(1,1)$ | $\mathsf{Enc}_{k_i^1,k_j^1}(k_t^1)$ |
+
+이 순서대로 보내면 몇 번째 행이 열렸는지로 값이 드러나므로, $P_1$이 행의 순서를 섞어서 보낸다.
+
+**(c)** 모른다. 암호문을 열어 나오는 것이 값이 아니라 출력선의 레이블이고, 레이블은 무작위 문자열이라 0인지 1인지 드러나지 않는다. 또 입력선마다 레이블을 하나씩만 가지므로 게이트마다 한 행만 열 수 있고, 다른 레이블은 얻지 못한다. 값을 알게 되는 것은 해독표가 주어지는 출력선뿐이다.
+
+**(d)** 레이블에 포인터 비트를 붙여 어느 행을 열지 알려 주는 방법이다. 한 선의 두 레이블은 서로 반대인 포인터 비트를 갖고, $P_1$은 암호문을 포인터가 가리키는 자리에 놓는다. 포인터는 무작위라 값에 대해 아무것도 드러내지 않는다.
+
+쓰지 않으면 $P_2$가 어느 행이 맞는지 몰라 행을 하나씩 열어 보아야 한다. 맞는 행을 알아보려면 평문 끝에 0을 $\sigma$개 붙이는 것 같은 표시도 필요해서 비효율적이다.
+
+**(e)** 선 $i$의 값 $v$에 대한 레이블은 키와 포인터 비트의 쌍이다.
+
+$$
+w_i^v=(k_i^v,p_i^v),\qquad k_i^v\in_R\{0,1\}^\kappa,\quad p_i^v\in_R\{0,1\},\quad p_i^v=1-p_i^{1-v}
+$$
+
+$i$번째 게이트의 함수가 $g_i$이고 입력선이 $a,b$, 출력선이 $c$이면, 각 $v_a,v_b\in\{0,1\}$에 대해
+
+$$
+e_{v_a,v_b}=H(k_a^{v_a}\,\Vert\,k_b^{v_b}\,\Vert\,i)\oplus w_c^{\,g_i(v_a,v_b)}
+$$
+
+를 표의 $\langle p_a^{v_a},p_b^{v_b}\rangle$ 자리에 놓는다. 가려지는 것은 출력선의 레이블 전체, 곧 다음 게이트에서 쓸 키와 포인터 비트다. 게이트 번호 $i$는 게이트마다 암호화가 달라지게 한다.
+
+**(f)**
+
+1. $P_1$이 일곱 선의 레이블을 만들고, 세 게이트의 garbled table과 출력선 $v_6$의 해독표를 만들어 보낸다.
+2. $P_1$이 자기 입력의 레이블 $w_0^1,w_2^0$을 그대로 보낸다.
+3. $P_2$의 입력선에서는 OT를 한다. $P_1$이 두 레이블을 넣고 $P_2$가 자기 비트를 넣어 $w_1^0,w_3^1$을 얻는다. $P_1$은 그 비트를 모른다.
+4. 첫째 게이트에서 $w_0^1,w_1^0$으로 한 행을 열어 $w_4^0$을 얻는다.
+5. 둘째 게이트에서 $w_2^0,w_3^1$으로 한 행을 열어 $w_5^1$을 얻는다.
+6. 셋째 게이트에서 $w_4^0,w_5^1$으로 한 행을 열어 $w_6^0$을 얻고, 해독표로 출력 0을 얻는다. $P_2$가 이 값을 $P_1$에게 알려 준다.
+
+위 첨자는 설명하려고 적은 값이다. $P_2$는 $w_4$와 $w_5$를 손에 쥐고도 그것이 0의 레이블인지 1의 레이블인지 모른다.
+
+더 자세한 답안: 58, 59, 60번 문제. 표의 자리까지 계산하는 연습은 1회 문제 4에 있다.
+
+</details>
 
 ### 모의시험 1회
 
