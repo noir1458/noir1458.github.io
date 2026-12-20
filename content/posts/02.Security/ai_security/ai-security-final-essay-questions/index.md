@@ -4,16 +4,16 @@ slug: ai-security-final-essay-questions
 publishedAt: '2026-12-02T10:00:00+09:00'
 categories: Modern Cryptography
 tags: [기말대비, Zero-Knowledge Proof, SNARK, KZG, Plonk, MPC, Garbled Circuit, 인공지능보안]
-description: '영지식 증명, SNARK와 KZG, Plonk, MPC와 Garbled Circuit을 정의·비교·흐름·유도·계산 문제로 묶고, 여러 글을 잇는 종합 문제, 다항식 근사 문제, 모의시험 2회분을 더해 모범 답안과 원래 글의 해당 절 링크를 붙였다.'
+description: '영지식 증명, SNARK와 KZG, Plonk, MPC와 Garbled Circuit을 정의·비교·흐름·유도·계산 문제로 묶고, 여러 글을 잇는 종합 문제, 모의시험 2회분을 더해 모범 답안과 원래 글의 해당 절 링크를 붙였다.'
 math: true
 draft: false
 ---
 
-학기 후반에 다룬 내용을 서술형 문제로 다시 묶었다. 영지식 증명에서 시작해 SNARK와 KZG 다항식 commitment, Plonk, 다자간 계산과 Garbled Circuit 순서로 간다. 그 뒤에 여러 글의 내용을 한 답안으로 이어야 하는 종합 문제를 두었다. 그다음 절은 동형암호로 활성함수를 계산할 때 쓰는 다항식 근사다. 동형암호 단원의 끝에 놓인 주제여서 함께 넣었다. 마지막에는 앞의 내용을 시험처럼 묶은 모의시험 2회분이 있다.
+학기 후반에 다룬 내용을 서술형 문제로 다시 묶었다. 영지식 증명에서 시작해 SNARK와 KZG 다항식 commitment, Plonk, 다자간 계산과 Garbled Circuit 순서로 간다. 그 뒤에 여러 글의 내용을 한 답안으로 이어야 하는 종합 문제를 두었다. 마지막에는 앞의 내용을 시험처럼 묶은 모의시험 2회분이 있다.
 
 주제마다 따로 정리한 글이 있고 그 글 끝에 복습문제가 있다. 여기 모은 문제는 그것과 겹치지 않게 새로 만든 것으로, 답안을 처음부터 끝까지 직접 써 보는 데 쓴다. 정의는 조건과 양화사의 순서까지, 프로토콜은 누가 무엇을 언제 보내는지까지 적어야 답이 된다.
 
-낱개 문제는 71개이고 답안은 접어 두었다. 문제를 읽고 답을 먼저 쓴 다음 펴서 맞춰 본다. 답안 끝의 링크는 원래 글에서 그 내용을 설명하는 절이다. 문제 앞의 표시는 유형을 나타낸다.
+낱개 문제는 65개이고 답안은 접어 두었다. 문제를 읽고 답을 먼저 쓴 다음 펴서 맞춰 본다. 답안 끝의 링크는 원래 글에서 그 내용을 설명하는 절이다. 문제 앞의 표시는 유형을 나타낸다.
 
 | 표시 | 묻는 것 |
 | --- | --- |
@@ -33,8 +33,7 @@ draft: false
 | [3. Plonk](#3-plonk) | 30~45 | 18·19번 글 |
 | [4. MPC와 Garbled Circuit](#4-mpc와-garbled-circuit) | 46~61 | 20·21번 글 |
 | [5. 여러 글을 잇는 문제](#5-여러-글을-잇는-문제) | 62~65 | 14~21번 글 |
-| [6. 다항식 근사](#6-다항식-근사) | 66~71 | 12번 글 |
-| [7. 모의시험](#7-모의시험) | 2회분, 회마다 100점 | 13~21번 글 |
+| [6. 모의시험](#6-모의시험) | 2회분, 회마다 100점 | 13~21번 글 |
 
 시간이 부족하면 아래 문제부터 쓰고 모의시험으로 넘어간다.
 
@@ -1863,219 +1862,7 @@ $d_0$은 $p_c^0=1$ 자리에, $d_1$은 $p_c^1=0$ 자리에 놓이므로 $D\langl
 
 </details>
 
-## 6. 다항식 근사
-
-### 활성함수를 다항식으로 근사하기
-
-<details><summary>66. [정의] 동형암호로 신경망의 활성함수를 계산할 때 다항식 근사를 쓰는 이유를 서술하고, 근사 계수를 정하는 단계와 암호문에서 평가하는 단계가 각각 무엇을 줄이려 하는지 구별하라.</summary>
-
-뉴런은 입력의 가중합 $z=w_1x_1+w_2x_2+w_3x_3+b$에 활성함수를 적용해 $y=f(z)$를 낸다. 이 비선형성이 신경망이 비선형 결정 경계를 학습하게 한다.
-
-비선형이라는 이유만으로 동형암호에서 계산할 수 없는 것은 아니다. 제곱은 암호문 곱으로 계산할 수 있다. 다항식 근사가 필요한 대상은 ReLU $\max(0,x)$나 Sigmoid $1/(1+e^{-x})$처럼 비교·분기나 지수·나눗셈을 포함하는 함수다. 이런 함수를 정해진 입력 범위에서
-
-$$
-f(x)\approx p(x),\qquad p(x)=\sum_{j=0}^d a_jx^j
-$$
-
-로 바꾸면 덧셈과 곱셈으로 평가할 수 있는 형태가 된다.
-
-과정은 두 단계이고 줄이려는 것이 서로 다르다. 첫 단계는 목표 함수와 근사 구간을 바탕으로 계수를 정하는 일이며, 여기서는 근사 오차를 줄인다. 이 계수 탐색은 공개된 목표 함수와 구간으로 미리 수행하고, 암호화된 입력을 복호화해서 하는 일이 아니다. 둘째 단계는 평가자가 암호화된 입력에서 $p(x)$를 계산하는 일이며, 여기서는 암호문 곱의 횟수와 곱셈 깊이를 줄인다. 암호문에 $\boldsymbol x=(x_0,\ldots,x_{n-1})$를 넣으면 각 슬롯에 독립적으로 $p(x_i)$가 계산되고, 이 평가 자체에는 슬롯 회전이 필요하지 않다.
-
-자세한 설명: 12번 글 [가중합 다음에 비선형 함수를 적용한다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#11-가중합-다음에-비선형-함수를-적용한다), [덧셈과 곱셈으로 평가할 수 있는 형태를 만든다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#12-덧셈과-곱셈으로-평가할-수-있는-형태를-만든다), [입력 슬롯마다 같은 다항식을 계산한다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#101-입력-슬롯마다-같은-다항식을-계산한다)
-
-</details>
-
-<details><summary>67. [정의] 다항식 근사의 오차를 재는 기준을 근사 구간과 최대오차로 정의하고, 입력이 근사 구간을 벗어날 때 생기는 일을 서술하라.</summary>
-
-근사는 구간을 정해 두고 말한다. $a<b$이고 $f\in C([a,b])$이면 임의의 $\varepsilon>0$에 대해 $\sup_{x\in[a,b]}|f(x)-p(x)|<\varepsilon$인 다항식 $p$가 존재한다. 닫히고 유계인 구간에서의 서술이며, 필요한 차수는 함수와 구간, 목표 정확도에 따라 달라진다.
-
-오차의 기준은 구간 전체에서 가장 큰 절대오차다. 차수 $d$ 이하의 다항식 공간 $\mathcal P_d$에서 최소최대 근사는
-
-$$
-p_d^*\in\operatorname*{arg\,min}_{p\in\mathcal P_d}\|f-p\|_{\infty,D},\qquad
-\|f-p\|_{\infty,D}=\sup_{x\in D}|f(x)-p(x)|
-$$
-
-를 구하는 문제다. 평균오차가 작아도 특정 위치의 오차는 클 수 있으므로 최대오차를 쓴다. $D=[a,b]$에서 $d$차 이하 다항식의 최소최대 근사는 오차 $r=f-p$가 $a\le x_0<x_1<\cdots<x_{d+1}\le b$인 $d+2$개의 교대점에서 $r(x_i)=\sigma(-1)^iE$ ($E=\|r\|_\infty$, $\sigma\in\{-1,1\}$)처럼 최대 크기로 부호를 번갈아 바꾸는 것으로 특성화된다. Remez 알고리즘은 교대점 후보와 계수를 번갈아 갱신하며 이 계수를 찾는다.
-
-보장은 근사 구간 안에서만 성립한다. $[-1,1]$의 ReLU를 근사한 $p(x)=\frac{x^2}{2}+\frac x2+\frac1{16}$은 그 구간에서 최대오차가 $1/16$이다. 그러나 $x=2$에서는 $p(2)=49/16$이고 $\operatorname{ReLU}(2)=2$여서, 암호 계산 오차가 없어도 근사 오차만 $17/16$이다. 구간이 바뀌면 새 구간에 맞는 계수를 정하거나 함수와 구간을 함께 변환해야 한다. 여러 구간의 합집합에서 근사한 경우에도 제외한 틈의 구간에는 같은 보장이 생기지 않는다.
-
-암호문에서 계산한 값 $\widehat y$의 전체 오차는 두 항의 합으로 묶인다. 근사 구간 안에서 $|p(x)-f(x)|\le\varepsilon_{\mathrm{approx}}$, $|\widehat y-p(x)|\le\varepsilon_{\mathrm{CKKS}}$이면 $|\widehat y-f(x)|\le\varepsilon_{\mathrm{approx}}+\varepsilon_{\mathrm{CKKS}}$다.
-
-**빠뜨리기 쉬운 것.** 최대오차의 보장은 모든 입력에서 정확한 값을 낸다는 보장이 아니다. 위의 2차 근사는 $x=-1/2$에서 $-1/16$을 내므로 비음수 출력도 보장하지 않는다.
-
-자세한 설명: 12번 글 [연속함수의 근사에는 구간 조건이 있다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#21-연속함수의-근사에는-구간-조건이-있다), [minimax는 최대오차를 작게 만든다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#22-minimax는-최대오차를-작게-만든다), [함수 근사 오차와 암호 계산 오차](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#103-함수-근사-오차와-암호-계산-오차)
-
-</details>
-
-### Chebyshev 기저와 평가 비용
-
-<details><summary>68. [정의] 제1종 Chebyshev 다항식을 정의하고, 근사 다항식을 power basis 대신 Chebyshev 기저로 표현하는 이유와 일반 구간 [a,b]에서 쓰는 방법을 서술하라.</summary>
-
-제1종 Chebyshev 다항식은
-
-$$
-T_n(\cos\theta)=\cos(n\theta)
-$$
-
-로 정의된다. 따라서 $-1\le x\le1$에서 $|T_n(x)|\le1$이다. 이 기저로 쓴 다항식은 $p(t)=\sum_{j=0}^d c_jT_j(t)$이고, 상수항도 $c_0T_0$로 쓴다.
-
-Power basis $1,x,x^2,\ldots$에서는 값의 크기가 벌어질 수 있다. $x=0.1$이면 거듭제곱이 $10^{-j}$로 작아지고, $|x|>1$에서는 높은 거듭제곱이 커진다. 항과 계수 사이의 규모 차이와 상쇄가 수치 계산을 어렵게 할 수 있다. Chebyshev 기저는 $[-1,1]$에서 기저값의 크기가 1 이하로 묶인다.
-
-기저 사이의 관계는 코사인의 합 공식에서 나오는 곱 공식 $2T_n(x)T_m(x)=T_{n+m}(x)+T_{|n-m|}(x)$이다. 여기서 $T_0=1$, $T_1=x$, $T_{n+1}=2xT_n-T_{n-1}$, $T_{2n}=2T_n^2-1$, $T_{2n+1}=2T_nT_{n+1}-x$를 얻는다.
-
-일반 구간 $x\in[a,b]$는 $t=\dfrac{2x-(a+b)}{b-a}$로 $[-1,1]$에 옮긴다. 계수는 바뀐 함수 $g(t)=f\!\left(\dfrac{a+b}{2}+\dfrac{b-a}{2}t\right)$를 대상으로 정한다. 입력만 정규화하고 원래 함수의 계수를 그대로 쓰지 않는다.
-
-**빠뜨리기 쉬운 것.** 기저를 바꾸는 것은 같은 다항식을 다른 좌표로 쓰는 일이어서, 근사 계수를 최소최대로 정하는 문제와는 별개다. $|T_n|\le1$은 값이 0에서 떨어져 있다는 뜻이 아니고($T_1(0)=0$), 큰 계수나 상쇄, CKKS의 근사 오차까지 해결해 주는 것도 아니다.
-
-자세한 설명: 12번 글 [정의와 크기 조건](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#52-정의와-크기-조건), [곱과 점화식](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#53-곱과-점화식), [일반 구간을 옮기고 계수를 정한다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#55-일반-구간을-옮기고-계수를-정한다)
-
-</details>
-
-<details><summary>69. [정의] 암호문에서 다항식을 평가할 때 세는 암호문 곱 횟수와 곱셈 깊이가 각각 무엇인지 설명하고, 두 값을 따로 세어야 하는 이유를 서술하라.</summary>
-
-곱에는 두 종류가 있다. 공개 계수 $c_j$와 $T_j(x)$의 곱은 평문·암호문 곱이고, 비밀 입력에 의존하는 두 값, 예컨대 $q(x)$와 $T_k(x)$의 곱은 암호문·암호문 곱이다. 곱셈 횟수는 후자의 개수를 센다. 평문 계수 곱과 덧셈을 횟수에서 뺀다고 해서 비용이나 스케일·레벨 소비가 없다는 뜻은 아니다. 곱셈 깊이는 암호문·암호문 곱의 의존 경로, 곧 출력에 이르기까지 암호문 곱이 몇 단 이어지는지를 센다.
-
-곱셈 횟수가 적다고 깊이까지 작아지는 것은 아니므로 둘을 따로 본다. 이미 구한 기저를 저장해 재사용하면 새 기저 하나에 암호문 곱 한 번을 쓴다. 그런데 한 단계 전 값에 계속 $x$를 곱하는 식을 순차 실행하면 긴 의존 경로가 생긴다. 균형 점화식
-
-$$
-T_{a+b}=2T_aT_b-T_{|a-b|}
-$$
-
-에서 $a,b$를 비슷하게 잡으면 차수 $j$의 기저를 암호문 곱 깊이 $\lceil\log_2j\rceil$ 이내로 만들 수 있다. 이 깊이는 균형 구성과 기저 재사용을 전제로 한 값이다.
-
-7차식 $\sum_{j=0}^7(j+1)T_j$를 $T_4$로 한 번 분할해 평가하는 경우 암호문 곱은 $T_2$, $T_3$, $T_4$의 계산과 $q(x)\cdot T_4(x)$의 네 번이다. $T_3$과 $T_4$를 준비하는 의존 경로가 병렬로 갈라지므로 출력의 깊이는 4가 아니라 3이다.
-
-두 값이 실제 CKKS 계산에서 뜻하는 것도 다르다. 암호문 곱을 줄이면 곱 뒤에 따르는 재선형화와 rescaling의 부담을 줄일 수 있다. 그러나 암호문 곱의 횟수만으로 실제 남는 레벨이나 최종 오차를 모두 정할 수는 없다. 서로 다른 깊이의 가지를 더할 때는 법·레벨·스케일이 맞는지도 따로 확인해야 한다.
-
-자세한 설명: 12번 글 [평문 계수 곱과 암호문 곱을 구별한다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#62-평문-계수-곱과-암호문-곱을-구별한다), [균형 점화식을 사용해야 깊이도 작아진다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#63-균형-점화식을-사용해야-깊이도-작아진다), [스케일과 레벨을 맞춰 결합한다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#102-스케일과-레벨을-맞춰-결합한다)
-
-</details>
-
-### Baby-step/Giant-step 평가
-
-<details><summary>70. [흐름] 차수 d인 다항식을 Chebyshev 기저에서 재귀 Baby-step/Giant-step으로 평가하는 절차를 순서대로 쓰고, 암호문 곱이 어느 단계에서 몇 번 드는지 적으라.</summary>
-
-1. **차수와 블록 크기.** $d\ge2$일 때 $m=\min\{r\in\mathbb N:2^r>d\}=\lceil\log_2(d+1)\rceil$로 둔다. $1\le\ell<m$을 $\ell\approx m/2$로 골라 블록 크기를 $B=2^\ell$로 정한다.
-2. **Baby 기저.** $T_0(x),T_1(x),\ldots,T_{B-1}(x)$를 준비한다. 모든 잎이 공유하는 재사용 자료다. $T_0,T_1$은 준비돼 있으므로 $T_2$부터 $T_{B-1}$까지 암호문 곱 $2^\ell-2$번이 든다.
-3. **Giant 기저.** $T_B,T_{2B},T_{4B},\ldots,T_{2^{m-1}}$를 배각식 $T_{2n}=2T_n^2-1$로 제곱을 반복해 만든다. 암호문 곱 $m-\ell$번이 든다.
-4. **분할.** $p(t)=q(t)T_{2^{m-1}}(t)+r(t)$, $\deg q<2^{m-1}$, $\deg r<2^{m-1}$로 나눈다. 공개된 다항식 계수 사이의 나눗셈이고, 암호화된 입력값으로 나누는 연산이 아니다. 몫과 나머지도 Chebyshev 계수로 표현한다.
-5. **재귀.** $q,r$을 각각 $T_{2^{m-2}}$로 나누고 같은 과정을 $T_B$까지 반복한다. 이진 트리가 되며, 완전한 트리로 보면 잎 다항식은 최대 $2^{m-\ell}$개이고 각각의 차수는 $B$ 미만이다.
-6. **잎 평가.** 각 잎 $u_i(t)=\sum_{j=0}^{B-1}u_{i,j}T_j(t)$를 baby 기저에 공개 계수를 곱하고 더해 평가한다. 평문 곱과 덧셈뿐이어서 암호문 곱이 들지 않는다.
-7. **결합.** 아래에서 위로 $\widetilde p(x)=\widetilde q(x)T_{2^s}(x)+\widetilde r(x)$를 수행한다. 가장 아래 분할에서 $s=\ell$이고 위로 올라가며 $s=\ell+1,\ldots,m-1$이다. 몫이 입력에 의존하면 암호문 곱이고 공개 상수이면 평문 곱이다. 암호문 곱인 결합의 상한은 $\lceil d/2^\ell\rceil-1$번이다.
-8. **합계와 깊이.** 세 항을 더하면 $(2^\ell-2)+(m-\ell)+(\lceil d/2^\ell\rceil-1)$이다. 주요 항이 $B+d/B$이므로 $B\approx\sqrt d$에서 균형을 이루고, 이를 요약한 것이 $\#\operatorname{Mul}\approx2\sqrt d$라는 근사다. 깊이는 $m=\lceil\log_2(d+1)\rceil$을 상한으로 읽는다.
-
-Giant 기저를 $T_{2^m}$까지 준비하는 범위로 세면 둘째 항이 $m-\ell+1$이 되어 합이 1 커진다. $d<2^m$이므로 $T_{2^m}$은 이 출력의 결합에 쓰이지 않는다.
-
-**빠뜨리기 쉬운 것.** 계수 목록을 $B$개씩 잘라 낮은 묶음과 높은 묶음으로 넣는 것만으로는 4단계의 분해가 되지 않는다. Chebyshev 기저의 곱은 $16T_3T_4=8T_7+8T_1$처럼 높은 차수 항과 낮은 차수 항을 함께 만들기 때문에 다항식 나눗셈으로 나머지를 조정해야 한다. 또 트리의 모든 층에서 같은 $T_B$를 곱하는 것이 아니다.
-
-자세한 설명: 12번 글 [낮은 차수 기저와 큰 차수 기저를 준비한다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#72-낮은-차수-기저와-큰-차수-기저를-준비한다), [계수의 다항식 나눗셈으로 분할한다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#73-계수의-다항식-나눗셈으로-분할한다), [잎을 평가하고 큰 기저로 결합한다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#74-잎을-평가하고-큰-기저로-결합한다), [마지막 giant 항의 준비 범위를 맞춘다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#93-마지막-giant-항의-준비-범위를-맞춘다)
-
-</details>
-
-<details><summary>71. [계산] Chebyshev 계수가 c₀=10, c₁=9, …, c₉=1인 9차 다항식을 ℓ=2인 재귀 Baby-step/Giant-step으로 평가할 때의 분할을 구하고, 암호문 곱 횟수와 출력 깊이를 세라.</summary>
-
-**주어진 것.**
-
-$$
-p(t)=\sum_{j=0}^{9}(10-j)T_j(t)=10T_0+9T_1+8T_2+7T_3+6T_4+5T_5+4T_6+3T_7+2T_8+T_9,\qquad\ell=2.
-$$
-
-- (가) $m$, $B$와 준비할 baby·giant 기저를 정하라.
-- (나) 재귀 분할의 몫과 나머지를 모두 구하라.
-- (다) $x=1/2$에서 분할한 식이 원래 값과 같은지 확인하라.
-- (라) 암호문 곱 횟수와 출력의 깊이를 세고, 세 항의 식과 비교하라. Giant 기저를 $T_{2^{m-1}}$까지 준비하는 범위로 셀 때 $\ell=1$, $\ell=3$이면 세 항의 합은 얼마인가.
-
-**(가)** $d=9$이고 $2^3\le9<2^4$이므로 $m=\lceil\log_210\rceil=4$다. $B=2^2=4$이므로 baby 기저는 $T_0,T_1,T_2,T_3$, giant 기저는 $T_4$와 $T_{2^{m-1}}=T_8$이다.
-
-**(나)** 곱 공식에서 $k\ge1$일 때 $T_{K+k}=2T_kT_K-T_{K-k}$다. 먼저 $T_8$로 나눈다.
-
-$$
-2T_8+T_9=(2T_0+2T_1)T_8-T_7
-$$
-
-이므로
-
-$$
-q(t)=2T_0+2T_1,\qquad
-r(t)=10T_0+9T_1+8T_2+7T_3+6T_4+5T_5+4T_6+2T_7.
-$$
-
-$T_7$의 계수가 $3-1=2$로 바뀐다. $q$는 차수가 1이어서 이미 잎이다. $r$을 $T_4$로 나눈다.
-
-$$
-6T_4+5T_5+4T_6+2T_7=(6T_0+10T_1+8T_2+4T_3)T_4-5T_3-4T_2-2T_1
-$$
-
-이므로
-
-$$
-q'(t)=6T_0+10T_1+8T_2+4T_3,\qquad
-r'(t)=10T_0+7T_1+4T_2+2T_3.
-$$
-
-$r'$의 계수는 $9-2=7$, $8-4=4$, $7-5=2$다. 잎은 $q,q',r'$의 세 개이고
-
-$$
-p(t)=q(t)T_8(t)+\bigl(q'(t)T_4(t)+r'(t)\bigr).
-$$
-
-**(다)** $x=1/2$에서
-
-$$
-\begin{aligned}
-T_0&=1,&T_1&=\tfrac12,&T_2&=-\tfrac12,&T_3&=-1,&T_4&=-\tfrac12,\\
-T_5&=\tfrac12,&T_6&=1,&T_7&=\tfrac12,&T_8&=-\tfrac12,&T_9&=-1.
-\end{aligned}
-$$
-
-직접 합하면
-
-$$
-p(1/2)=10+\frac92-4-7-3+\frac52+4+\frac32-1-1=\frac{13}{2}.
-$$
-
-분할한 식은
-
-$$
-q(1/2)=2+1=3,\qquad q'(1/2)=6+5-4-4=3,\qquad r'(1/2)=10+\frac72-2-2=\frac{19}{2},
-$$
-
-$$
-r(1/2)=3\cdot\left(-\frac12\right)+\frac{19}{2}=8,\qquad
-q(1/2)T_8(1/2)+r(1/2)=3\cdot\left(-\frac12\right)+8=\frac{13}{2}
-$$
-
-로 같다.
-
-**(라)** 공개 계수 곱을 별도로 두면 암호문 곱은 다음 여섯 번이다.
-
-1. $T_2=2x^2-1$ 계산.
-2. $T_3=2T_1T_2-T_1$ 계산.
-3. $T_4=2T_2^2-1$ 계산.
-4. $T_8=2T_4^2-1$ 계산.
-5. 평가한 $q'(x)$와 $T_4(x)$의 곱.
-6. 평가한 $q(x)$와 $T_8(x)$의 곱.
-
-세 항의 식도 $(2^2-2)+(4-2)+(\lceil9/4\rceil-1)=2+2+2=6$이다. Giant 기저를 $T_{2^m}=T_{16}$까지 준비하는 범위로 세면 7이다.
-
-기저의 깊이는 $T_2$가 1, $T_3$과 $T_4$가 2, $T_8$이 3이다. 잎 $q'$와 $r'$는 $T_3$까지 쓰므로 깊이 2이고, $q'(x)T_4(x)$는 깊이 3, 여기에 $r'$를 더한 $r(x)$도 깊이 3이다. 잎 $q$는 $T_1$까지만 쓰지만 깊이 3인 $T_8$과 곱하므로 $q(x)T_8(x)$의 깊이는 4다. 출력의 깊이는 4이고, 상한 $m=4$와 같다.
-
-$\ell$을 바꾸면 세 항의 합은
-
-| $\ell$ | $B$ | Baby $2^\ell-2$ | Giant $m-\ell$ | 결합 $\lceil d/2^\ell\rceil-1$ | 합 |
-| --- | --- | --- | --- | --- | --- |
-| $1$ | $2$ | $0$ | $3$ | $4$ | $7$ |
-| $2$ | $4$ | $2$ | $2$ | $2$ | $6$ |
-| $3$ | $8$ | $6$ | $1$ | $1$ | $8$ |
-
-이다. $\ell$이 커지면 baby 항은 늘고 결합 항은 줄어, 이 차수에서는 $\ell=2$에서 합이 가장 작다.
-
-자세한 설명: 12번 글 [몫과 나머지를 실제로 구한다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#82-몫과-나머지를-실제로-구한다), [필요한 암호문 곱을 센다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#84-필요한-암호문-곱을-센다), [마지막 giant 항의 준비 범위를 맞춘다](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/#93-마지막-giant-항의-준비-범위를-맞춘다)
-
-</details>
-
-## 7. 모의시험
+## 6. 모의시험
 
 앞의 문제는 하나씩 떼어 연습하는 것이고, 여기서는 시험처럼 묶어서 쓴다. 한 회는 큰 문제 네 개이고 문제마다 25점, 합해서 100점이다. 소문항은 정의, 이유, 과정, 작은 숫자 계산을 섞었다. 1회를 안 보고 끝까지 쓴 다음 답안을 펴서 채점하고, 틀린 소문항만 표시해 두었다가 다시 쓴다.
 
@@ -2472,7 +2259,6 @@ $$
 
 중앙대학교 인공지능보안(이준우 교수) 강의를 정리한 아래 글들을 바탕으로 만들었다. 답안의 근거와 더 자세한 설명은 각 글에 있다.
 
-- [12. Polynomial Approximation and Evaluation: Chebyshev and Paterson-Stockmeyer](/posts/ai-security-polynomial-approximation-chebyshev-and-paterson-stockmeyer/)
 - [13. NP Proofs, Witnesses, and Zero Knowledge](/posts/ai-security-np-proofs-witnesses-and-zero-knowledge/)
 - [14. Interactive Proofs: Quadratic Residuosity and Soundness Amplification](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/)
 - [15. Zero Knowledge Proof (2)](/posts/ai-security-zero-knowledge-proof-2/)
