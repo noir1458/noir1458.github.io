@@ -2,7 +2,7 @@
 title: '18. Plonk의 ZeroTest, 누적곱과 순열 검사'
 slug: ai-security-week11-plonk-proof-gadgets
 publishedAt: '2026-11-17'
-updatedAt: '2026-11-30'
+updatedAt: '2026-12-20'
 categories: Modern Cryptography
 tags: [SNARK, Plonk, Polynomial IOP, ZeroTest, Permutation, 인공지능보안]
 description: '단위근과 소멸다항식으로 ZeroTest를 만들고, 누적곱 다항식의 순환 관계와 경계 조건을 이용해 ProdCheck 및 순열 검사의 출발점을 정리한다.'
@@ -451,7 +451,7 @@ $$
 
 중요한 것은 집합이 아니라 **multiset, 다중집합**이다. $(2,2,3)$과 $(2,3,3)$은 원소의 종류만 보면 같지만 서로 순열이 아니다. 각 값의 등장 횟수까지 같아야 한다.
 
-아이디어는 평가값을 새로운 다항식의 근으로 삼는 것이다.
+아이디어는 평가값을 새로운 다항식의 근으로 삼는 것이다. 이렇게 만든 두 다항식을 무작위 한 점에서 비교해 순열인지 확인하는 방법을 **Lipton's trick**(1989)이라고 한다.
 
 $$
 \widehat f(Y)=\prod_{a\in\Omega}(Y-f(a)),
@@ -485,7 +485,9 @@ $$
 
 를 검사한다. 뒤의 ProdCheck 평가점 $r$와 구별하기 위해 이 질문은 $\beta$로 쓴다. 이 단계의 오류를 계산하면, 서로 다른 monic 차수 $k$ 다항식은 최고차항이 상쇄되어 차이가 최대 $k-1$차다. 따라서 우연히 같은 평가값을 낼 확률은 최대 $(k-1)/p$다.
 
-또한 $\beta-g(a)\ne0$인 경우에는 위 등식을
+그런데 검증자는 이 두 값을 직접 구할 수 없다. $\widehat f(\beta)=\prod_{a\in\Omega}(\beta-f(a))$를 계산하려면 $f$의 값 $k$개를 모두 질의해야 하고, $\widehat g(\beta)$도 마찬가지다. 검증자가 가진 oracle은 $f,g$의 것뿐이고 $\widehat f,\widehat g$의 oracle은 없으므로, $\widehat f(\beta)$를 한 번에 질의할 수도 없다. **그래서 곱의 계산은 증명자가 하고, 두 곱이 같다는 것은 ProdCheck로 증명한다.** 그러면 질의는 $k$와 관계없이 여섯 번으로 끝난다.
+
+ProdCheck는 곱이 1인지를 검사하므로 등식을 비율로 바꾼다. 모든 $a\in\Omega$에서 $\beta-g(a)\ne0$인 경우에는 $\widehat f(\beta)=\widehat g(\beta)$를
 
 $$
 \prod_{a\in\Omega}
