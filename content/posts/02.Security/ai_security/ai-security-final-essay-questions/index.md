@@ -28,28 +28,28 @@ draft: false
 - **고전적인 증명:** 수학에서 증명은 명제가 참임을 보이는 논리적 논증이다. 한 사람이 쓰고 다른 사람이 각 단계를 검사한다. 컴퓨터과학에서는 이것을 두 당사자의 통신으로 본다. 명제가 참이라고 주장하는 쪽이 prover, 그 주장을 받아들일지 검사하는 쪽이 verifier다. 지금은 메시지가 한 방향으로 한 번 가지만, 뒤에서 왕복(interaction)이 되고 verifier가 동전을 던지게(randomness) 된다.
 - **Claim과 proof의 구분:** prover $P$는 성립시키고 싶은 claim $x$에 대해 proof라는 정보를 verifier $V$에게 준다. $V$는 proof가 claim을 잘 뒷받침하면 accept, 아니면 reject를 출력한다. claim은 무엇을 주장하는지이고, proof는 왜 그걸 믿어야 하는지에 대한 증거다. ZKP는 claim이 참임을 납득시키면서 proof 안의 비밀(witness)은 보여주지 않으려는 것이므로 이 구분이 출발점이 된다.
 - **효율적으로 검증할 수 있는 증명(NP-proof):** proof를 찾는 데는 계산이 많이 들 수 있다. 하지만 proof가 주어지면 verifier는 polynomial time에 검사할 수 있어야 하고, proof의 길이도 claim 크기에 대해 polynomial이어야 한다. 찾기는 어려워도 확인은 쉬운 비대칭이 NP의 기본 직관이다.
-    - **예 (INDSET):** "그래프 $G$에 서로 간선으로 이어지지 않은 꼭짓점 $k$개짜리 집합이 있는가"를 묻는 문제다. 그런 집합을 찾는 것은 어렵다(NP-complete). 그런데 $k = 3$이고 $w = (1, 4, 5)$를 받았다면 verifier는 ① 꼭짓점이 3개인지, ② 1–4, 1–5, 4–5 사이에 간선이 없는지만 보면 된다. 확인할 쌍이 $\binom{k}{2}$개라 polynomial이다.
-    - P는 혼자서 poly-time에 풀 수 있는 문제, NP는 혼자서는 못 풀더라도 witness가 주어지면 poly-time에 검증할 수 있는 문제의 모임이다. witness가 있어도 poly-time에 검증할 수 없는, NP 밖의 문제도 있다.
+    - **예 (INDSET):** "그래프 $G$에 서로 간선으로 이어지지 않은 꼭짓점 $k$개짜리 집합이 있는가"를 묻는 문제다. 그래프와 $k$를 함께 입력받는 이 결정 문제는 NP-complete다. 그런데 $k = 3$이고 $w = (1, 4, 5)$를 받았다면 verifier는 ① 서로 다른 세 꼭짓점이 모두 $G$에 속하는지, ② 1–4, 1–5, 4–5 사이에 간선이 없는지만 보면 된다. 확인할 쌍이 $\binom{k}{2}$개라 polynomial이다.
+    - P는 다항시간에 결정할 수 있는 문제의 모임이고, NP는 참인 입력에 대해 다항시간에 검증할 수 있는 짧은 witness가 존재하는 문제의 모임이다. $\mathrm P\subseteq\mathrm{NP}$이며, NP의 정의 자체가 문제를 풀기 어렵다는 뜻은 아니다.
 - **Witness와 NP 증명:**
     - $x$는 statement(문제 인스턴스)이고, prover가 주는 proof $w$를 witness라 부른다.
-    - witness 길이는 polynomial이어야 한다: $|w| = \mathrm{poly}(|x|)$. verifier가 poly-time 안에 끝나야 하는데 $w$가 지수적으로 길면 끝까지 읽는 것만으로 시간이 넘어가기 때문이다.
+    - witness 길이는 polynomial이어야 한다: $|w| \le \mathrm{poly}(|x|)$. verifier가 poly-time 안에 끝나야 하는데 $w$가 지수적으로 길면 끝까지 읽는 것만으로 시간이 넘어가기 때문이다.
     - verifier는 $|x|$에 대한 polynomial time 안에 $V(x, w)$를 계산하고, $V(x, w) = 1$이면 accept한다.
     - prover는 보통 computationally unbounded로 둔다. 정의는 유효한 witness가 존재하는지만 따지고, 그것을 얼마나 효율적으로 찾았는지는 보지 않기 때문이다.
-- **NP proof system의 필수 요소:** $x$ (instance), $w$ (witness), $|w| = \mathrm{poly}(|x|)$, $V(x, w) \in \{0, 1\}$, $V$는 poly-time, $P$는 unbounded.
+- **NP proof system의 필수 요소:** $x$ (instance), $w$ (witness), $|w| \le \mathrm{poly}(|x|)$, $V(x, w) \in \{0, 1\}$, $V$는 poly-time, $P$는 unbounded.
 
 #### 일반 증명의 한계: witness가 너무 많이 드러난다
 
 ##### Factoring
 
 - claim은 "$N$은 큰 소수 두 개의 곱이다"이다. prover가 두 소수 $w = (p, q)$를 주면 verifier는 $N = pq$인지 확인한다. 곱셈 한 번(및 다항시간 소수 판정)이라 poly-time이다.
-- verifier는 두 가지를 알게 된다. ① $N$이 정말 두 소수의 곱이라는 것은 알려도 된다. ② 실제 인수 $p, q$는 알릴 필요가 없던 추가 정보다. RSA라면 $p, q$가 곧 비밀키라서 증명하는 순간 키를 넘겨주는 셈이다.
+- verifier는 두 가지를 알게 된다. ① $N$이 정말 두 소수의 곱이라는 것은 알려도 된다. ② 실제 인수 $p, q$는 알릴 필요가 없던 추가 정보다. RSA에서는 두 인수가 비밀키에 해당하는 민감한 정보다.
 
 ##### Quadratic Residues
 
 - claim은 "$y$는 mod $N$에서 quadratic residue(이차잉여)다"이다. $y = x^2 \bmod N$을 만족하는 $x \in \mathbb{Z}_N^*$가 존재한다는 뜻이고, 자연스러운 witness는 제곱근 $x$다. verifier는 $x^2 \bmod N$을 계산해 $y$와 비교한다.
 - 이번에도 ① $y$가 QR이라는 사실과 함께 ② 제곱근 $x$까지 드러난다. 제곱근 $x$를 드러내지 않고 $y$가 QR임을 증명할 수 있을까?
 - **정의에서 주의할 점:** $x$는 $\mathbb{Z}_N^*$(mod $N$에서 역원이 있는 단위군)에서 고른다. $N = 4$라면 $\mathbb{Z}_4^* = \{1, 3\}$이고 $1^2 = 3^2 = 1$이므로 QR은 $1$, non-residue는 $3$이다.
-- **인수분해와의 관계:** $N = pq$일 때 $y$의 제곱근은 보통 4개($\pm x, \pm x'$)다. 그중 $x' \neq \pm x$인 두 개를 알면 $N \mid (x - x')(x + x')$이고 $\gcd(x - x', N)$이 $p$나 $q$가 된다. 그래서 제곱근 계산은 인수분해만큼 어렵고, 이를 이용한 것이 Rabin 암호다.
+- $N=pq$이고 $p,q$가 서로 다른 홀수 소수이면, 단위군 안의 이차잉여 $y$마다 제곱근이 정확히 네 개 있다. 따라서 주어진 $y$의 제곱근을 하나 안다는 주장과 특정한 제곱근을 안다는 주장을 구별한다.
 
 ##### Graph Isomorphism
 
@@ -79,13 +79,13 @@ draft: false
 | Completeness | $x \in L$ (claim 참) | 정직한 prover | 통과하는 $w$가 하나라도 존재 ($\exists w$) |
 | Soundness | $x \notin L$ (claim 거짓) | 속이려는 prover | 어떤 $w$를 내도 통과 못 함 ($\forall w$) |
 
-- 양화사가 $\exists$와 $\forall$로 다른 것이 핵심이다. interactive proof로 가면 soundness가 확률적(오류 $\le 1/2 \to 2^{-k}$)으로 약해지고, ZKP에서는 세 번째 성질인 영지식이 추가된다.
+- 양화사가 $\exists$와 $\forall$로 다른 것이 핵심이다. 뒤의 QR 대화형 증명에서는 건전성 오류를 허용하고(한 라운드에서 최대 $1/2$, $k$라운드에서 최대 $2^{-k}$), ZKP에서는 세 번째 성질인 영지식이 추가된다.
 
 ##### Witness를 드러내지 않고 증명하기
 
 - "$y$는 mod $N$에서 QR이다"에서 prover가 제곱근을 드러내지 않고 그런 제곱근이 존재한다고 납득시킬 수 있을까? 목표가 명제가 참임을 증명하는 것에서, 증명에 쓰인 비밀을 공개하지 않고 증명하는 것으로 바뀐다. 이 아이디어에서 zero-knowledge proof(Goldwasser–Micali–Rackoff 1985)가 나왔다.
-- prover는 witness를 직접 주는 대신 witness를 알아야만 가능한 능력을 보여준다. verifier는 명제가 참이라고 납득하지만 witness 자체는 알게 되지 않는다. 일반 증명에서 하나로 묶여 있던 두 목표(verifier를 납득시키는 것, 증거를 드러내는 것)를 분리하는 것이다.
-- 능력을 시험하려면 verifier가 질문을 내야 하고, prover가 질문을 미리 알면 안 된다. 그래서 interaction과 randomness가 필요하다.
+- 영지식은 검증자가 공개 입력만으로 알아낼 수 있는 것 이상을 대화에서 얻지 않는다는 성질이다. 증명자가 실제로 witness를 안다고 주장하려면 7주차의 지식 증명 조건도 필요하다.
+- 아래 QR 프로토콜에서 이 능력을 시험하려면 verifier가 질문을 내야 하고, prover가 질문을 미리 알면 안 된다. 그래서 interaction과 randomness가 필요하다.
 
 #### 상호작용과 무작위성
 
@@ -96,13 +96,13 @@ draft: false
 - **이 조건이 빠지면 뭐가 망가지는가?**
     - Randomness가 빠지면 verifier의 질문 규칙이 고정된다. prover가 verifier의 동작을 미리 시뮬레이션해 모든 질문의 답을 준비할 수 있으므로 정적인 NP 증명과 다를 바가 없다.
     - Interaction이 빠지면 질문을 던지고 실시간으로 능력을 증명하는 구조 자체가 성립하지 않는다.
-- **NP 증명과의 차이:** NP 정의에서는 거짓 명제가 통과할 확률이 정확히 0이었다. 여기서는 작은 오류 확률을 허용하는 대가로 witness를 드러내지 않을 수 있게 된다.
+- 거짓 명제의 수락 확률에 상한을 두는 것이 건전성이다. 대화를 하거나 작은 오류를 허용하는 것만으로 영지식까지 보장되지는 않는다.
 
 ##### Interactive Proof 모델
 
 - prover와 verifier는 공통 입력 $x$를 공유하고 메시지 $a_1, q_1, a_2, q_2, \ldots$를 번갈아 주고받는다. 대화가 끝나면 verifier가 accept 또는 reject를 출력한다. 고정된 witness 하나를 건네받는 대신 verifier가 증명 과정에 참여하는 것이 NP 증명과 다르다.
 - **왜 verifier는 PPT인가?** 효율적으로 검증해야 하므로 polynomial-time이어야 하고, 동전을 던져야 하므로 probabilistic이어야 한다.
-- **왜 prover는 unbounded인가?** 계산 능력이 무한한 cheating prover $P^*$가 와도 거짓 주장을 통과시키지 못한다는 가장 강한 보장(statistical soundness)을 모델링하기 위해서다. $P^*$를 PPT로 낮추면 proof가 아니라 argument가 된다(8주차). 정직한 prover는 witness를 이미 갖고 있으면 각 라운드의 응답을 효율적으로 계산할 수 있다.
+- **왜 prover는 unbounded인가?** 계산 능력이 무한한 cheating prover $P^*$가 와도 거짓 주장이 통과할 확률이 정해진 상한 이하라는 보장(statistical soundness)을 모델링하기 위해서다. $P^*$를 PPT로 낮추면 proof가 아니라 argument가 된다(8주차). 정직한 prover는 witness를 이미 갖고 있으면 각 라운드의 응답을 효율적으로 계산할 수 있다.
 
 ##### 색깔 예제: 색을 구별하지 못하는 verifier에게 증명하기
 
@@ -118,13 +118,13 @@ draft: false
 - **왜 동전 결과를 숨겨야 하나?** prover가 동전 결과를 알면 색이 하나뿐이어도 무조건 맞힐 수 있다. 뒤의 QR 프로토콜은 무작위성을 끝까지 숨기는 대신, prover가 첫 메시지 $s$를 먼저 고정한 뒤 verifier가 질문 비트 $b$를 공개하는 순서로 이 문제를 막는다.
 - **왜 영지식인가?** claim이 참일 때 prover의 답은 verifier가 방금 던진 동전 결과와 똑같다. verifier는 이미 알던 값을 확인했을 뿐 추가 정보를 얻지 못한다.
 
-**NP 증명에서 interactive proof로 바뀐 것 3가지:** 정적 전달 → 다회 왕복(interaction), 결정적 검증 → 동전 던지기(randomness), 오류 0 → 반복으로 줄인 negligible 오류($2^{-k}$).
+**NP 증명에서 interactive proof로 바뀐 것 3가지:** 정적 전달 → 다회 왕복(interaction), 결정적 검증 → 동전 던지기(randomness), 오류 0 → 반복으로 줄이는 건전성 오류(위 예에서 최대 $2^{-k}$, $k=\lambda$이면 negligible).
 
 #### QR 대화형 프로토콜
 
 ##### 프로토콜
 
-- $QR = \{(N, y) : \exists x \text{ s.t. } y = x^2 \bmod N\}$이고 prover가 제곱근 $x = \sqrt{y} \bmod N$을 안다고 하자. prover는 $s = r^2 \bmod N$을 보낸다. $s$와 $sy$의 제곱근을 둘 다 주면 명제가 참임은 납득되지만 $\sqrt{y}$까지 드러난다. 그래서 둘 중 하나만 주고, 어느 쪽을 받을지는 verifier가 고르게 한다.
+- $QR = \{(N, y) : N\ge 2,\ y\in\mathbb Z_N^*,\ \exists x\in\mathbb Z_N^*:\ y\equiv x^2\pmod N\}$이고 prover가 제곱근 $x$ 하나를 안다고 하자. prover는 $s = r^2 \bmod N$을 보낸다. $s$와 $sy$의 제곱근을 둘 다 주면 명제가 참임은 납득되지만 $y$의 한 제곱근까지 드러난다. 그래서 둘 중 하나만 주고, 어느 쪽을 받을지는 verifier가 고르게 한다.
 - **한 라운드 절차:**
     1. $P$는 곱셈군 $\mathbb{Z}_N^*$에서 $r$을 균등하게 뽑아 $s = r^2 \bmod N$을 보낸다.
     2. $V$는 $s \in \mathbb{Z}_N^*$인지 확인하고, 공정한 무작위 비트 $b \in \{0, 1\}$을 보낸다.
@@ -153,7 +153,7 @@ draft: false
 
 ##### 반복과 soundness amplification
 
-- 프로토콜을 독립적으로 100번 반복해 모든 라운드가 성공할 때만 accept하면 사기 확률은 $(1/2)^{100}$이 된다. 이렇게 반복으로 거짓 명제의 수락 확률을 줄이는 기법을 soundness amplification(건전성 증폭)이라 부른다.
+- 프로토콜을 독립적으로 100번 반복해 모든 라운드가 성공할 때만 accept하면 거짓 입력의 수락 확률은 최대 $(1/2)^{100}$이다. 이렇게 반복으로 거짓 명제의 수락 확률을 줄이는 기법을 soundness amplification(건전성 증폭)이라 부른다.
 - **반복 방식:** 공개 입력 $(N, y)$와 비밀 $x$는 고정하고, 매 라운드 새로운 독립 난수 $r_i \in \mathbb{Z}_N^*$로 $s_i = r_i^2 \bmod N$을 만들며 verifier도 새 독립 비트 $b_i$를 고른다. $k$번 반복하면 전체 사기 확률은 $2^{-k}$ 이하다.
 - **왜 같은 $r$을 재사용하면 안 되는가?** 같은 라운드에서 두 답을 모두 주거나, 서로 다른 두 라운드에서 같은 $r$을 재사용해 $b = 1$ ($z_1 = r$)과 $b = 0$ ($z_0 = rx \bmod N$)이 한 번씩 걸리면, $r$이 소거되어 $x = z_0 \cdot z_1^{-1} \bmod N$으로 비밀이 바로 복원된다.
 - **왜 하나만 주면 안전한가?** $b = 1$이면 $z = r$은 $\mathbb{Z}_N^*$의 균등 난수다. $b = 0$이면 $z = rx$인데, 고정된 $x \in \mathbb{Z}_N^*$를 곱하는 것은 전단사(bijection)이므로 역시 균등하다. 어느 쪽이든 단독으로는 $x$에 대한 정보를 새지 않는다.
@@ -166,8 +166,8 @@ draft: false
 
 **왜 셋 다 필수인가?**
 
-- 1번(새 난수)이 없으면 같은 $s$를 재사용해야 하므로, 반복하는 순간 두 질문이 겹쳐 영지식이 깨진다.
-- 2번(응답 분할)이 없으면, 하나만으로 witness가 새는 경우 영지식이 깨지고, 둘을 합쳐도 witness와 무관한 경우 soundness가 깨진다.
+- 같은 난수로 만든 첫 메시지에 서로 다른 두 질문이 오면 두 응답이 함께 드러날 수 있다. 따라서 라운드마다 새 난수를 고른다.
+- 한 응답에서 비밀이 드러나지 않는지는 영지식의 문제다. 같은 첫 메시지에 대한 두 수락 응답에서 witness를 얻을 수 있는지는 특수 건전성의 문제다.
 - 3번(무작위 challenge)이 없으면 prover가 어느 쪽을 물을지 미리 알고 그 답에만 맞춰 $s$를 준비할 수 있어 soundness가 깨진다.
 
 #### 6주차 확인 문제
@@ -215,7 +215,7 @@ draft: false
     \mathrm{negl}(\lambda) < \frac{1}{p(\lambda)}
     $$
 
-- **예시:** $2^{-\lambda}$는 negligible이지만, $1/\lambda^{10}$은 negligible이 아니다. 6주차의 QR 프로토콜을 $k$라운드 반복하면 건전성 오류는 $(1/2)^k$이며, $k = \lambda$로 잡으면 negligible이 된다.
+- **예시:** $2^{-\lambda}$는 negligible이지만, $1/\lambda^{10}$은 negligible이 아니다. 6주차의 QR 프로토콜을 $k$라운드 반복하면 건전성 오류는 최대 $(1/2)^k$이며, $k = \lambda$로 잡으면 negligible이 된다.
 
 ##### 정의에서 놓치기 쉬운 점
 
@@ -265,24 +265,24 @@ draft: false
     \bigl|\Pr[D(X) = 1 : X \leftarrow D_1] - \Pr[D(X) = 1 : X \leftarrow D_2]\bigr| \le \mathrm{negl}(k)
     $$
 
-    동치 표현: 무작위 비트 $b$를 뽑아 $D_b$에서 샘플을 주었을 때, $D$가 $b$를 맞힐 확률은 최대 $1/2 + \mathrm{negl}(k)$이다.
+    동치 표현은 균등한 $b\in\{1,2\}$를 뽑아 $D_b$의 샘플을 줄 때, 모든 PPT 구별자가 $b$를 맞힐 확률이 최대 $1/2+\mathrm{negl}(k)$라는 것이다.
 - **영지식 3단계 강도 비교:**
 
 | 종류 | 실제 view와 시뮬레이션 view의 관계 |
 |---|---|
 | Perfect ZK | 두 확률분포가 수학적으로 완전히 동일 (뒤의 QR 시뮬레이션이 여기 해당) |
-| Statistical ZK | 두 분포의 통계적 거리(statistical distance)가 negligible (무제한 구별자도 구별 불가) |
+| Statistical ZK | 두 분포의 통계적 거리(statistical distance)가 negligible (계산 능력에 제한이 없는 구별자도 이득이 negligible) |
 | Computational ZK | 모든 PPT 구별자의 구별 이득이 negligible |
 
 ##### Zero Knowledge 정식 정의
 
-- 모든 $x \in L$에 대해 아래 조건을 만족하는 PPT 시뮬레이터 $Sim$이 존재하면, 대화형 프로토콜 $(P, V)$는 $L$에 대해 zero-knowledge이다.
+- 먼저 강의에서처럼 정직한 검증자 $V$를 고정한다. PPT 시뮬레이터 $\mathsf{Sim}$ 하나가 존재해 모든 $x\in L$에 대해 다음을 만족하면 **정직한 검증자에 대한 계산적 영지식(HVZK)**이다. Full ZK에서는 아래와 같이 검증자의 범위를 넓힌다.
 
     $$
     \mathrm{view}_V(P, V)[x] \approx_c Sim(x, 1^\lambda)
     $$
 
-    Completeness, Soundness, Zero Knowledge 세 가지를 모두 만족하면 Zero-Knowledge Interactive Proof라 부른다.
+    완전성, 건전성에 더해 어느 검증자에 대해 영지식을 보였는지도 명시한다.
 - **필수 비고 2가지 (Remarks):**
     1. **ZK는 오직 $x \in L$ (참인 명제)에 대해서만 요구한다:** 거짓 명제에는 보호할 비밀 witness 자체가 없기 때문이다. (거짓 입력 거부는 Soundness의 몫이다.)
     2. **$Sim$은 기댓값 다항시간(expected polynomial time)을 허용한다:** 뒤에서 나올 Rewinding 시뮬레이터가 확률적 반복으로 평균 2회 만에 끝나기 때문에, 최악의 경우(strict poly-time)가 아니라 기댓값 기준을 허용해 둔 것이다.
@@ -314,7 +314,7 @@ draft: false
 
 2. View에 메시지뿐 아니라 검증자의 난수(random tape)까지 포함하고, 단일 기록이 아니라 '확률분포'를 비교하는 이유는?
 
-    → 검증자가 자신의 난수와 메시지를 결합해 계산할 수 있으므로 상관관계까지 담아야 하고, 단일 유효 기록 하나만으로는 실제 분포와 구별되기 때문이다.
+    → 검증자가 자신의 난수와 메시지를 결합해 계산할 수 있으므로 상관관계까지 담아야 하고, 유효한 기록 하나를 만드는 것만으로는 실제 분포를 재현했다고 할 수 없기 때문이다.
 
 3. ZK 정의에서 참인 명제($x \in L$)만 다루는 이유와, 시뮬레이터에 기댓값 다항시간을 허용하는 이유는?
 
@@ -406,7 +406,7 @@ $$
 ##### 다중 라운드: 순차 반복 · 엄격한 다항시간 · 병렬 반복
 
 - **순차 반복 (Sequential repetition):** $k$개 라운드를 차례대로 수행하면, 한 라운드씩 시뮬레이션하되 현재 라운드 시작 시점의 $V^*$ 내부 상태와 과거 기록을 유지한 채 그 라운드 안에서만 되감으면 된다. 전체 기대 시도 횟수는 $2k$회(기대 다항시간)다.
-- **기대 다항시간 → 엄격한 다항시간(Strict poly-time):** 라운드마다 최대 $\lambda$번만 시도하고, 모두 실패하면 실패 표식 $\bot$을 출력하고 중단한다. 한 라운드에서 $\lambda$번 연속 실패할 확률은 $2^{-\lambda}$이므로, 합집합 상계(union bound)에 의해 전체 실패 확률은 $\Pr[\bot] \le k \cdot 2^{-\lambda}$로 negligible이다. 대신 아주 작은 확률로 $\bot$이 출력되어 실제 분포와 미세한 차이가 생기므로, Perfect ZK에서 Statistical ZK로 바뀐다.
+- **기대 다항시간 → 엄격한 다항시간(Strict poly-time):** 라운드마다 최대 $\lambda$번만 시도하고, 모두 실패하면 실패 표식 $\bot$을 출력하고 중단한다. 한 라운드에서 $\lambda$번 연속 실패할 확률은 $2^{-\lambda}$이므로, 합집합 상계(union bound)에 의해 전체 실패 확률은 $\Pr[\bot] \le k \cdot 2^{-\lambda}$다. $k$가 $\lambda$의 다항식으로 제한되면 이 상한은 negligible이다. 대신 아주 작은 확률로 $\bot$이 출력되어 실제 분포와 미세한 차이가 생기므로, Perfect ZK에서 Statistical ZK로 바뀐다.
 - **병렬 반복 (Parallel repetition)에서 단순 추측이 안 통하는 이유:** $k$라운드를 동시에 병렬로 보내면 $V^*$가 $(s_1, \ldots, s_k)$를 한꺼번에 보고 $k$개의 질문 비트를 동시에 고른다. 시뮬레이터가 $k$개 비트를 한 번에 다 맞힐 확률은 $2^{-k}$로 줄어들어 기대 시도 횟수가 $2^k$(지수 시간)로 폭발한다. 따라서 병렬 반복의 ZK 증명은 단순 되감기가 아닌 별도의 논증이 필요하다.
 
 #### 7주차 확인 문제: 시뮬레이터와 rewinding
@@ -421,7 +421,7 @@ $$
 
 3. 순차 $k$회 시뮬레이션에서 라운드당 시도 횟수를 $\lambda$로 제한하면 무엇이 얻어지고 무엇이 바뀌는가? 또 병렬 반복은 왜 단순 추측이 안 되는가?
 
-    → 시도 제한을 두면 기대 다항시간 대신 엄격한 다항시간을 얻지만, 최대 $k \cdot 2^{-\lambda}$의 negligible 확률로 실패($\bot$)가 발생해 Perfect ZK가 Statistical ZK로 바뀐다. 병렬 반복에서는 $k$개 질문을 한 번에 맞혀야 해 성공 확률이 $2^{-k}$가 되어 기대 시간이 지수적으로 폭발하기 때문이다.
+    → 시도 제한을 두면 기대 다항시간 대신 엄격한 다항시간을 얻지만, $k$가 $\lambda$의 다항식일 때 최대 $k \cdot 2^{-\lambda}$의 negligible 확률로 실패($\bot$)가 발생해 Perfect ZK가 Statistical ZK로 바뀐다. 병렬 반복에서는 $k$개 질문을 한 번에 맞혀야 해 성공 확률이 $2^{-k}$가 되어 기대 시간이 지수적으로 폭발하기 때문이다.
 
 #### Proof of Knowledge · Rewinding Extractor · Simulator vs. Extractor
 
@@ -431,8 +431,8 @@ $$
     - Membership 주장: "$y = x^2 \bmod N$인 $x$가 존재한다."
     - Knowledge 주장: "나는 $y = x^2 \bmod N$인 $x$를 안다."
 - **우회 정의의 직관:** 기계가 무언가를 "안다"는 것은 철학적으로 정의하기 어려우므로, "증명자 $P^*$로부터 witness $w$를 효율적으로 추출(extract)할 수 있다면 $P^*$가 그것을 알고 있는 것"으로 정의한다.
-- **정식 정의:** 프로토콜 $(P, V)$가 관계 $R$에 대한 Proof of Knowledge (POK)라는 것은, $P^*$에 블랙박스(black-box) 접근 권한을 갖는 PPT 지식 추출기(Knowledge Extractor) $E$가 존재해서, 임의의 증명자 $P^*$와 공개 입력 $x$에 대해 $P^*$가 검증자 $V$를 soundness error보다 눈에 띄게 큰 확률 $\varepsilon$으로 통과시키면, $E^{P^*}(x)$가 기대 시간 $\mathrm{poly}(|x|, 1/\varepsilon)$ 안에 $R(x, w) = \text{accept}$인 유효한 witness $w$를 출력함을 뜻한다. (표기 주의: 여기의 $\varepsilon$은 수락 확률 자체이고, 아래 정량적 유도의 $\varepsilon$은 $1/2$을 넘는 여유분이다.)
-- **이 조건이 빠지면 뭐가 망가지는가? (지식 오류 $\kappa$의 의미):** QR 프로토콜 1라운드에서는 witness를 전혀 몰라도 질문 하나를 미리 찍어서 확률 $1/2$로 통과할 수 있다. 따라서 단순히 "성공 확률 $p > 0$"만으로 추출을 요구할 수는 없으며, 우연히 통과할 수 있는 기준선인 지식 오류(knowledge error) $\kappa$를 넘을 때($p > \kappa$)만 추출을 요구한다. 추출기 실행 시간은 $1/(p - \kappa)$에 비례한다. 즉 기준선을 넘는 여유 $p - \kappa$가 작을수록 오래 걸린다 (아래 정량적 유도에서는 $p - \kappa = \varepsilon$이라 기대 $1/(2\varepsilon)$회).
+- **정식 정의:** 관계 $R$에 대해 추출기 $E$가 존재해, 모든 증명자 $P^*$와 공개 입력 $u$에 대해 다음이 성립한다. $P^*$의 수락 확률 $p$가 지식 오류 $\kappa$를 무시할 수 없는 차이로 넘으면 $E^{P^*}(u)$는 $R(u,w)=1$인 witness $w$를 기대 다항시간에 출력한다. 추출기는 $P^*$를 블랙박스로 실행하고 되감을 수 있다. QR에서는 $u=(N,y)$이고 $w$는 $y$의 제곱근 하나다.
+- **왜 지식 오류가 필요한가?** QR 한 라운드에서는 witness 없이도 질문 하나를 미리 찍어 $1/2$의 확률로 통과할 수 있다. 따라서 한 번의 수락만으로 지식을 결론 내릴 수 없다. 아래에서는 수락 확률 자체를 $p$로, 기준선 $\kappa=1/2$을 넘는 차이를 $\varepsilon=p-1/2$로 쓴다.
 
 ##### Rewinding 기법과 QR 프로토콜의 Extractor
 
@@ -449,12 +449,12 @@ $$
     (x')^2 \equiv (z_0 \cdot z_1^{-1})^2 \equiv (sy) \cdot s^{-1} \equiv y \pmod N
     $$
 
-- **참고:** $N = pq$일 때 이차잉여 $y$는 4개의 제곱근을 갖는다. 추출된 $x'$가 원래 증명자가 갖고 있던 $x$와 다를 수 있지만, 여전히 $y$의 유효한 제곱근(witness)이다.
+- **참고:** $N=pq$에서 $p,q$가 서로 다른 홀수 소수이고 $y$가 단위군의 이차잉여이면 $y$는 4개의 제곱근을 갖는다. 추출된 $x'$가 원래 증명자가 갖고 있던 $x$와 다를 수 있지만, 여전히 $y$의 유효한 제곱근(witness)이다.
 - **이 조건이 빠지면 뭐가 망가지는가?** 같은 첫 메시지 $s$가 아니면 두 응답에서 $s_1 \neq s_2$가 되어 나누었을 때 $s$가 소거되지 않으므로 제곱근을 추출할 수 없다. 반드시 같은 random tape로 실행해 같은 $s$ 직후로 되감아야 한다.
 
 ##### 추출이 작동하는 이유 — Special Soundness와 정량적 유도
 
-- **Special Soundness:** 같은 첫 메시지 $s$에 대한 서로 다른 두 질문의 수락 기록 $(s, 1, z_1)$과 $(s, 0, z_0)$만 있으면 다항시간에 witness를 계산할 수 있는 성질이다. 명제가 참이더라도 $P^*$가 $w$를 모르면 통과할 수 없게 만드는 핵심 구조이며, SNARK의 Knowledge Soundness로 직결된다.
+- **Special Soundness:** 같은 첫 메시지 $s$에 대한 서로 다른 두 질문의 수락 기록 $(s, 1, z_1)$과 $(s, 0, z_0)$만 있으면 다항시간에 witness를 계산할 수 있는 성질이다. 한 번의 수락과 두 질문에 모두 답할 수 있는 능력은 구별해야 한다.
 - **정량적 유도 (1라운드 성공률이 $1/2 + \varepsilon$일 때):**
     - $P^*$의 random tape를 하나 고정하면, $P^*$가 두 질문($b = 0, 1$) 중 올바르게 답하는 개수는 0, 1, 2개 중 하나다. 각각의 tape 비율을 $q_0, q_1, q_2$라 하자 ($q_0 + q_1 + q_2 = 1$).
     - 검증자가 $b$를 균등하게 고르므로 전체 수락 확률은 $\frac{1}{2} q_1 + q_2 = \frac{1}{2} + \varepsilon$이다.
@@ -465,7 +465,7 @@ $$
         $$
 
     - 즉, 전체 random tape 중 최소 $2\varepsilon$ 비율의 "좋은 tape"에서는 $P^*$가 두 질문 모두에 올바르게 답한다.
-    - 따라서 $E$가 매번 새로운 random tape를 뽑아 두 질문을 시험하면, 기하분포의 기댓값에 의해 약 $1/(2\varepsilon)$회 만에 두 수락 응답을 얻고 추출에 성공한다.
+    - 따라서 $E$가 매번 새로운 random tape를 뽑아 두 질문을 시험하면, 기하분포의 기댓값에 의해 기대 시도 횟수는 $1/q_2\le 1/(2\varepsilon)$이다. 두 수락 응답으로 witness를 계산한다.
     - $k$라운드 확장: 성공률이 $2^{-k}$를 눈에 띄게 넘으면 같은 취지로 추출이 가능하지만, 여러 라운드의 추출은 대화의 분기(트리) 구조를 다뤄야 하므로 1라운드 식에 숫자만 단순 치환하는 것과는 구별해야 한다.
 
 ##### Simulator vs. Extractor
@@ -480,7 +480,7 @@ $$
 | 최종 출력 | 실제와 같은 분포의 view | 유효한 witness $w$ |
 | QR에서의 핵심 트릭 | 질문 $b$를 먼저 정하고 $s$를 역산 | 같은 $s$에 대해 두 응답 $z_1, z_0$를 모두 확보 |
 
-- **왜 모순이 아닌가?** $Sim$은 자신이 미리 고른 단 하나의 질문에 맞춰 $s$를 역산할 뿐, 하나의 $s$에 대해 두 질문 모두에 답하지 못한다. 반면 $E$는 같은 $s$에 대한 두 응답을 확보하며, 이는 witness를 가진 증명자만 가능하다. 또한 실제 프로토콜 실행에서는 누구도 상대를 되감을 수 없으며, 둘 다 오직 보안 증명 속에서만 쓰는 도구다. (단, 실제 구현에서 증명자가 같은 난수로 $s$를 재사용해 두 응답을 내놓으면 witness가 바로 유출된다.)
+- **왜 모순이 아닌가?** $Sim$은 자신이 미리 고른 단 하나의 질문에 맞춰 $s$를 역산할 뿐, 하나의 $s$에 대해 두 질문 모두에 답하지 못한다. 반면 $E$는 같은 $s$에 대한 두 응답을 확보하며, 그 두 응답으로부터 유효한 witness를 계산할 수 있다. 또한 실제 프로토콜 실행에서는 누구도 상대를 되감을 수 없으며, 둘 다 오직 보안 증명 속에서만 쓰는 도구다. (단, 실제 구현에서 증명자가 같은 난수로 $s$를 재사용해 두 응답을 내놓으면 witness가 바로 유출된다.)
 
 #### Example 2 — Graph Isomorphism (GI) ZKPOK
 
@@ -506,7 +506,7 @@ $$
 - **Completeness:** 정직한 $P$는 $\sigma$를 알므로 $b = 0, 1$ 모두 통과한다.
 - **Soundness:** 만약 $G_0 \not\cong G_1$이면, $P^*$가 보낸 $H$는 $G_0, G_1$ 중 최대 하나와만 동형일 수 있다. 라운드당 적발 확률 $\ge 1/2$이므로 $k$라운드 반복 시 사기 확률 $\le (1/2)^k$다.
 - **Perfect Zero Knowledge:**
-    - **HVZK:** $b = 0$이든 $b = 1$이든 (순열군에서 고정 순열 $\sigma^{-1}$을 합성하는 것은 전단사이므로) $\tau$는 균등 무작위 순열이고 $H = \tau(G_b)$다. 따라서 시뮬레이터가 $b$와 무작위 순열 $\tau$를 먼저 뽑고 $H = \tau(G_b)$를 출력하면 분포가 완전히 일치한다.
+    - **HVZK:** $b = 0$이든 $b = 1$이든 (순열군에서 고정 순열 $\sigma^{-1}$을 합성하는 것은 전단사이므로) $\tau$는 균등 무작위 순열이고 $H = \tau(G_b)$다. 따라서 시뮬레이터가 $b$와 무작위 순열 $\tau$를 먼저 뽑고 $H=\tau(G_b)$로 두고 $(H,b,\tau)$를 출력하면 분포가 완전히 일치한다.
     - **Full ZK (악의적 $V^*$):** 참인 입력($G_0 \cong G_1$)에서 $G_0$와 $G_1$에 무작위 순열을 적용한 그래프 분포는 완벽히 동일하므로 $H$는 추측 비트 $b$와 독립이다. 따라서 QR과 똑같이 되감기 시뮬레이터가 라운드당 기대 2회 만에 성공한다.
 - **Proof of Knowledge (Extractor):**
     1. $P^*$를 실행해 $H$를 받는다.
@@ -518,7 +518,7 @@ $$
 
 ##### Unbounded Prover에게 POK는 의미가 있는가?
 
-- 계산 능력이 무제한(unbounded)인 증명자는 다항식 길이의 witness 후보를 전부 brute force로 탐색해 언제든 $w$를 찾아낼 수 있으므로, "witness를 안다"는 개념이 자명(trivial)해진다.
+- 계산 능력이 무제한(unbounded)인 증명자는 참인 NP 명제에서 다항식 길이의 witness 후보를 전부 brute force로 탐색해 언제든 $w$를 찾아낼 수 있으므로, "witness를 안다"는 개념이 자명(trivial)해진다.
 - **결론:** POK는 증명자가 계산적으로 제한된(PPT) 존재일 때 비로소 실질적 의미를 갖는다. 거짓 증명을 막아야 하는 상대를 무제한 $P^*$가 아닌 PPT 증명자로 제한한 시스템을 Argument라 부르며, 이것이 다음 주 주제인 SNARK = Succinct Non-interactive ARgument of Knowledge로 이어진다.
 
 ##### 공통 구조: Σ-protocol
@@ -544,18 +544,18 @@ $$
 | 비교 항목 | Password 인증 | ZK Identification |
 |---|---|---|
 | 서버(Bob)가 저장하는 값 | 비밀번호 (또는 그 해시) | 공개키 $y$만 저장 |
-| 도청자가 얻는 정보 | 비밀번호 노출 | 유용한 정보 없음 |
-| 서버 해킹 시 위험 | 공격자가 Alice 사칭 가능 | Alice 사칭 불가 |
+| 수동 도청자가 보는 것 | 평문 전송 시 비밀번호 | 공개 입력으로 시뮬레이션할 수 있는 기록 |
+| 등록 정보만 유출된 경우 | 평문 저장 시 비밀번호가 유출됨 | 공개값 $y$만으로는 추가 비밀이 드러나지 않음 |
 
 - **왜 두 성질(ZK + POK)이 모두 필수인가?**
-    1. **Zero Knowledge가 빠지면:** 서버(Bob)나 도청자가 로그인 대화 기록에서 비밀 $x$에 관한 정보를 얻어 이후 Alice를 사칭할 수 있다. ZK 덕분에 Bob이나 도청자의 view는 시뮬레이터로 혼자 만들 수 있어 사칭에 아무 쓸모가 없다.
-    2. **Proof of Knowledge가 빠지면:** 제곱근 $x$를 모르는 공격자도 로그인에 통과할 수 있다. POK 덕분에 $2^{-k}$보다 눈에 띄게 높은 확률로 사칭하는 공격자가 존재한다면 추출기 $E$로 $y$의 제곱근을 뽑아낼 수 있고, 이는 $N$을 소인수분해하는 것만큼 어려운 문제를 푸는 셈이 되어 불가능하다.
+    1. **영지식**은 검증자가 보는 대화 기록을 비밀 없이도 모사할 수 있음을 보장한다. 공개 입력과 기록을 보는 것만으로는 비밀에 관한 추가 정보를 얻지 못한다.
+    2. **지식 증명**은 지식 오류를 눈에 띄게 넘는 성공률을 보이는 증명자에게서 유효한 witness를 추출할 수 있음을 보장한다. $k$번 반복한 QR에서 지식 오류는 $2^{-k}$이다. 인증의 안전성을 설명하려면 공개 입력만으로 witness를 구하기 어렵다는 가정도 필요하다.
 
 #### 7주차 확인 문제: 지식 증명과 Σ-protocol
 
-1. QR 프로토콜에서 1라운드 성공률이 $1/2 + \varepsilon$인 증명자로부터 왜 기대 $1/(2\varepsilon)$회 만에 witness를 추출할 수 있는가? (그리고 왜 같은 $s$에 대한 두 응답이 필요한가?)
+1. QR 프로토콜에서 증명자의 1라운드 성공률이 $1/2+\varepsilon$이고 $\varepsilon>0$일 때, 왜 추출기의 기대 시도 횟수는 $1/(2\varepsilon)$ 이하인가? 왜 같은 $s$에 대한 두 응답이 필요한가?
 
-    → 각 random tape에서 $P^*$가 맞히는 질문 수는 0, 1, 2개이며, 두 질문을 다 맞히는 tape 비율 $q_2$에 대해 $\frac{1}{2}(1 - q_2) + q_2 \ge \frac{1}{2} + \varepsilon$이므로 $q_2 \ge 2\varepsilon$이다. 새 tape를 뽑아 두 질문을 시험하면 기대 $1/(2\varepsilon)$회 만에 같은 $s$에 대한 두 수락 응답 $(s, 1, z_1)$, $(s, 0, z_0)$을 얻고, Special Soundness로 $x' = z_0 \cdot z_1^{-1} \bmod N$을 계산한다. 만약 첫 메시지 $s$가 다르면 $s$가 소거되지 않아 제곱근을 추출할 수 없다.
+    → 각 random tape에서 $P^*$가 맞히는 질문 수는 0, 1, 2개이며, 두 질문을 다 맞히는 tape 비율 $q_2$에 대해 $\frac{1}{2}(1 - q_2) + q_2 \ge \frac{1}{2} + \varepsilon$이므로 $q_2 \ge 2\varepsilon$이다. 새 tape를 뽑아 두 질문을 시험하면 평균 $1/q_2\le 1/(2\varepsilon)$회 만에 같은 $s$에 대한 두 수락 응답 $(s, 1, z_1)$, $(s, 0, z_0)$을 얻고, Special Soundness로 $x' = z_0 \cdot z_1^{-1} \bmod N$을 계산한다. 만약 첫 메시지 $s$가 다르면 $s$가 소거되지 않아 제곱근을 추출할 수 없다.
 
 2. Simulator와 Extractor는 둘 다 Rewinding을 쓰는데 왜 모순되지 않으며, 역할이 어떻게 다른가?
 
@@ -567,7 +567,7 @@ $$
 
 4. ZK 신원인증(Fiat-Shamir)에서 Zero Knowledge와 Proof of Knowledge가 각각 어떤 공격을 막는가?
 
-    → Zero Knowledge는 도청자나 악의적/해킹된 서버가 로그인 기록을 통해 비밀을 얻어 Alice를 사칭하는 것을 막고, Proof of Knowledge는 비밀 제곱근을 모르는 사칭자가 $2^{-k}$ 이상으로 통과하지 못하게(통과 시 소인수분해 난제인 제곱근 계산이 풀림) 막는다.
+    → 영지식은 로그인 기록이 공개 입력 이상의 정보를 주지 않음을 보장한다. 지식 증명은 수락 확률이 지식 오류 $2^{-k}$를 무시할 수 없는 차이로 넘는 증명자에게서 witness를 효율적으로 얻을 수 있음을 보장한다. 한 번의 수락만으로 비밀을 안다고 단정할 수는 없다.
 
 </details>
 
@@ -594,9 +594,9 @@ $$
 |---|---|---|
 | **S**uccinct | 증명이 짧고, 검증이 빠름 | 새로 추가된 요구사항 |
 | **N**on-interactive | $P \to V$ 단 하나의 메시지 | Fiat-Shamir: 검증자 난수를 해시로 대체 |
-| **AR**gument | 효율적인(PPT) 증명자에 대해서만 건전 | Proof(무제한 $P^*$)보다 약한 건전성 |
-| of **K**nowledge | $P$가 실제로 witness $w$를 알아야 함 | Knowledge soundness · POK · Extractor |
-| zk- (optional) | $\pi$가 $w$에 대해 아무 정보도 드러내지 않음 | Zero knowledge · Simulator |
+| **AR**gument | 효율적인(PPT) 증명자에 대해 건전성을 요구 | Proof(무제한 $P^*$)보다 약한 건전성 |
+| of Knowledge | 충분히 높은 확률로 통과하는 증명자에게서 유효한 $w$를 추출할 수 있음 | Knowledge soundness · POK · Extractor |
+| zk- (optional) | 공개 입력과 주장의 참 여부 이상의 정보를 주지 않음 | Zero knowledge · Simulator |
 
 - **전달성(Transferability) 관점의 전환:** 대화형 ZK에서는 제3자에게 증명되지 않는 비전달성(부인 가능성, deniability)이 장점이었지만, SNARK에서는 반대로 $\pi$를 가진 누구나 검증할 수 있는 공개 검증성(public verifiability)이 핵심 목표다.
 - **참고:** zk-는 선택 사항(optional)이다. 따라서 SNARK는 기본적으로 지식 건전성 + 간결성을 뜻하며, 이름만으로 영지식성(정보 비공개)이나 빠른 증명 생성을 보장하지 않는다.
@@ -611,7 +611,7 @@ $$
 
 ##### 왜 회로(Circuit)가 필요한가?
 
-- SNARK는 QR이나 GI 같은 특정 문제 하나만이 아니라 임의의 명제에 대해 동작해야 한다.
+- SNARK는 QR이나 GI 같은 특정 문제 하나만이 아니라 회로로 표현한 일반적인 NP 관계를 다룰 수 있다.
 - **핵심 전환:** NP 검증자 $V(x, w)$의 검사 과정 자체를 하나의 계산 회로 $C$로 작성하고, "나는 $C(x, w) = 0$을 만족하는 $w$를 안다"는 통일된 형태로 바꾼다.
 - **왜 유한체(Finite Field) $\mathbb{F}$ 위의 산술 회로인가?** 대수적으로 다루기 쉽고(나눗셈 포함 체 연산 가능), 뒤에서 쓸 Schwartz-Zippel 보조정리 등의 보안성 때문에 충분히 큰 유한체 위에서 동작하도록 설계한다.
 
@@ -651,7 +651,7 @@ $$
 
 ##### 전처리 NARK (Preprocessing NARK)의 구조
 
-공개 산술 회로 $C(x, w) \to \mathbb{F}$ (공개 입력 $x \in \mathbb{F}^n$, 비밀 witness $w \in \mathbb{F}^m$)에 대해, 전처리 NARK는 세 알고리즘의 쌍 $(S, P, V)$로 정의된다.
+공개 산술 회로 $C: \mathbb{F}^{n+m}\to \mathbb{F}$ (공개 입력 $x \in \mathbb{F}^n$, 비밀 witness $w \in \mathbb{F}^m$)에 대해, 전처리 NARK는 세 알고리즘의 조합 $(S, P, V)$로 정의된다.
 
 1. **Setup (전처리):** $S(C) \to (pp, vp)$ — 증명자용 공개 매개변수 $pp$와 검증자용 공개 매개변수 $vp$를 생성한다.
 2. **Prove:** $P(pp, x, w) \to \pi$ — 단 하나의 메시지(증명 $\pi$)를 출력한다.
@@ -672,18 +672,18 @@ $$
         \forall\, \text{PPT } P^*,\; \forall x \notin L,\quad \Pr[(P^*, V)(x, 1^\lambda) = \text{accept}] \le \mathrm{negl}(\lambda)
         $$
 
-- **Argument of Knowledge:** Proof of Knowledge와 추출기 조건은 동일하지만, 대상을 모든 $P^*$가 아니라 모든 PPT $P^*$로 제한한 정의다. 이것이 바로 SNARK의 Knowledge Soundness("모든 다항시간 공격자 $A$에 대해 효율적 추출기 $E$가 존재한다")이며, 무제한 증명자는 brute force로 $w$를 찾을 수 있으므로 "지식" 개념은 본질적으로 PPT 증명자에서만 실질적 의미를 갖는다.
+- **Argument of Knowledge:** 효율적인 증명자를 대상으로 지식 건전성을 요구한다. 강의의 SNARK 정의에서는 모든 PPT 증명자 $\mathcal A$에 대해 효율적인 추출기 $E$가 존재한다. 검증은 통과하지만 추출한 $w$가 $C(x,w)=0$을 만족하지 않는 경우의 확률이 negligible이어야 한다.
 - **Proof vs. Argument 한눈에 비교:**
 
 | 비교 항목 | Proof | Argument |
 |---|---|---|
 | 상대하는 사기 증명자 $P^*$ | 임의의 $P^*$ (무제한 계산 포함) | PPT 증명자로 제한 |
 | 건전성(Soundness) 성격 | 통계적 (정보이론적) | 계산적 (Computational) |
-| 건전성의 기반 가정 | 암호학적 가정 불필요 | 암호학적 가정 의존 (해시, 이산대수, Random Oracle 등) |
-| 가정을 깨는 공격자 등장 시 | 여전히 속일 수 없음 | 속일 수 있음 |
+| 건전성의 기반 가정 | 암호학적 가정 불필요 | 암호학적 가정 의존 (해시, 이산로그, Random Oracle 등) |
+| 계산적 가정에 문제가 생기면 | 원래의 통계적 오류 상한은 유지됨 | 그 가정에 의존한 건전성 증명을 더는 적용할 수 없음 |
 | 대표 예시 | QR, GI 프로토콜 | Fiat-Shamir 변환, SNARK |
 
-- **왜 더 약한 보장을 받아들이는가?** 암호학적 가정(커밋먼트의 binding, 해시/Random Oracle 등)을 도입해야만 비대화형(Fiat-Shamir)과 짧은 증명(Succinctness)을 얻을 수 있고, 현실의 공격자도 계산적으로 제한되어 있기 때문이다.
+- **왜 더 약한 보장을 받아들이는가?** 강의에서 다루는 SNARK는 짧은 증명과 빠른 공개 검증을 위해 계산적 binding을 갖는 커밋먼트와 Fiat-Shamir 변환을 쓴다. 이 구성의 건전성은 효율적인 증명자를 대상으로 분석한다.
 
 #### Trivial NARK의 3가지 한계 → Succinct NARK · SNARK vs. zk-SNARK
 
@@ -691,7 +691,7 @@ $$
 
 - **NARK의 요구사항:**
     1. **Completeness:** $C(x, w) = 0$이면 정직한 증명은 확률 1로 수락된다.
-    2. **Knowledge Soundness:** 검증자가 수락했다면 $P$가 $C(x, w) = 0$인 $w$를 "안다" (추출기 $E$가 $P$로부터 $w$를 추출 가능).
+    2. **Knowledge Soundness:** 수락 확률이 충분히 높은 효율적인 증명자에게서 $C(x,w)=0$인 $w$를 효율적으로 추출할 수 있어야 한다. 수락할 때마다 검증자가 $w$를 받는다는 뜻은 아니다.
     3. **(선택) Zero Knowledge:** $(C, pp, vp, x, \pi)$가 $w$에 대해 새 정보를 드러내지 않는다.
 - **Trivial NARK:** 증명자가 그냥 witness $w$ 전체를 그대로 보내고, 검증자가 $C(x, w) = 0$을 직접 계산해 검사하는 방식이다. 완전성과 지식 건전성은 만족하지만 3가지 치명적 문제가 있다: ① $w$가 매우 길 수 있다 → 짧은 증명(short proof) 필요, ② $C(x, w)$ 계산이 매우 비쌀 수 있다 → 빠른 검증자(fast verifier) 필요, ③ $w$가 비밀일 수 있다 → 영지식(zero knowledge) 필요.
 
@@ -700,10 +700,10 @@ $$
 - **(강한) 간결한 전처리 NARK — (Strongly) Succinct Preprocessing NARK:**
 
     $$
-    \lvert \pi \rvert = O(\log \lvert C \rvert), \qquad \mathrm{time}(V(vp, x, \pi)) = O(\lvert x \rvert, \log \lvert C \rvert)
+    \lvert \pi \rvert = O(\log \lvert C \rvert), \qquad \mathrm{time}(V(vp, x, \pi)) = O(\lvert x \rvert + \log \lvert C \rvert)
     $$
 
-    넓은 의미의 succinctness는 $|C|$에 대해 선형보다 작으면(sublinear, 예: $\sqrt{|C|}$) 충분하고, $O(\log |C|)$ 수준이면 strongly succinct라 부른다.
+    강의의 $O(|x|,\log |C|)$는 공개 입력을 읽는 비용과 회로 크기에 따른 비용을 구분해 쓴 표기다. 위 식은 두 비용을 더해 썼고 보안 매개변수에 대한 의존성은 생략했다. 강의에서는 $|C|$에 대한 선형보다 작은 비용(예를 들어 $\sqrt{|C|}$)과 로그 수준의 강한 간결성을 구분한다.
 - **필수 통찰 3가지:**
     1. 검증자는 공개 입력 $x$는 최소한 읽어야 하므로 $|x|$에 선형인 시간은 피할 수 없다.
     2. $|C|$에 대해 sublinear하다는 것은 검증자가 회로 $C$를 직접 평가하는 것보다 훨씬 빠르다는 뜻이다.
@@ -723,7 +723,7 @@ $$
 
 1. Proof와 Argument의 본질적 차이는 무엇이며, SNARK는 왜 Proof가 아니라 Argument인가?
 
-    → 차이는 건전성(soundness)이 상대하는 사기 증명자 $P^*$의 계산 능력이다. Proof는 무제한 $P^*$까지 막는 통계적 건전성(암호 가정 불필요)이지만, Argument는 PPT $P^*$만 막는 계산적 건전성(해시·이산대수·Random Oracle 등 암호 가정 의존)이다. SNARK는 비대화형 변환과 짧은 증명을 위해 커밋먼트·해시 등 암호학적 가정에 의존하므로 Argument이며, 애초에 지식(Knowledge) 개념도 PPT 증명자에서 의미를 갖는다.
+    → 건전성을 요구하는 증명자의 범위가 다르다. Proof의 오류 상한은 무제한 증명자에게도 적용된다. Argument는 PPT 증명자에 대해 건전성을 요구한다. 강의의 SNARK는 커밋먼트의 계산적 binding 등 암호학적 가정에 의존하므로 argument다.
 
 2. 산술 회로에서 비트 연산을 인코딩할 때 $b(b - 1) = 0$ 제약을 빼고 AND를 $a \cdot b$로만 쓰면 왜 문제가 되는가?
 
@@ -733,7 +733,7 @@ $$
 
     → ① $w$가 너무 길다는 문제는 짧은 증명(Succinct proof)으로, ② $C(x, w)$ 계산이 비싸다는 문제는 빠른 검증자(Fast verifier)로 해결한다(합쳐서 Succinctness → SNARK). ③ $w$의 비밀 노출 문제는 선택적 성질인 Zero Knowledge로 해결한다(→ zk-SNARK).
 
-4. Succinct NARK에서 검증 시간은 왜 $O(|x|, \log |C|)$로 $|x|$에는 선형이고 $|C|$에는 로그(sublinear)이며, 이때 전처리 $S(C) \to (pp, vp)$가 왜 필수적인가?
+4. 강의의 strongly succinct NARK에서 검증 시간은 왜 $O(|x|+\log |C|)$로 $|x|$에는 선형이고 $|C|$에는 로그(sublinear)이며, 이때 전처리 $S(C) \to (pp, vp)$가 왜 필수적인가?
 
     → 검증자는 공개 명제 $x$ 자체는 최소한 읽어야 하므로 $|x|$에 선형인 시간은 불가피하다. 반면 수백만 게이트에 달하는 $|C|$에 대해 sublinear 시간으로 검증하려면 검증자가 회로 $C$ 전체를 읽거나 직접 실행할 시간조차 없으므로, 회로당 1회 전처리 $S(C)$를 통해 회로 구조를 압축·요약한 검증자용 매개변수 $vp$를 미리 준비해야 한다.
 
@@ -764,19 +764,19 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
 - **문법과 2대 성질:**
     - $\mathrm{commit}(m, r) \to com$ (무작위 난수 $r$ 사용), $\mathrm{verify}(m, com, r) \to$ accept / reject
     - **Binding (구속성):** 같은 $com$에 대해 서로 다른 두 유효한 열기 $(m, r)$와 $(m', r')$ ($m \neq m'$)를 만들어 낼 수 없다.
-    - **Hiding (은닉성):** 열기 전에는 $com$만 보고 원래 데이터 $m$을 알 수 없다.
+    - **Hiding (은닉성):** 같은 길이의 두 후보 메시지 중 어느 쪽을 커밋했는지 열기 전에 구별하기 어려워야 한다. 메시지 전체를 복원할 수 없다는 것보다 강한 조건이다.
 - **왜 난수 $r$이 필수인가? (이 조건이 빠지면 뭐가 망가지는가?):** 가위/바위/보처럼 가능한 $m$의 후보 집합이 작을 때 난수 없이 결정적으로 $com := H(m)$만 계산하면, 상대가 후보 3개를 전부 해시해 보고 $m$을 바로 알아내므로 Hiding이 즉시 붕괴한다. 충분히 긴 무작위 $r$ (예: 128-bit 이상)을 붙여 $com := H(m, r)$로 만들면 전수조사가 불가능해진다.
 - **해시 기반 Commitment:** $com := H(m, r)$로 구성한다.
     - **Binding ← 충돌 저항성(Collision Resistance):** 서로 다른 두 열기 $(m, r), (m', r')$가 같은 $com$을 만들면 곧 $H(m, r) = H(m', r')$인 해시 충돌이다.
     - **Hiding ← 긴 난수 $r$ + Random Oracle 모델:** 해시의 충돌 저항성만으로 hiding이 자동 증명되지는 않으며, 충분한 길이의 $r$과 Random Oracle 같은 모델이 함께 필요하다.
-    - **중요 비고:** 충돌 저항성(binding)은 효율적인(PPT) 공격자에 대해서만 성립하므로, commitment로 만든 프로토콜은 Proof가 아니라 Argument가 된다.
+    - **중요 비고:** 이 해시 커밋먼트의 binding은 계산적 보장이다. 건전성 증명에 이 성질을 사용하면 그 증명으로 얻는 것은 PPT 증명자에 대한 건전성이다.
 
 ##### Functional Commitment → Polynomial Commitment
 
 - **Functional Commitment:** 단순 메시지가 아니라 함수족 $\mathcal{F} = \{f: X \to Y\}$의 함수 $f$에 커밋한다.
     - **봉투 비유와의 결정적 차이:** 함수 $f$ 전체를 절대 열지 않는다(never open the whole function). 검증자가 원하는 특정 입력 $x \in X$를 물어보면, 증명자가 출력 $y \in Y$와 함께 "$f(x) = y$이고 $f \in \mathcal{F}$이며 $com_f$와 일치한다"는 짧은 증명 $\pi$만 보낸다.
     - **문법:** $\mathrm{setup}(1^\lambda) \to gp$, $\mathrm{commit}(gp, f, r) \to com_f$, 그리고 평가 프로토콜 $\mathrm{eval}(P, V)$.
-    - 즉, 검증자 입장에서는 함수 $f$를 잠가 둔 블랙박스 오라클(oracle)을 받은 것과 같으며, eval 자체가 하나의 작은 (zk)SNARK다.
+    - 검증자는 고정된 함수의 값을 필요한 점에서 확인한다. 평가 증명이 짧다는 성질과 함수의 다른 정보를 숨기는 영지식성은 별도로 확인해야 한다.
 - **Polynomial Commitment (PCS):** 함수족을 차수 $d$ 이하의 유한체 다항식 집합 $\mathbb{F}_p^{(\le d)}[X]$로 택한다. 검증자는 $(d, com_f, u, v)$만 들고 있고, 증명자는 커밋된 $f$가 $f(u) = v$이고 $\deg(f) \le d$임을 증명한다. 효율 목표: eval 증명 크기와 검증자 시간 모두 $O(\log d)$ 이하 (KZG는 $O(1)$).
 - **자명한(Trivial) 해시 커밋먼트가 PCS가 아닌 이유:** 계수 전체를 해시해 $com_f \leftarrow H((a_0, \ldots, a_d), r)$로 만들면 commitment 자체는 짧다. 하지만 eval 단계에서 검증자가 $f(u) = v$를 확인하려면 증명자가 계수 $(a_0, \ldots, a_d)$ 전체를 보내야 하므로, 증명 크기와 검증 시간이 $O(d)$(선형)가 되어 간결성(succinctness)이 깨진다. ("Commitment가 짧은 것"과 "평가 증명(eval proof)이 짧은 것"은 별개의 요구사항이다.)
 
@@ -790,17 +790,17 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
     \Pr[f(r) = 0] \le \frac{d}{p}
     $$
 
-- **실제 크기 감각:** $p \approx 2^{256}$, $d \le 2^{40}$이면 $d/p \le 2^{-216}$으로 negligible이다. (다변수 다항식에서도 전체 차수 $d$에 대해 같은 상한이 성립하며, 이를 SZDL Lemma라 부른다.)
-- **다항식 동일성 검사:** 두 다항식 $f, g \in \mathbb{F}_p^{(\le d)}[X]$가 같은지 확인하려면 차이 다항식 $f - g$에 SZDL을 적용한다. 무작위 한 점 $r \leftarrow \mathbb{F}_p$에서 $f(r) = g(r)$이면 높은 확률로 $f = g$다.
+- **수치 예:** $p\approx 2^{256}$, $d=2^{40}$이면 $d/p\approx 2^{-216}$이다. 다변수에서도 다항식을 먼저 고정하고 각 좌표를 독립·균등하게 뽑으면 전체 차수 $d$에 대해 같은 상한이 성립한다.
+- **다항식 동일성 검사:** 차수 $d$ 이하의 서로 다른 $f,g$를 먼저 고정하면 $f-g$는 영다항식이 아니다. 따라서 균등한 $r$에서 두 다항식을 같다고 잘못 받아들일 확률이 $\Pr_r[f(r)=g(r)]\le d/p$다. 한 번 통과한 뒤 $f=g$일 확률을 계산한 것이 아니다.
 - **KZG로의 연결 직관:** 무작위 한 점의 함숫값 $f(r)$이 다항식 $f$ 전체를 대표(압축)한다. KZG는 이 아이디어를 "아무도 모르는 비밀 무작위 점 $\tau$"에 적용한다.
 
 ##### 타원곡선(Elliptic Curves)과 이산로그(Discrete Logarithm)
 
-- **타원곡선 군:** 유한체 $\mathbb{F}_q$ 위에서 방정식 $y^2 = x^3 + ax + b \pmod q$를 만족하는 점들과 무한원점(항등원) $O$의 집합에 점 덧셈($P + Q$: 두 점을 지나는 직선의 세 번째 교점을 $x$축 대칭)을 정의하면 아벨 군을 이룬다.
+- **타원곡선 군:** 소수 $q>3$에 대해 $\mathbb F_q$ 위의 $y^2=x^3+ax+b$에서 $4a^3+27b^2\ne0$이라 하자. 이 곡선의 점과 무한원점(항등원) $\mathcal O$는 점 덧셈에 대해 아벨 군을 이룬다.
     - **예:** $\mathbb{F}_{17}$ 위의 $y^2 = x^3 + 2x + 2$는 $O$ 포함 19개 점(소수 위수 $p = 19$)을 가지며, 생성원 $G = (5, 1)$을 계속 더하면 모든 점을 순회한다($18 \cdot G = -G$, $19 \cdot G = O$).
 - **이산로그와 선형성:** 소수 위수 $p$인 순환군 $\mathbb{G} = \{0, G, 2 \cdot G, \ldots, (p-1) \cdot G\}$에서 스칼라 곱 $k \cdot G = G + \cdots + G$ ($k$번):
     1. **쉬운 연산 (선형성):** $k$를 알면 $k \cdot G$ 계산은 쉽고, $a \cdot G + b \cdot G = (a + b) \cdot G$가 성립한다.
-    2. **어려운 문제 (이산로그, DLOG):** $k \cdot G$를 보고 스칼라 $k$를 역추적하는 것은 $p \approx 2^{255}$에서 계산적으로 불가능하다.
+    2. **이산로그 문제(DLOG):** 생성원 $G$와 군 원소 $kG$가 주어졌을 때 스칼라 $k\bmod p$를 구하는 문제다. 강의에서는 적절히 선택한 군에서 이 문제가 계산적으로 어렵다고 가정한다.
 - **핵심 귀결:** $\tau$ 값을 전혀 모르는 사람도 공개된 $\tau \cdot G$를 이용해 지수(스칼라) 위에서의 선형결합을 비밀 $\tau$ 없이 계산할 수 있다.
 
 #### KZG 다항식 커밋먼트 완전 해부
@@ -820,13 +820,13 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
     $$
 
 - **이 조건이 빠지면 뭐가 망가지는가?**
-    - **$\tau$를 파기하지 않고 증명자가 알게 되면:** 증명자가 임의의 거짓 값 $v \neq f(u)$에 대해서도 스칼라 $(f(\tau) - v)/(\tau - u)$를 직접 나눗셈해 가짜 평가 증명 $\pi = \frac{f(\tau) - v}{\tau - u} \cdot G$를 만들어 낼 수 있어 Binding(건전성)이 완전히 붕괴한다.
+    - **설정 비밀을 지우는 이유:** $\tau$가 공개되면 기본형 KZG의 binding을 보장하는 전제가 사라진다. 증명과 검증에는 공개 매개변수 $gp$만 필요하다.
     - **흔한 오해:** 증명자가 $f(\tau) \cdot G$를 계산했다는 것은 스칼라 $f(\tau)$나 $\tau$를 알아냈다는 뜻이 아니라, 군 원소 $f(\tau) \cdot G$만 계산했다는 뜻이다.
 
 ##### KZG Commitment의 성질 3가지
 
 1. **크기 (Succinctness):** 차수 $d$가 아무리 커도 $com_f$는 단 1개의 타원곡선 군 원소다.
-2. **Binding:** 직관적으로 $f \neq g$인데 $f(\tau) \cdot G = g(\tau) \cdot G$이려면 $\tau$가 $f - g$의 근이어야 하며, 무작위 $\tau$에서 그 확률은 $\le d/p$다. 엄밀하게는 $gp$를 보고 다항식을 고르는 공격자까지 막아야 하므로 이산로그 계열의 계산적 가정인 $d$-SDH 가정에 의존한다.
+2. **Binding:** $\tau$와 독립적으로 정한 차수 $d$ 이하의 두 다항식 $f \neq g$인데 $f(\tau) \cdot G = g(\tau) \cdot G$이려면 $\tau$가 $f - g$의 근이어야 하며, 무작위 $\tau$에서 그 확률은 $\le d/p$다. 엄밀하게는 $gp$를 보고 다항식을 고르는 공격자까지 막아야 하므로 이산로그 계열의 계산적 가정인 $d$-SDH 가정에 의존한다.
 3. **Not Hiding (기본형은 은닉성 없음!):** 기본형 $com_f = f(\tau) \cdot G$는 난수 $r$이 없는 결정적(deterministic) 함수다. 따라서 가능한 다항식 후보가 추측 가능하면, 누구나 후보마다 $com_f$를 직접 계산해 비교해 볼 수 있다. (이산로그를 풀어야만 정보가 새는 것이 아니다!) 영지식이 필요하면 랜덤 blinding 항을 추가한 hiding 변형을 써야 한다.
 
 ##### KZG Eval: 핵심 대수와 평가 프로토콜
@@ -858,7 +858,7 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
 ##### 검증자는 $\tau$를 모르는데 어떻게 곱셈을 검사하는가? — Pairings
 
 - **문제:** 검증식 $(\tau - u) \cdot com_q = com_f - v \cdot G$의 좌변은 숨겨진 두 값 $(\tau - u)$와 $q(\tau)$를 곱해야 한다. 일반 타원곡선 군에서는 점끼리 덧셈과 공개 상수배만 가능하고, 두 숨겨진 값의 곱셈은 불가능하다. (검증자가 들고 있는 것은 $(\tau - u) \cdot G = H_1 - u \cdot G$와 $q(\tau) \cdot G = com_q$ 두 점뿐이다.)
-- **해결 — Bilinear Pairing (쌍선형 페어링):** $e: \mathbb{G} \times \mathbb{G} \to \mathbb{G}_T$ with $e(a \cdot G, b \cdot G) = e(G, G)^{a \cdot b}$. Pairing은 타원곡선 군 안에서 숨겨진 스칼라끼리 딱 한 번의 곱셈을 허용한다. (실제 구현에서는 비대칭 페어링 $e: \mathbb{G}_1 \times \mathbb{G}_2 \to \mathbb{G}_T$로 두 군을 구분해 $e(com_f - v G_1, G_2) = e(\pi, \tau G_2 - u G_2)$ 형태로 맞춘다.)
+- **해결 — Bilinear Pairing (쌍선형 페어링):** $e: \mathbb{G} \times \mathbb{G} \to \mathbb{G}_T$ with $e(a \cdot G, b \cdot G) = e(G, G)^{a \cdot b}$. 효율적으로 계산 가능하고 $e(G,G)\ne 1$인 쌍선형 사상을 쓴다. 두 스칼라의 곱은 목표 군 $\mathbb G_T$의 지수에 나타난다. (실제 구현에서는 비대칭 페어링 $e: \mathbb{G}_1 \times \mathbb{G}_2 \to \mathbb{G}_T$로 두 군을 구분해 $e(com_f - v G_1, G_2) = e(\pi, \tau G_2 - u G_2)$ 형태로 맞춘다.)
 - **최종 검증식:** 검증자는 $gp$에서 오직 $H_0 = G$와 $H_1 = \tau \cdot G$만 꺼내어 아래 등식을 확인한다.
 
     $$
@@ -904,17 +904,17 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
     3. 검증자는 ① $\pi_f, \pi_g$가 모두 유효하고 ② $y = y'$이면 수락한다.
 - **성질 분석:**
     - **Completeness:** $f = g$이면 모든 $r$에서 $f(r) = g(r)$이므로 항상 수락된다.
-    - **Soundness ($f \neq g$일 때):** PCS의 Binding 덕분에 증명자는 잘못된 평가값에 대한 유효한 증명을 만들 수 없으므로 $y = f(r)$, $y' = g(r)$이 강제된다. 여기에 Schwartz-Zippel 보조정리를 적용하면 $\Pr[f(r) = g(r)] \le d/p$이므로, 전체 수락 확률은 $\Pr[V \text{ accepts}] \le d/p + \mathrm{negl}(\lambda)$로 negligible이다.
+    - **Soundness ($f \neq g$일 때):** PCS의 평가 증명이 건전하다는 가정 아래, 무시할 수 있는 실패 확률을 제외하면 $y = f(r)$, $y' = g(r)$이 강제된다. 여기에 Schwartz-Zippel 보조정리를 적용하면 $\Pr[f(r) = g(r)] \le d/p$이므로, 전체 수락 확률은 $\Pr[V \text{ accepts}] \le d/p + \mathrm{negl}(\lambda)$다. $d/p$도 보안 매개변수에 대해 negligible하게 잡는다.
     - **비용 (KZG 사용 시):** 증명 크기는 체 원소 2개($y, y'$) + 군 원소 2개($\pi_f, \pi_g$)로 $O(1)$이며, 검증자도 차수 $d$와 무관하게 몇 번의 페어링만으로 끝난다.
     - **중요 비고:** Soundness가 PCS의 계산적 binding에 의존하므로, 이 프로토콜은 Proof가 아니라 Argument다.
 
 ##### Why Not Just Compare the Commitments?
 
 - **의문:** 기본형 KZG 커밋먼트 $com_f = f(\tau) \cdot G$는 결정적(deterministic)이므로, 단순히 $f = g$를 확인할 거라면 그냥 $com_f = com_g$를 직접 비교하면 되지 않을까?
-- **답 — 직접 커밋되지 않은 "곱으로 계산된 다항식"을 검사해야 하기 때문이다:**
+- **답:** 같은 공개 매개변수를 쓴 결정적 KZG에서 직접 커밋한 두 다항식은 binding 가정 아래 커밋먼트를 비교할 수 있다. 강의에서 무작위 점 검사를 도입하는 이유는 직접 커밋되지 않은 곱까지 다루기 위해서다.
     - KZG 커밋먼트는 덧셈 준동형(additively homomorphic) 성질을 갖는다: $com_f + com_h = com_{f+h}$, $a \cdot com_f = com_{af}$. 그래서 합이나 스칼라배의 커밋먼트는 검증자 혼자서도 만들 수 있다.
     - 하지만 곱셈 준동형은 아니다! $com_q$와 $com_h$만 가지고 같은 커밋먼트 군 안의 $com_{q \cdot h}$를 계산할 수 없다. (Pairing의 결과는 목표 군 $\mathbb{G}_T$에 떨어지므로 같은 커밋먼트 군의 $com_{q \cdot h}$를 만들어 주지 않는다.)
-    - 따라서 커밋된 $f, q, h$ 사이에 $f = q \cdot h$가 성립하는지 검사하려면, 무작위 점 $r$에서 $f(r), q(r), h(r)$을 각각 받아 $f(r) = q(r) \cdot h(r)$인지 비교하는 무작위 점 평가 검사가 필수적이다. (이것이 SNARK에서 모든 다항식 항등식을 검사하는 기본 도구가 된다.)
+    - 따라서 커밋된 $f, q, h$ 사이에 $f = q \cdot h$가 성립하는지 검사하려면, 무작위 점 $r$에서 $f(r), q(r), h(r)$을 각각 받아 $f(r) = q(r) \cdot h(r)$인지 비교할 수 있다. (이것이 SNARK에서 모든 다항식 항등식을 검사하는 기본 도구가 된다.)
 
 #### Fiat-Shamir 비대화형 변환과 Grinding 공격
 
@@ -932,13 +932,13 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
 
 ##### When Is This a SNARK? — Grinding 공격과 원래 오류의 크기
 
-- **정리:** 위 Fiat-Shamir 변환 결과가 안전한 SNARK가 되려면 두 조건이 필요하다: ① 원래 프로토콜의 건전성 오류 $d/p$가 negligible일 것, ② 해시 함수 $H$가 Random Oracle로 모델링될 것 (실전에서는 SHA-256 사용).
+- **강의의 분석 조건:** 이 다항식 검사에서는 원래 검사의 건전성 오류 $d/p$가 negligible하다고 가정하고 $H$를 random oracle로 모델링한다. SNARK 전체의 지식 건전성에는 아래에서 다루는 Poly-IOP와 PCS의 성질도 필요하다.
 - **조건 1이 빠지면 뭐가 망가지는가? — Grinding 공격:**
     - 비대화형 환경에서는 검증자가 온라인에 없으므로, 사기 증명자가 오프라인에서 여러 입력(커밋먼트 후보 등)을 바꿔 가며 해시 $H$에 넣어 보고 우연히 자신에게 유리한 $r$이 나올 때까지 반복 시도(grinding)할 수 있다.
-    - 해시를 $Q$번 질의했을 때 사기 성공 확률의 상계는 $\Pr[\text{success}] \le Q \cdot d/p$이다.
-    - **다항식 검사 ($d/p \approx 2^{-216}$):** 공격자가 $Q = 2^{80}$번이나 grinding을 돌려도 성공 확률이 $2^{-136}$ 이하라 안전하다.
+    - 매번 새로 뽑은 균등한 점에서 거짓 등식이 통과할 확률이 최대 $d/p$라면, $Q$번 중 한 번이라도 통과할 확률은 합집합 상계에 의해 $\min(1,Qd/p)$ 이하다.
+    - **수치 예제:** $d/p\approx 2^{-216}$이고 $Q=2^{80}$이면 이 상한은 약 $2^{-136}$이다.
     - **1라운드 QR 프로토콜(오류 $1/2$)에 바로 Fiat-Shamir를 쓰면?** 사기꾼이 원하는 답에 맞춰 $s$ 후보를 바꿔 가며 해시해 보면 평균 2번 만에 자기가 답할 수 있는 비트 $b$가 튀어나와 건전성이 완전히 무너진다.
-    - **결론:** Fiat-Shamir를 적용하기 전에 원래 대화형 프로토콜 자체가 이미 negligible soundness error(예: QR이라면 $\lambda$라운드를 병렬로 묶어 오류 $2^{-\lambda}$ 확보)를 가져야 하며, 나중에 반복해서 줄일 수 없다.
+    - **결론:** 강의의 변환에서는 먼저 원래 검사의 건전성 오류를 충분히 줄인다. 이미 비대화형으로 만든 같은 검사를 그대로 반복한다고 해서 독립적인 새 질문이 생기지는 않는다.
 
 #### Component 2 — $\mathcal{F}$-IOP와 Oracle 추상화
 
@@ -947,7 +947,7 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
 - **역할 분담:**
     - **PCS (암호학적 객체):** 커밋먼트와 평가 증명을 통해 보안성(binding 등)을 담당한다.
     - **Poly-IOP (정보이론적 객체):** "$C(x, w) = 0$"이라는 회로 검증을 소수의 다항식 항등식 검사로 환원하는 논리(logic)를 담당한다.
-    - **결합:** $\mathbb{F}_p^{(\le d)}[X]$용 PCS + Poly-IOP $\implies$ $|C| < d$인 임의의 회로 $C$용 SNARK.
+    - **결합:** 강의의 구성은 필요한 차수를 지원하는 PCS와 호환되는 public-coin Poly-IOP를 결합하고 Fiat-Shamir로 비대화형으로 만든다. 간결성과 지식 건전성에 필요한 조건은 아래에서 따로 확인한다.
 - **Oracle과 IOP:**
     - **Oracle:** 함수 $f$를 담아 둔 블랙박스다. 점 $u$를 질의하면 항상 하나의 고정된 함수 $f$와 일치하는 $f(u)$를 돌려주며, 검증자는 $f$ 전체를 절대 읽지 않는다.
     - **IOP = Interactive Proof + Oracles:** 일반 대화형 증명에서는 검증자가 증명자의 메시지 전체를 읽지만, IOP에서는 증명자가 거대한 함수 oracle을 보내고 검증자는 몇 개 지점만 질의(query)한다.
@@ -956,7 +956,7 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
 ##### $\mathcal{F}$-IOP: Setup · Proving $C(x, w) = 0$
 
 - **Setup:** $S(C) \to pp$와 검증자용 오라클 목록 $vp = ([f_0], [f_{-1}], \ldots, [f_{-s}])$를 만든다. 이 다항식들은 회로 $C$의 구조(어떤 게이트, 어떤 배선인지)를 인코딩하며, 컴파일 후에는 몇 개의 짧은 커밋먼트($vp$)로 압축된다.
-- **증명 과정:** 증명자가 오라클 $f_1 \in \mathcal{F}$를 보내면 검증자가 무작위 원소 $r_1 \leftarrow \mathbb{F}_p$를 보내고, 이를 $t$라운드 반복한 뒤 마지막에 빠른 검증자 $\mathrm{verify}^{f_{-s}, \ldots, f_t}(x, r_1, \ldots, r_{t-1})$가 오라클들에 몇 점만 질의해 수락 여부를 결정한다. 검증자 메시지가 순수 무작위 원소뿐이므로 Public-coin이며, Fiat-Shamir 변환을 그대로 적용할 수 있다.
+- **증명 과정:** 증명자가 오라클 $f_1 \in \mathcal{F}$를 보내면 검증자가 무작위 원소 $r_1 \leftarrow \mathbb{F}_p$를 보내고, 이를 $t$라운드 반복한 뒤 마지막에 빠른 검증자 $\mathrm{verify}^{f_{-s}, \ldots, f_t}(x, r_1, \ldots, r_{t-1})$가 오라클들에 몇 점만 질의해 수락 여부를 결정한다. 검증자 메시지가 순수 무작위 원소뿐이므로 강의에서 다루는 public-coin 형태다. 위의 조건 아래 Fiat-Shamir로 비대화형으로 바꾼다.
 - **IOP 단계의 성질:**
     - **Completeness:** $\exists w: C(x, w) = 0$이면 수락 확률 1.
     - **무조건적 지식 건전성 (Unconditional Knowledge Soundness):** IOP 모델 자체에서는 추출기 $E$에게 전체 기록 $(x, f_1, r_1, \ldots, r_{t-1}, f_t)$, 즉 오라클 함수 $f_i$의 전체 실체가 그대로 주어지므로 rewinding도 필요 없고 계산적 가정도 필요 없다 (무제한 증명자에 대해서도 성립).
@@ -987,8 +987,8 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
 
 ##### Why Is It Knowledge Sound?
 
-- **건전성:** 만약 $f \neq g \cdot q$라면 $f - g \cdot q$는 차수 $\le 2d$인 0이 아닌 다항식이므로, Schwartz-Zippel에 의해 우연히 통과할 확률은 $\Pr[f(r) = g(r) \cdot q(r)] \le 2d/p$ (negligible)다. 따라서 검증자가 수락했다면 높은 확률로 $g \mid f$, 즉 $X \subseteq W$다.
-- **IOP 추출기:** $\mathrm{Extractor}(X, f, q, r)$는 전체 다항식 $f(Z)$를 받아 다항식 $f(Z)$의 모든 근을 구해 witness $W$를 출력한다. (검증자는 한 점 $r$만 읽지만, IOP 모델의 추출기는 증명자가 보낸 오라클 $f, q$ 전체를 본다.)
+- **건전성:** $f,g,q$의 차수가 각각 $d$ 이하이고 $r$보다 먼저 고정되었다고 하자. $f\ne gq$이면 $f-gq$의 차수는 최대 $2d$이고, 잘못된 항등식을 받아들일 확률은 $\Pr_r[f(r)=g(r)q(r)]\le 2d/p$다. 이는 나눗셈 관계에 대한 검사다. $f$가 요구된 집합을 올바르게 인코딩했다는 조건까지 이 식 하나로 검사하지는 않는다(29번).
+- **IOP 추출기:** 강의 예제처럼 $f(Z)=\prod_{w\in W}(Z-w)$로 주어졌다면 전체 다항식 $f$의 근 집합이 $W$다. 검증자는 한 점만 질의하지만 증명에 쓰는 추출기는 오라클을 나타내는 다항식 전체를 받는다.
 - **왜 "인위적(contrived)" 예제인가?** 실제 Plonk 같은 Poly-IOP는 회로의 게이트와 배선 제약을 다항식으로 인코딩하지만, "관계 → 다항식 나눗셈 → 몫 오라클 전송 → 무작위 점 평가 검사"라는 핵심 패턴은 이 예제와 정확히 동일하다.
 
 #### IOP → SNARK 컴파일과 AGM 기반 2단계 추출
@@ -1012,8 +1012,8 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
 
 ##### 컴파일 후 추출의 난제와 Algebraic Group Model (AGM)
 
-- **컴파일 시 생기는 문제:** IOP 추출기는 다항식 $f$ 전체를 입력으로 받아야 $w$ (예: $f$의 근)를 뽑아낸다. 그런데 실제 컴파일된 SNARK에서 증명자는 $f$가 아니라 짧은 커밋먼트 $com_f = f(\tau) \cdot G$만 보낸다. $com_f$에서 직접 $f$를 계산하려 들면 이산로그 문제를 풀어야 하므로 불가능하다. 따라서 추출은 2단계로 연결되어야 한다:
-    1. **PCS 추출기:** $com_f \to f$ (PCS 자체가 Argument of Knowledge여야 함 — Binding과 Extractability는 같은 말이 아니다!)
+- **컴파일 시 생기는 문제:** IOP 추출기는 다항식 전체를 사용하지만, 컴파일 후 일반 검증자가 받는 것은 짧은 커밋먼트와 몇 점의 평가값 및 증명이다. 커밋먼트 하나가 다항식 계수를 유일하게 정하는 것은 아니다. 강의의 보안 증명에서는 다음 두 단계를 잇는다.
+    1. **PCS 추출기:** 증명자의 동작과 보안 모델이 허용하는 정보를 사용해 커밋먼트에 대응하는 다항식을 얻는다. Binding만으로는 이 추출 성질이 따라오지 않는다.
     2. **IOP 추출기:** $f \to w$ (예: $f$의 모든 근 계산)
 - **해결책 — Algebraic Group Model (AGM, Fuchsbauer–Kiltz–Loss 2018):**
     - 지식 건전성 정의에서 상대하는 공격자 범위를 "모든 PPT 공격자"에서 "모든 PPT 대수적(algebraic) 공격자"로 제한한다.
@@ -1023,7 +1023,7 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
         Z = z_0 \cdot H_0 + z_1 \cdot H_1 + \cdots + z_d \cdot H_d
         $$
 
-    - **직관:** $\tau$를 모르는 상태에서 타원곡선 군 원소를 만들어 낼 현실적 방법은 주어진 기저 원소들을 더하고 상수배하는 것뿐이며, 정직한 증명자 역시 이미 그렇게 동작한다.
+    - **모델의 범위:** AGM에서는 군 원소와 함께 선형결합의 표현을 받는다고 가정한다. 이 표현은 일반 검증자가 공개 커밋먼트만 보고 얻는 정보가 아니다.
 - **KZG에 AGM 적용 결과:**
     - 공격자가 $com_f$를 출력할 때 함께 내놓는 선형결합 계수가 곧 다항식의 계수 $(f_0, \ldots, f_d)$이므로, 추출기는 rewinding 없이도 $f(X)$를 바로 읽어낼 수 있다.
     - 추출된 $f(X)$와 다른 값으로 평가 증명 $\pi$를 속이려 하면, $(G, \tau G, \ldots, \tau^d G)$로부터 $\tau$를 계산하는 $q$-DLOG 난제를 풀 수 있게 되어 모순이 발생한다.
@@ -1031,9 +1031,9 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
 
 #### 9주차 확인 문제: Fiat-Shamir와 Poly-IOP
 
-1. KZG는 결정적이라 $com_f = com_g$로 직접 비교할 수 있는데도, 왜 무작위 점 평가 기반 Equality Test 프로토콜이 필수적인가?
+1. KZG는 결정적이라 $com_f = com_g$로 직접 비교할 수 있는데도, 왜 무작위 점 평가 기반 Equality Test 프로토콜이 유용한가?
 
-    → KZG 커밋먼트는 덧셈 준동형($com_f + com_h = com_{f+h}$)은 만족하지만 곱셈 준동형은 아니므로, $com_q, com_h$로부터 같은 군의 $com_{q \cdot h}$를 계산할 수 없다. 따라서 $f = q \cdot h$처럼 곱으로 표현된 다항식 항등식을 검사하려면 무작위 점 $r$에서 $f(r) = q(r) \cdot h(r)$을 평가해 비교해야 한다.
+    → KZG 커밋먼트는 덧셈 준동형($com_f + com_h = com_{f+h}$)은 만족하지만 곱셈 준동형은 아니므로, $com_q, com_h$로부터 같은 군의 $com_{q \cdot h}$를 계산할 수 없다. 따라서 $f = q \cdot h$처럼 곱으로 표현된 다항식 항등식을 검사하려면 무작위 점 $r$에서 $f(r) = q(r) \cdot h(r)$을 평가해 비교할 수 있다.
 
 2. Fiat-Shamir 변환 시 원래 대화형 프로토콜의 건전성 오류가 왜 반드시 negligible이어야 하는가? (1라운드 QR 프로토콜과 다항식 검사를 비교해 설명)
 
@@ -1041,7 +1041,7 @@ Commitment에서 시작해 KZG 다항식 commitment, 다항식 동일성 검사�
 
 3. IOP를 PCS로 컴파일해 SNARK를 만들 때, 왜 IOP 추출기만으로는 부족하며 AGM(Algebraic Group Model)이 어떤 역할을 하는가? (그리고 일반 검증자와의 차이점은?)
 
-    → IOP 추출기는 다항식 $f$ 전체를 입력으로 요구하지만, 컴파일 후 증명자는 짧은 커밋먼트 $com_f = f(\tau) G$만 보내며 여기서 직접 $f$를 뽑는 것은 이산로그 문제라 불가능하다. 따라서 PCS 추출기($com_f \to f$)와 IOP 추출기($f \to w$)의 2단계 추출이 필요하다. AGM에서는 대수적 공격자가 $com_f$를 만들 때 사용한 $gp$의 선형결합 계수 $(f_0, \ldots, f_d)$를 추출기가 받아 rewinding 없이 $f$를 복원할 수 있게 해주며, 이는 보안 모델 내 추출기의 능력일 뿐 일반 검증자가 커밋먼트만으로 계수를 복호화할 수 있다는 뜻이 아니다.
+    → IOP 추출기는 다항식 $f$ 전체를 입력으로 요구하지만, 컴파일 후 증명자는 짧은 커밋먼트 $com_f = f(\tau) G$만 보내며 커밋먼트 하나에서 원래의 계수가 유일하게 정해지지는 않는다. 따라서 PCS 추출기($com_f \to f$)와 IOP 추출기($f \to w$)의 2단계 추출이 필요하다. AGM에서는 대수적 공격자가 $com_f$를 만들 때 사용한 $gp$의 선형결합 계수 $(f_0, \ldots, f_d)$를 추출기가 받아 rewinding 없이 $f$를 복원할 수 있게 해주며, 이는 보안 모델 내 추출기의 능력일 뿐 일반 검증자가 커밋먼트만으로 계수를 복호화할 수 있다는 뜻이 아니다.
 
 </details>
 
@@ -1064,7 +1064,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 
 ##### KZG에서의 곱셈 항등식 검사
 
-- KZG는 결정적이라 $f = g$는 $com_f = com_g$로 바로 확인할 수 있지만, 덧셈 준동형만 성립하고 곱셈 준동형은 아니므로 곱으로 만들어진 다항식의 커밋먼트를 검증자가 계산할 수 없다.
+- 같은 설정의 기본형 KZG에서 $f=g$이면 $com_f=com_g$다. 역방향의 근거는 계산적 binding이다. 덧셈과 공개 스칼라배는 커밋먼트끼리 계산할 수 있지만, 곱의 커밋먼트까지 같은 군 안에서 얻는 연산은 제공되지 않는다.
 - **예:** 검증자가 $[f], [g_1], [g_2], [g_3]$ (모두 차수 $\le d$)을 들고 $f = g_1 g_2 g_3$를 검사하려면, 무작위 점 $r \leftarrow \mathbb{F}_p$에서 4개를 모두 질의해 $f(r) = g_1(r)\, g_2(r)\, g_3(r)$인지 확인한다.
 - **건전성 오류:** 우변의 차수가 최대 $3d$이므로, Schwartz-Zippel 보조정리에 의해 $3d/p$가 negligible이면 건전하다.
 
@@ -1072,11 +1072,11 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 
 ##### $\Omega$의 선택: 원시 $k$차 단위근(Roots of Unity)과 소멸 다항식
 
-- **3대 도구 목표:** 크기 $k$인 부분집합 $\Omega \subseteq \mathbb{F}_p$와 차수 $d \ge k$인 다항식 $f$에 대해 아래 세 작업을 효율적으로 검사한다.
+- **3대 도구 목표:** 크기 $k$인 부분집합 $\Omega \subseteq \mathbb{F}_p$와 차수 한계가 $d \ge k$인 다항식 $f$에 대해 아래 세 작업을 효율적으로 검사한다.
     1. **ZeroTest:** 모든 $a \in \Omega$에서 $f(a) = 0$ (Plonk 핵심)
     2. **SumCheck:** $\sum_{a \in \Omega} f(a) = 0$ (참고: Plonk에서는 사용하지 않음)
     3. **ProdCheck:** $\prod_{a \in \Omega} f(a) = 1$ (Plonk 핵심)
-- **주의:** "$\Omega$ 위에서 0이다"($k$개 점에서만 0)는 것은 "$f$가 항등적으로 영다항식이다"보다 훨씬 약한 조건이다. (예: $X^k - 1$은 $\Omega$에서 모두 0이지만 영다항식이 아니다.)
+- **주의:** "$\Omega$ 위에서 0이다"(지정된 $k$개 점에서 모두 0)는 것은 "$f$가 항등적으로 영다항식이다"보다 훨씬 약한 조건이다. (예: $X^k - 1$은 $\Omega$에서 모두 0이지만 영다항식이 아니다.)
 - **왜 하필 단위근(Roots of Unity)을 쓰는가?:**
     - $\omega \in \mathbb{F}_p$가 $\omega^k = 1$이고 모든 $0 < j < k$에 대해 $\omega^j \neq 1$이면 원시 $k$차 단위근(primitive $k$-th root of unity)이라 한다. (주의: $\omega = 1$은 $1^4 = 1$이지만 위수가 1이므로 원시 4차 단위근이 아니다.)
     - 이들이 만드는 크기 $k$인 곱셈 부분군 $\Omega = \{1, \omega, \omega^2, \ldots, \omega^{k-1}\}$은 $k \mid (p - 1)$일 때만 존재한다. 그래서 SNARK 친화적 유한체는 $p - 1$이 $2^{32}$ 같은 큰 2의 거듭제곱으로 나누어떨어지도록 고른다.
@@ -1088,7 +1088,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
             Z_\Omega(X) = \prod_{i=0}^{k-1} (X - \omega^i) = X^k - 1
             $$
 
-    - **검증자 이득:** 임의의 집합이면 $Z_\Omega(r)$ 계산에 $O(k)$가 들지만, $X^k - 1$은 반복 제곱(repeated squaring)으로 $\le 2 \log_2 k$번의 체 연산($O(\log k)$)만으로 검증자가 $\Omega$ 전체를 읽지 않고 직접 계산할 수 있다.
+    - **검증자 이득:** 정의대로 $k$개 인수를 곱하면 $O(k)$번의 연산이 든다. 여기서는 반복 제곱으로 $r^k$를 구한 뒤 1을 빼면 되므로 $O(\log k)$번의 연산이면 된다.
     - **예 ($p = 17, \omega = 4, k = 4$):** $\Omega = \{1, 4, 16, 13\}$이고 $(X-1)(X-4)(X-16)(X-13) \equiv X^4 - 1 \pmod{17}$.
 
 ##### ZeroTest: 보조정리 · 프로토콜 · 보안성과 비용
@@ -1105,7 +1105,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
     3. 검증자는 $[f], [q]$에 $r$을 질의해 $f(r), q(r)$을 얻고, 직접 $Z_\Omega(r) = r^k - 1$을 계산한 뒤 $f(r) = q(r) \cdot (r^k - 1)$이면 수락한다.
 - **보안성과 비용:**
     - **Completeness:** $f$가 $\Omega$에서 0이면 $q$가 존재해 모든 $r$에서 등식이 성립한다.
-    - **Soundness:** $f$가 $\Omega$의 어떤 점에서 0이 아니면 어떤 $q$에 대해서도 $f - q \cdot Z_\Omega$는 차수 $\le d + k$인 0이 아닌 다항식이다. Schwartz-Zippel에 의해 통과 확률은 다음과 같다.
+    - **Soundness:** $f$가 $\Omega$의 어떤 점에서 0이 아니면 차수 $d$ 이하인 어떤 $q$에 대해서도 $f - q \cdot Z_\Omega$는 차수 $\le d + k$인 0이 아닌 다항식이다. Schwartz-Zippel에 의해 통과 확률은 다음과 같다.
 
         $$
         \Pr[\text{check passes}] \le \frac{d + k}{p} \le \frac{2d}{p}
@@ -1119,7 +1119,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 
 ##### 목표와 핵심 보조정리 — 누적곱 다항식 $t(X)$
 
-- **목표:** $\prod_{a \in \Omega} f(a) = 1$임을 검증자가 $k$개 값을 일일이 곱하지 않고 증명하고 싶다.
+- **목표:** 검증자가 $k$개 값을 일일이 곱하지 않고도 $\prod_{a \in \Omega}f(a)=1$인지 확인하게 한다.
 - **아이디어 — Accumulator Polynomial $t(X)$:** $\Omega$의 각 위치까지의 누적곱(running product)을 저장하는 다항식 $t \in \mathbb{F}_p^{(\le k)}[X]$를 보간(interpolation)한다.
 
     $$
@@ -1171,7 +1171,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 - **비용:**
     - 증명 크기: 커밋먼트 2개($[t], [q]$) + 평가값 5개
     - 검증자 시간: $O(\log k)$ ($r^k - 1$ 계산)
-    - 증명자 시간: $O(k \log k)$ (NTT를 이용한 $t$ 보간 및 $X^k - 1$ 나눗셈)
+    - 증명자 시간: $O(k \log k)$ ($d=O(k)$이고 NTT를 쓰는 강의의 비용 모형에서 $t$ 보간 및 $X^k - 1$ 나눗셈)
     - Public-coin이므로 Fiat-Shamir 적용 가능.
 
 ##### 유리함수(Rational Function) 버전 ProdCheck
@@ -1213,7 +1213,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 
 #### 11주차 확인 문제
 
-1. Plonk에서 검사 지점 집합 $\Omega$로 임의의 $k$개 점이 아니라 원시 $k$차 단위근의 집합 $\{1, \omega, \ldots, \omega^{k-1}\}$을 쓰는 이유 2가지는?
+1. Plonk에서 검사 지점 집합 $\Omega$로 임의의 $k$개 점이 아니라 원시 $k$차 단위근 $\omega$가 생성하는 부분군 $\{1, \omega, \ldots, \omega^{k-1}\}$을 쓰는 이유 2가지는?
 
     → ① 소멸 다항식이 $Z_\Omega(X) = X^k - 1$로 단순화되어 검증자가 $\Omega$ 전체를 읽지 않고 반복 제곱으로 $O(\log k)$ 시간에 직접 $Z_\Omega(r)$을 계산할 수 있고, ② $\omega$를 곱할 때마다 다음 원소로 순환 이동($\omega \cdot \omega^{k-1} = 1$, wrap-around)하므로 ProdCheck의 누적곱 순환식과 Plonk 게이트 행 이동을 간결한 다항식 항등식으로 쓸 수 있기 때문이다.
 
@@ -1223,7 +1223,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 
 3. 유리함수 ProdCheck에서 나눗셈을 없애기 위해 $t(\omega x) g(\omega x) - t(x) f(\omega x) = 0$으로 바꿀 때 주의할 점은 무엇이며, Lipton's Trick이 순열 검사를 어떻게 유리함수 ProdCheck로 환원하는지 설명하시오.
 
-    → 분모를 곱해 없애더라도 $g$가 $\Omega$ 위에서 0이 되지 않는다는 전제 조건은 유지되어야 한다(예: $f \equiv g \equiv 0$, $t \equiv 1$이면 식은 통과하지만 비율은 미정의). 순열 검사에서는 두 다중집합을 근으로 갖는 다항식 $\hat{f}(Y) = \prod (Y - f(a))$와 $\hat{g}(Y) = \prod (Y - g(a))$가 항등적으로 같음($\iff$ 서로 순열)을 보이기 위해, 무작위 $\beta \leftarrow \mathbb{F}_p$에서 $\hat{f}(\beta)/\hat{g}(\beta) = \prod_{a \in \Omega} \frac{\beta - f(a)}{\beta - g(a)} = 1$인지 유리함수 ProdCheck로 검증한다.
+    → 분모를 곱해 없애더라도 $g$가 $\Omega$ 위에서 0이 되지 않는다는 전제 조건은 유지되어야 한다(예: $f \equiv g \equiv 0$, $t \equiv 1$이면 식은 통과하지만 비율은 미정의). 순열 검사에서는 두 다중집합을 근으로 갖는 다항식 $\hat{f}(Y) = \prod (Y - f(a))$와 $\hat{g}(Y) = \prod (Y - g(a))$가 항등적으로 같음($\iff$ 서로 순열)을 보이기 위해, 무작위 $\beta \leftarrow \mathbb{F}_p$를 뽑고 $\hat{g}(\beta)\ne 0$일 때 $\hat{f}(\beta)/\hat{g}(\beta) = \prod_{a \in \Omega} \frac{\beta - f(a)}{\beta - g(a)} = 1$인지 유리함수 ProdCheck로 검증한다.
 
 </details>
 
@@ -1278,14 +1278,14 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 ##### 완성된 프로토콜과 4대 가젯 계층 요약
 
 - **프로토콜:**
-    1. 증명자가 $[f], [g], [W]$를 먼저 고정해 둔 상태에서, 검증자가 두 개의 무작위 원소 $r, s \leftarrow \mathbb{F}_p$를 뽑아 보낸다. (뒤의 평가점 $r$과 기호가 겹치지 않도록 이 두 challenge를 $\beta, \gamma$로 적기도 한다.)
-    2. 증명자와 검증자는 $\hat{f}(r, s) = \hat{g}(r, s)$를 아래의 유리함수 ProdCheck로 검증한다.
+    1. 지정 순열 $W$가 주어지고 $[f],[g]$가 고정된 뒤, 검증자가 두 개의 무작위 원소 $r, s \leftarrow \mathbb{F}_p$를 뽑아 보낸다. (뒤의 평가점 $r$과 기호가 겹치지 않도록 이 두 challenge를 $\beta, \gamma$로 적기도 한다.)
+    2. 모든 $a\in\Omega$에서 $r-sa-g(a)\ne 0$일 때, 증명자와 검증자는 $\hat{f}(r, s) = \hat{g}(r, s)$를 아래의 유리함수 ProdCheck로 검증한다.
 
         $$
         \prod_{a \in \Omega} \frac{r - s \cdot W(a) - f(a)}{r - s \cdot a - g(a)} = 1
         $$
 
-- **보안성과 비용:** 2변수 Schwartz-Zippel 보조정리에 의해 $2d/p$가 negligible이면 완전성·건전성이 성립한다. 증명자는 차수 $k^2$이 아니라 차수 $\approx 2k$ 다항식만 다루므로 준선형(quasi-linear) 증명자 시간을 달성한다.
+- **보안성과 비용:** 강의는 $2d/p$가 negligible일 것을 가정한다. $d$는 $f,g$의 차수 한계이고 $k=|\Omega|\le d$다. 두 변수의 항등식 검사와 뒤의 ProdCheck는 서로 다른 무작위 점을 쓴다. $2d/p$를 모든 단계의 오류를 합한 정확한 확률로 해석하지 않는다(39번). $d$와 $k$가 비슷하면 차수 약 $2k$인 다항식만 다뤄 증명 시간이 준선형이다.
 - **Proof Gadgets 계층 요약 (기본 도구인 계층 0 + 4대 가젯):**
 
 | 계층 | 가젯 | 증명하는 내용 | 핵심 구성 원리 |
@@ -1350,7 +1350,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 ##### 조건 (1) 공개 입력 일치 검사 — Input ZeroTest
 
 - **방법:** 증명자와 검증자 모두 공개 입력 $x$만을 보간한 다항식 $v(X) \in \mathbb{F}_p^{(\le |I_x|)}[X]$를 직접 만든다 ($j = 1, \ldots, |I_x|$에 대해 $v(\omega^{-j}) = x_j$, 예제에서는 $v(\omega^{-1}) = 5$, $v(\omega^{-2}) = 6$).
-    - $v(X)$ 구성 시간은 $|I_x| = |x|$에 비례하므로, 어차피 공개 입력 $x$를 읽어야 하는 검증자도 직접 계산할 수 있다.
+    - 검증자가 필요한 값은 평가점에서의 $v(r)$다. 보간에 필요한 가중치를 미리 준비하면 공개 입력 크기 $|I_x|$에 비례하는 시간에 계산할 수 있다.
 - **검사:** 공개 입력 위치 집합 $\Omega_{inp} := \{\omega^{-1}, \ldots, \omega^{-|I_x|}\}$ 위에서 ZeroTest를 수행한다.
 
     $$
@@ -1375,7 +1375,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 
     - $S(y) = 1$일 때: $[T(y) + T(\omega y)] - T(\omega^2 y) = 0$ (덧셈 게이트 검사)
     - $S(y) = 0$일 때: $T(y) \cdot T(\omega y) - T(\omega^2 y) = 0$ (곱셈 게이트 검사)
-    - 검증자는 무작위 점 $r$에서 $[S]$와 $[T]$를 $r, \omega r, \omega^2 r$ 지점에 질의해 ZeroTest를 통과하는지 확인한다.
+    - 게이트 식의 좌변을 $A(y)$라 하자. 증명자가 몫 $q_{\rm gate}$를 먼저 고정한다. 검증자는 $S(r),T(r),T(\omega r),T(\omega^2r)$로 $A(r)$을 계산하고 $A(r)=q_{\rm gate}(r)Z_{\Omega_{\rm gates}}(r)$인지 확인한다. 임의의 $r$에서 $A(r)=0$을 요구하는 검사가 아니다.
 - **이 조건이 빠지면 뭐가 망가지는가?** 게이트 검사의 차수는 $(1 - S(y))\, T(y)\, T(\omega y)$ 항 때문에 최대 $3d$까지 올라간다. 또한 ZeroTest 집합은 $\Omega$ 전체가 아니라 반드시 $\Omega_{gates}$여야 한다($\omega^1, \omega^2$ 같은 게이트 중간 칸에서는 이 식이 일반적으로 0이 아니기 때문)!
 
 ##### 조건 (3) 배선 일관성 검사 — Wiring as a Prescribed Permutation $W(X)$
@@ -1413,7 +1413,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 - **보안 정리:** $7|C|/p$가 negligible이면 PLONK Poly-IOP는 완전성(completeness)과 지식 건전성(knowledge soundness)을 만족한다.
 - **Setup의 신뢰 경계 구분:**
     - **PLONK 회로 전처리 $\mathrm{Setup}(C)$는 Untrusted(신뢰 불필요)다:** 회로 $C$로부터 $S(X)$와 $W(X)$를 만드는 과정은 완전히 결정적(deterministic)이며 비밀값이 전혀 들어가지 않는다. 따라서 누구나 $C$에서 $S, W$를 직접 재계산해 $vp = ([S], [W])$가 정직하게 만들어졌는지 검증할 수 있다.
-    - **그렇다면 Trusted Setup은 언제 필요한가?** 오직 하부 부품인 PCS가 trusted setup을 요구할 때만 필요하다 (예: KZG의 비밀 $\tau$). 반대로 KZG 대신 FRI 같은 투명한 PCS를 끼워 넣으면 전체 SNARK가 완전한 투명(transparent) 시스템이 된다!
+    - **Trusted Setup은 언제 필요한가?** 회로 전처리와 별개로, 사용하는 PCS가 비밀 설정을 요구할 수 있다. KZG의 비밀 $\tau$가 그 예다. 투명한 PCS를 쓰는 경우에는 이 비밀 설정이 필요 없다.
 - **KZG + Fiat-Shamir 컴파일 결과:**
     - 오라클 $[T], [S], [W]$ 및 가젯의 보조 오라클 $[q], [t]$ → KZG 커밋먼트
     - 점 질의 → 평가값 + (batched) KZG eval proofs
@@ -1436,7 +1436,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
 
 3. PLONK에서 공개 입력 검사 시 왜 witness 칸($T(\omega^{-3})$ 등)은 $v(X)$에 넣어 검사하지 않으며, 또 PLONK의 회로 전처리 $\mathrm{Setup}(C)$가 "Untrusted"라는 말이 KZG의 Trusted Setup과 어떻게 다른지 설명하시오.
 
-    → Witness는 비밀 값이므로 검증자가 알 수 없고 $v(X)$로 고정할 수 없다; 대신 게이트 검사와 배선 검사가 그 칸의 값이 최종 출력을 올바르게 만들어 내도록 강제한다. 또한 PLONK의 $\mathrm{Setup}(C)$가 만드는 $S, W$는 비밀 난수 없이 회로 $C$에서 결정적으로 계산되므로 누구나 검증 가능한 untrusted setup이며, 신뢰 설정이 필요한 부분은 오직 KZG 커밋먼트의 비밀 $\tau$처럼 하부 PCS 계층에 국한된다.
+    → Witness는 비밀 값이므로 검증자가 알 수 없고 $v(X)$로 고정할 수 없다. 대신 게이트 검사와 배선 검사가 그 칸의 값이 최종 출력을 올바르게 만들어 내도록 강제한다. 또한 PLONK의 $\mathrm{Setup}(C)$가 만드는 $S, W$는 비밀 난수 없이 회로 $C$에서 결정적으로 계산되므로 누구나 검증 가능한 untrusted setup이며, 신뢰 설정이 필요한 부분은 오직 KZG 커밋먼트의 비밀 $\tau$처럼 하부 PCS 계층에 국한된다.
 
 </details>
 
@@ -1455,7 +1455,7 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 ##### 비대칭 비밀(ZKP)에서 모두가 비밀을 가진 계산(MPC)으로
 
 - **ZKP와의 차이:** 영지식 증명에서는 증명자 한 사람만 비밀(witness)을 쥐고 있고 검증자는 $x \in L$ 여부만 안다.
-- **MPC의 목표:** 서로 신뢰하지 않는 참여자 $P_1, \ldots, P_n$이 각자 비밀 입력 $x_i$를 가진 상태에서, 신뢰된 제3자 없이 함께 함수값 $F(x_1, \ldots, x_n)$을 계산하되 각 참여자는 자기 출력 외에는 아무것도 배우지 못하게 하는 것이다.
+- **MPC의 목표:** 서로 신뢰하지 않는 참여자 $P_1, \ldots, P_n$이 각자 비밀 입력 $x_i$를 가진 상태에서, 신뢰된 제3자 없이 함께 함수값 $F(x_1, \ldots, x_n)$을 계산하되 각 참여자가 자기 입력과 허용된 출력에서 알 수 있는 것 외에 추가 정보를 얻지 못하게 하는 것이다.
 - **가정:** 모든 참여자 쌍 사이에는 도청 불가능한 직접 보안 채널(direct secure channel)이 존재한다고 가정한다.
 
 ##### 외주 계산(FHE) vs. 다자간 계산(MPC)
@@ -1465,7 +1465,7 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 | 데이터 주인 | 한 참여자 | 모든 참여자 |
 | 계산 주체 | 데이터를 볼 수 없는 외부 서버 | 데이터 주인들 자신 (프로토콜 공동 실행) |
 | 대표 도구 | 동형암호 (PHE, FHE) | Garbled Circuit, Secret Sharing |
-| 보안 목표 | 서버가 아무것도 알지 못함 | 각 참여자가 출력 이외에는 아무것도 알지 못함 |
+| 보안 목표 | 서버에 입력의 내용을 숨김 | 각 참여자가 자기 입력과 출력에서 알 수 있는 것 외에 추가 정보를 얻지 못함 |
 | 비용 트레이드오프 | 통신량 적음, 계산 매우 무거움 | 계산 가벼움, 통신량이 회로 크기에 비례 |
 
 - **선택 기준:** 계산 비용과 네트워크 대역폭(bandwidth)의 상대적 비용에 따라 달라진다. 대역폭이 넉넉한 환경(같은 데이터센터 등)에서는 MPC가 유리하고, 통신이 비싸면 FHE가 유리하다.
@@ -1490,9 +1490,9 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 
 | 자동 보장 성질 | 의미 | 이상 세계에서 성립하는 이유 |
 |---|---|---|
-| Privacy | 공격자는 자기 몫의 출력 외에 아무것도 못 얻음 | 공격자가 받는 메시지는 $T$가 주는 출력뿐 |
+| Privacy | 공격자는 자기 입력과 출력에서 알 수 있는 것 외에 추가 정보를 못 얻음 | 공격자가 받는 메시지는 $T$가 주는 출력뿐 |
 | Correctness | 정직한 참여자들의 출력이 일관되고(consistent) 적법함(legal) | 모든 출력이 $T$의 단일 계산 $F(x_1, \ldots, x_n)$에서 나옴 |
-| Input Independence | 공격자가 정직한 입력을 보지 못한 채 자기 입력을 결정 | 입력 제출 시점에 공격자는 정직한 입력·출력을 전혀 모름 (→ 경매의 bid non-malleability 보장) |
+| Input Independence | 공격자가 정직한 참여자의 입력을 전달받지 않고 자기 입력을 결정 | $T$는 입력 제출이 끝난 뒤에 출력을 돌려줌 |
 
 ##### 실제 세계(Real World)와 Next-Message 함수
 
@@ -1528,7 +1528,7 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 |---|---|---|
 | 모사하는 view | 검증자 $V$의 view | 부패한 참여자들($C$)의 view |
 | 시뮬레이터 입력 | 공개 명제 $x$만 | 부패한 참여자들의 입력과 출력 $\{(x_i, y_i) \mid i \in C\}$ |
-| 증명하는 바 | 검증자는 $x \in L$만 배움 | 공격자는 자기 출력 외에 아무것도 못 배움 |
+| 증명하는 바 | 공개 명제가 참이라는 사실 외에 증명 과정에서 추가로 배우는 것이 없음 | 자기 입력과 출력에서 알 수 있는 것 외에 추가로 배우는 것이 없음 |
 
 ##### 준정직 안전성의 정식 정의
 
@@ -1561,7 +1561,7 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
     - **Functionality $F$:** $P_1$에게만 균등 무작위 비트 $r$을 주고, $P_2$에게는 아무것도 주지 않는다.
     - **나쁜 프로토콜:** $P_1$이 무작위 비트 $r$을 뽑아 자기 출력으로 내면서 그 $r$을 $P_2$에게도 그대로 보낸다.
     - **View만 비교하면?** $P_2$가 받은 메시지는 균등 비트 1개뿐이므로, 시뮬레이터가 아무 무작위 비트 $r'$을 뽑아 내놓으면 $P_2$의 view 분포가 100% 똑같아 누출을 못 잡는다!
-    - **View와 $P_1$ 출력을 함께(결합분포로) 비교하면?** 실제 세계에서는 $P_2$의 view와 $P_1$의 출력이 항상 일치(확률 1)하지만, 이상 세계에서는 $T$가 뽑은 $r$과 시뮬레이터가 뽑은 $r'$이 독립이므로 확률 $1/2$로만 일치해 즉시 구별되어 탈락한다!
+    - **View와 $P_1$ 출력을 함께(결합분포로) 비교하면?** 실제 세계에서는 $P_2$의 view에 든 비트와 $P_1$의 출력이 항상 일치(확률 1)하지만, 이상 세계에서는 $T$가 뽑은 $r$과 시뮬레이터가 뽑은 $r'$이 독립이므로 확률 $1/2$로만 일치해 즉시 구별되어 탈락한다!
 
 ##### Secure Sum의 준정직 시뮬레이터와 준정직 모델을 공부하는 이유
 
@@ -1584,12 +1584,12 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 ##### 새 문제 ②: 악의적 참여자의 입력이 불분명 → 입력 추출(Input Extraction)
 
 - **Secure Sum 예시:** 악의적 $P_2$가 자기 진짜 급여 $x_2$ 대신 $x_2 + 1{,}000{,}000$을 더해 보냈다. 이것은 보안 위반인가? 아니다! 이상 세계에서도 $P_2$는 $T$에게 그냥 $x_2 + 1{,}000{,}000$을 입력으로 낼 수 있기 때문이다.
-    - **핵심 명제:** MPC는 참여자가 "진짜" 입력을 쓰도록 강제하지 않는다. 오직 "입력을 고르는 것 외에는 아무것도 할 수 없음"을 보장한다.
-- **입력 추출 (Input Extraction):** 따라서 이상 세계에서 부패한 참여자의 입력은 미리 주어지지 않고, 시뮬레이터 $Sim$이 실제 공격자 $A$를 자기 내부에서 블랙박스로 실행하면서 정직한 참여자 역할을 대행해, $A$의 행동을 설명하는 유효 입력(effective input)을 추출해 $T$에게 제출한다. (7주차 POK 추출기가 witness를 뽑아내는 것과 정확히 대응!)
+    - **핵심 명제:** MPC는 참여자가 "진짜" 입력을 쓰도록 강제하지 않는다. 공격자가 실제 실행에 미치는 영향은 이상 세계에서도 허용되는 행동으로 설명할 수 있어야 한다.
+- **입력 추출 (Input Extraction):** 시뮬레이터 $Sim$은 부패한 참여자의 행동을 설명하는 유효 입력(effective input)을 정해 $T$에게 제출한다. 아래 예에서는 $Sim$이 공격자 $A$를 내부에서 실행하고 정직한 참여자 역할을 맡아 이 값을 구한다. 7주차 PoK에서 추출하는 대상은 명제를 만족하는 witness이고, 여기서는 부패한 참여자의 유효 입력이다.
 - **악의적 $P_2$에 대한 Secure Sum 시뮬레이션 (단계별 추적):**
     1. $Sim$이 $P_1$ 역할을 맡아 균등 난수 $a \leftarrow \mathbb{Z}_M$을 $A$에게 보낸다.
     2. $Sim$이 $P_3$ 역할을 맡아 $A$가 보낸 임의의 값 $b$를 받는다.
-    3. **Extract:** $Sim$이 유효 입력 $x_2' = b - a \pmod M$을 추출해 $T$에게 제출하고 합 $y$를 돌려받는다.
+    3. **Extract:** $Sim$이 유효 입력 $x_2' = (b - a) \bmod M$을 추출해 $T$에게 제출하고 합 $y$를 돌려받는다.
     4. $Sim$이 $P_1$ 역할을 맡아 $y$를 $A$에게 알려 준다.
 
     **검산:** 실제 세계에서 $P_1$이 발표하는 합은 $(b + x_3) - r = (a + x_2' + x_3) - r = x_1 + x_2' + x_3 = y$로 이상 세계의 출력과 완벽히 일치한다. (단, 실제 암호 프로토콜에서는 메시지가 암호화·커밋되어 있어 $b - a$처럼 간단하지 않으므로 Rewinding이나 CRS Trapdoor 같은 기법을 써서 추출한다.)
@@ -1603,7 +1603,7 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
     $$
 
 - **이상 실험 $\mathrm{Ideal}_{F, Sim}(\kappa; \{x_i \mid i \notin \mathrm{corrupt}(A)\})$:** 2단계 시뮬레이터 $Sim = (Sim_1, Sim_2)$로 동작한다.
-    1. **1단계 ($Sim_1(\kappa)$):** 아직 출력을 받지 못한 상태에서 부패 입력 $\{x_i \mid i \in \mathrm{corrupt}(Sim)\}$과 내부 상태 $\Sigma$를 출력해 $F$에 제출한다.
+    1. **1단계 ($Sim_1(\kappa)$):** 부패한 참여자들의 입력과 내부 상태 $\Sigma$를 만든다. $F$에는 부패한 참여자들의 입력만 제출하고 $\Sigma$는 $Sim_2$에 넘긴다.
     2. $F$가 정직 입력과 추출된 부패 입력으로 $(y_1, \ldots, y_n) \leftarrow F(x_1, \ldots, x_n)$을 계산한다.
     3. **2단계 ($Sim_2(\Sigma, \{y_i \mid i \in \mathrm{corrupt}(Sim)\})$):** 부패한 참여자 몫의 출력만 받아 최종 view $V^*$를 출력한다.
     4. **실험 출력:** $(V^*, \{y_i \mid i \notin \mathrm{corrupt}(Sim)\})$.
@@ -1622,13 +1622,13 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 | 비교 항목 | Semi-Honest | Malicious |
 |---|---|---|
 | 공격자 행동 | 프로토콜 규칙 그대로 따름 | 프로토콜에서 임의로 벗어남 |
-| 양화사 순서 | $\exists\, Sim\; \forall C$ (범용 시뮬레이터 1개) | $\forall A\; \exists\, Sim$ ($A$에 의존하는 시뮬레이터) |
+| 양화사 순서 | $\exists\, Sim\; \forall C\; \forall \mathbf{x}$ (모든 입력) | $\forall A\; \exists\, Sim\; \forall \mathbf{x}_{\mathrm{honest}}$ (정직한 참여자들의 모든 입력) |
 | 부패 참여자 입력 | 미리 주어짐 ($x_i$) | $Sim$이 추출(extract)해 $F$에 제출 |
 | 시뮬레이터가 받는 값 | 부패 참여자의 입력과 출력 | 자신이 제출한 입력에 대한 부패 출력 |
 | 비교하는 출력 벡터 | 모든 참여자의 출력 | 정직한 참여자의 출력만 |
 
 - **양화사 순서의 핵심 포인트 2가지:**
-    1. **왜 Semi-Honest는 $\exists\, Sim\; \forall C$이고, Malicious는 $\forall A\; \exists\, Sim$인가?** 준정직 공격자는 부패 집합 $C$만 정해지면 행동이 프로토콜로 완전히 고정되므로 $C$를 입력받는 시뮬레이터 1개로 충분하다 (7주차의 HVZK와 대응). 반면 악의적 공격자 $A$는 행동 방식이 무한히 다양하고 입력 추출을 위해 $A$를 내부에서 실행해야 하므로, 시뮬레이터가 $A$에 의존할 수 있어야 한다 (7주차의 Full ZK와 대응).
+    1. **왜 Semi-Honest는 $\exists\, Sim\; \forall C$이고, Malicious는 $\forall A\; \exists\, Sim$인가?** 준정직 공격자는 부패 집합 $C$만 정해지면 행동이 프로토콜로 완전히 고정되므로 $C$를 입력받는 시뮬레이터 1개로 충분하다 (7주차의 HVZK와 대응). 악의적 공격자 $A$는 임의의 전략을 쓸 수 있으므로, 정의에서 시뮬레이터가 $A$의 전략에 의존하는 것을 허용한다 (7주차의 Full ZK와 대응).
     2. **두 정의의 공통점 ($Sim$이 정직한 입력보다 먼저 고정!):** 만약 $\forall\, \text{inputs}\; \exists\, Sim$으로 순서가 뒤집히면, 정직한 참여자의 비밀 입력을 코드 안에 하드코딩해 둔 시뮬레이터를 입력마다 따로 고를 수 있어 아무리 비밀을 흘리는 프로토콜도 "안전" 판정을 받아 정의가 무너진다.
 
 #### 13주차 확인 문제
@@ -1639,7 +1639,7 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 
 2. 준정직 안전성 정의에서 View만 비교하지 않고 "정직한 참여자의 출력까지 묶은 결합분포"를 비교하는 이유를 2가지 경우로 나누어 반례와 함께 설명하시오.
 
-    → ① $C = \emptyset$일 때 출력 벡터 비교가 없으면 아무것도 안 하고 모두가 0만 출력하는 틀린 프로토콜이 통과하므로 정확성을 내장하기 위해 필요하다. ② 확률적 functionality(예: $P_1$에게만 무작위 비트 $r$을 주는 $F$)에서 $P_1$이 $r$을 $P_2$에게 흘려보내면, $P_2$의 view만 볼 때는 균등 비트라 시뮬레이션되지만, $(V_2, y_1)$ 결합분포를 보면 실제에서는 확률 1로 같고 이상에서는 확률 $1/2$로만 같아 누출을 잡아낼 수 있다.
+    → ① $C = \emptyset$일 때 출력 벡터 비교가 없으면 아무것도 안 하고 모두가 0만 출력하는 틀린 프로토콜이 통과하므로 정확성을 내장하기 위해 필요하다. ② 확률적 functionality(예: $P_1$에게만 무작위 비트 $r$을 주는 $F$)에서 $P_1$이 $r$을 $P_2$에게 흘려보내면, $P_2$의 view만 볼 때는 균등 비트라 시뮬레이션되지만, $(V_2, y_1)$ 결합분포를 보면 받은 비트와 출력이 실제에서는 항상 같고 이상에서는 확률 $1/2$로만 같아 누출을 잡아낼 수 있다.
 
 3. Secure Sum에서 (a) $P_1, P_3$이 공모해 $x_2$를 알아내는 것, (b) 악의적 $P_2$가 $x_2 + 1{,}000{,}000$을 더하는 것, (c) 악의적 $P_1$이 $P_2, P_3$에게 서로 다른 합을 발표하는 것 중 각각이 보안 위반인지 이상 세계 기준으로 판정하시오.
 
@@ -1647,7 +1647,7 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 
 4. Semi-Honest와 Malicious 정의에서 양화사 순서가 $\exists\, Sim\; \forall C$ vs. $\forall A\; \exists\, Sim$으로 다른 이유와, 두 정의 모두에서 $Sim$이 정직한 입력보다 먼저 양화되어야 하는 이유를 서술하시오.
 
-    → 준정직은 $C$로 행동이 고정되어 범용 시뮬레이터 하나로 충분하지만, 악의적은 $A$의 전략이 임의적이라 $A$에 맞춰(내부 실행해) 시뮬레이터를 구성해야 하기 때문이다. 반면 두 정의 모두 정직한 입력이 $Sim$보다 뒤에 와야 하며, 순서가 바뀌면 입력마다 정직한 비밀을 하드코딩한 시뮬레이터가 허용되어 정의가 무의미해진다.
+    → 준정직은 $C$로 행동이 고정되어 범용 시뮬레이터 하나로 충분하지만, 악의적 공격자는 전략을 임의로 정할 수 있어 시뮬레이터도 $A$에 맞춰 구성할 수 있기 때문이다. 반면 두 정의 모두 정직한 입력이 $Sim$보다 뒤에 와야 하며, 순서가 바뀌면 입력마다 정직한 비밀을 하드코딩한 시뮬레이터가 허용되어 정의가 무의미해진다.
 
 </details>
 
@@ -1663,8 +1663,8 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 
 ##### 암호화는 비밀 분산(Secret Sharing)의 한 형태다
 
-- 모든 MPC 프로토콜은 입력을 여러 조각(share)으로 나누어 그 조각 위에서 계산한다.
-- 암호화 $\mathrm{Enc}_k(m)$도 일종의 2-of-2 비밀 분산이다: 평문 $m$을 키 $k$와 암호문 $\mathrm{Enc}_k(m)$ 두 조각으로 나누며, 둘이 합쳐져야만 $m$이 복원된다.
+- MPC의 여러 방법을 비밀을 나눠 가진다는 관점에서 이해할 수 있다. 나누는 대상과 표현 방식은 프로토콜마다 다르다.
+- 예를 들어 대칭키 암호에서는 키 $k$와 암호문 $\mathrm{Enc}_k(m)$을 두 조각으로 보면 둘을 합쳐 $m$을 복원할 수 있다. 일반적인 암호의 계산적 안전성과 일회용 패드의 정보이론적 안전성은 구별한다.
 - **Yao의 Garbled Circuit에서는:** 각 전선(wire)의 값이 "두 레이블과 그 의미(0/1)"를 가진 생성자($P_1$)와 "레이블 하나"만 가진 평가자($P_2$)에게 나뉘어 있다.
 
 ##### Oblivious Transfer (1-out-of-2 OT)의 정의와 위상
@@ -1673,27 +1673,27 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
     - **입력:** 송신자 $S$는 두 문자열 $x_0, x_1 \in \{0, 1\}^n$, 수신자 $R$은 선택 비트 $b \in \{0, 1\}$.
     - **출력:** $R$은 $x_b$만 받고, $S$는 $\bot$ (아무것도 받지 않음)을 받는다.
 - **보안 요구사항:**
-    - $R$은 선택하지 않은 $x_{1-b}$에 대해 아무것도 알 수 없어야 한다.
+    - $R$은 선택하지 않은 $x_{1-b}$에 대해 자기 입력과 $x_b$로부터 알 수 있는 것 외에 추가 정보를 얻지 못해야 한다.
     - $S$는 $R$의 선택 비트 $b$에 대해 아무것도 알 수 없어야 한다.
 - **이론적 위상 (Kilian 88):** OT는 이론적으로 일반 MPC와 동등(equivalent)하다. 추가 암호 가정 없이 OT만으로 임의의 MPC를 만들 수 있고(OT → MPC), 반대로 MPC로 OT를 곧바로 구현할 수 있다(MPC → OT). (확장형: 1-out-of-$k$ OT)
 
 ##### 공개키 암호 기반 준정직 OT와 보안 증명
 
-- **필수 가정 (Assumption):** 비밀키를 전혀 알지 못한 채로 무작위 공개키 $pk'$를 샘플링할 수 있으며, 그렇게 뽑은 $pk'$가 정상적으로 키 생성한 $pk$와 구별 불가능한 공개키 암호가 존재한다.
+- **필수 가정 (Assumption):** 비밀키를 전혀 알지 못한 채로 무작위 공개키 $pk'$를 샘플링할 수 있으며, 그렇게 뽑은 $pk'$가 정상적으로 키 생성한 $pk$와 구별 불가능한 공개키 암호를 쓴다. 수신자가 샘플링에 쓴 난수를 보더라도 $pk'$의 비밀키를 알 수 없고, 그 키 아래의 같은 길이 메시지에 대한 암호문을 구별할 수 없어야 한다.
 - **프로토콜 ($S$: $x_0, x_1$; $R$: $b$):**
     1. $R$은 정상 키 쌍 $(sk, pk)$를 생성하고, 비밀키 없이 무작위 공개키 $pk'$를 하나 뽑는다.
         - $b = 0$이면 $(pk_0, pk_1) = (pk, pk')$를, $b = 1$이면 $(pk_0, pk_1) = (pk', pk)$를 $S$에게 보낸다.
     2. $S$는 받은 두 공개키로 각각 암호화해 $e_0 = \mathrm{Enc}_{pk_0}(x_0)$, $e_1 = \mathrm{Enc}_{pk_1}(x_1)$을 $R$에게 보낸다.
     3. $R$은 자기가 비밀키 $sk$를 아는 $e_b$만 복호화해 $x_b$를 얻고, 나머지 암호문 $e_{1-b}$는 열지 못한다.
 - **준정직 보안 증명 (시뮬레이터 2종):**
-    - **송신자 $S$ 부패:** $S$의 view에 들어오는 메시지는 $(pk_0, pk_1)$뿐이다. 시뮬레이터 $Sim_S$는 무작위 공개키 두 개를 뽑아 놓는다. 정상 생성된 공개키와 무작위 샘플링 공개키가 구별 불가능하므로, $S$는 $b$를 확률 $1/2$보다 (negligible 차이를 빼고는) 잘 맞힐 수 없다.
+    - **송신자 $S$ 부패:** $S$의 view에 들어오는 메시지는 $(pk_0, pk_1)$뿐이다. 시뮬레이터 $Sim_S$는 무작위 공개키 두 개를 뽑아 놓는다. 정상 생성된 공개키와 무작위 샘플링 공개키가 구별 불가능하므로, 균등한 선택 비트 $b$를 PPT 송신자가 맞힐 확률은 최대 $1/2+\mathrm{negl}(\kappa)$다.
     - **수신자 $R$ 부패:** $Sim_R(b, x_b)$는 1단계를 그대로 실행해 $(sk, pk)$와 무작위 $pk'$를 만든 뒤, 받은 암호문을 아래처럼 채운다.
 
         $$
-        e_b = \mathrm{Enc}_{pk}(x_b), \qquad e_{1-b} = \mathrm{Enc}_{pk'}(0^\ell)
+        e_b = \mathrm{Enc}_{pk}(x_b), \qquad e_{1-b} = \mathrm{Enc}_{pk'}(0^n)
         $$
 
-    - 실제 view와 유일한 차이는 $e_{1-b}$가 $x_{1-b}$의 암호문인지 $0^\ell$의 암호문인지뿐이며, $pk'$의 비밀키를 모르는 상태에서는 암호의 안전성(IND-CPA)에 의해 구별 불가능하다.
+    - 실제 view와의 차이는 $e_{1-b}$가 $x_{1-b}$와 $0^n$ 중 무엇을 암호화했는지뿐이다. $pk'$를 뽑을 때 쓴 난수가 view에 포함된 상태에서도 두 암호문 분포가 계산적으로 구별 불가능해야 한다.
 - **이 조건이 빠지면 뭐가 망가지는가? — Random Tape의 미묘한 함정 (Subtlety):**
     - "무작위 공개키 $pk'$를 그냥 키 생성 알고리즘을 한 번 더 돌려 $(sk', pk')$를 뽑은 뒤 $sk'$만 지우면 안 되나?" → 절대 안 된다!
     - 준정직 $R$의 view에는 $pk'$를 뽑을 때 사용한 random tape(난수)도 포함된다. 만약 키 생성을 돌리고 $sk'$를 지우는 방식이라면, random tape에 남은 난수로 키 생성을 다시 돌려 $sk'$를 복원할 수 있어 $R$이 $x_{1-b}$까지 복호화해 버린다. 즉, 준정직 안전성부터 즉시 붕괴한다. 반드시 "뽑을 때 쓴 난수를 보더라도 비밀키를 계산할 수 없는" 방식으로 $pk'$를 샘플링해야 한다.
@@ -1704,7 +1704,7 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 - **결과:** $S$는 차이를 구별하지 못하고 $e_0, e_1$을 보내며, 악의적 $R$은 둘 다 복호화해 $x_0, x_1$을 모두 얻는다.
 - **왜 보안 위반인가?** 이상 세계의 $F_{OT}$는 어떤 시뮬레이터가 와도 선택 비트 1개에 대해 문자열 1개만 돌려주므로, $x_0, x_1$이 모두 드러나는 view는 절대 시뮬레이션 불가능하다.
 - **준정직과의 차이:** 준정직 $R$은 프로토콜 규칙대로 한 키를 비밀키 없이 뽑기 때문에 이 공격을 할 수 없다.
-- **비용:** OT 1회당 공개키 연산이 필요하다 (뒤에서 수많은 OT를 $\kappa$번의 공개키 연산만으로 처리하는 OT Extension으로 개선).
+- **비용:** 이 방식은 OT마다 공개키 연산이 든다. OT Extension은 $\kappa$개의 기본 OT를 이용해 더 많은 OT를 처리한다.
 
 #### 조회표(Lookup Table) 암호화와 Point-and-Permute
 
@@ -1720,19 +1720,19 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
     2. 표의 모든 칸을 두 키로 이중 암호화 $\mathrm{Enc}_{k_x, k_y}(T_{x, y})$한 뒤, 행을 무작위로 섞어(permute) $P_2$에게 보낸다.
     3. $P_1$은 자기 입력에 해당하는 $k_x$를 직접 보내고, $P_2$는 1-out-of-$|Y|$ OT로 자기 입력에 해당하는 $k_y$를 얻는다.
     4. $P_2$는 $(k_x, k_y)$로 정확히 한 행 $T_{x, y}$만 복호화해 $F(x, y)$를 얻는다.
-- **암호화 스킴이 반드시 만족해야 할 2가지 조건 (부분 키 누출 반례):**
+- **암호화에 필요한 두 가지 조건:**
     - $P_2$가 $k_x, k_y$ 중 한쪽 키만 들고 있는 나머지 행들에서는 ① 부분 복호화가 되면 안 되고, ② 그 키가 특정 행에 쓰였는지 여부조차 알 수 없어야 한다.
-    - **이 조건이 빠지면 뭐가 망가지는가? (반례):** 만약 $P_2$가 어떤 암호문에 $k_x$가 쓰였는지 판별할 수 있다면, 표에서 $k_x$가 사용된 행의 개수 $m$을 셀 수 있다. 만약 일부 입력 조합이 유효하지 않아 각 $x$마다 유효한 행의 개수가 고유하게 다르다면, 행 개수 $m$만 세고도 $P_1$의 비밀 입력 $x$가 그대로 노출된다!
+    - **행 개수를 셀 때 주의:** 모든 입력 쌍을 넣은 표에서는 어떤 $x$를 택해도 $k_x$가 쓰인 행이 정확히 $\lvert Y\rvert$개다. 개수만으로 $x$를 알아낼 수는 없다. 여기서 요구하는 것은 한쪽 키만으로 다른 행의 내용이나 그 키의 사용 여부를 알아낼 수 없어야 한다는 것이다.
 
 ##### 어느 행을 복호화할 것인가? — 0 채우기 vs. Point-and-Permute
 
 표의 행이 섞여 있으므로, $P_2$는 자기 키 $(k_x, k_y)$로 어느 행을 열어야 할지 알아야 한다.
 
-- **단순 해결책 (0 채우기):** 각 항목 뒤에 $0^\sigma$ (예: 0을 40개)를 붙여 암호화한다. 틀린 행을 복호화했을 때 우연히 끝이 $0^\sigma$로 끝날 확률은 $2^{-\sigma}$뿐이므로 거를 수 있다.
+- **단순 해결책 (0 채우기):** 각 항목 뒤에 $0^\sigma$ (예: 0을 40개)를 붙여 암호화한다. 틀린 행 하나를 복호화한 결과가 균등한 문자열처럼 보인다면 우연히 끝이 $0^\sigma$로 끝날 확률은 $2^{-\sigma}$뿐이므로 거를 수 있다.
     - **단점:** 비효율적이다! $N$행 표에서 올바른 행을 찾으려면 평균 절반(기댓값 $(N+1)/2$번)을 복호화해 봐야 한다.
 - **해결책 — Point-and-Permute (Beaver–Micali–Rogaway 90):**
     - 각 키에 섞인 표 안의 자리를 직접 가리키는 무작위 포인터 비트(pointer bits)를 덧붙인다.
-    - $k_x$ 쪽에 $\lceil \log |X| \rceil$ 비트, $k_y$ 쪽에 $\lceil \log |Y| \rceil$ 비트를 붙이되, 같은 쪽 키끼리는 포인터가 충돌하지 않게(서로 다르게) 배정하고 표의 행을 포인터 순서대로 정렬한다.
+    - $k_x$ 쪽에 $\lceil \log_2 |X| \rceil$ 비트, $k_y$ 쪽에 $\lceil \log_2 |Y| \rceil$ 비트를 붙이되, 같은 쪽 키끼리는 포인터가 충돌하지 않게(서로 다르게) 배정하고 표의 행을 포인터 순서대로 정렬한다.
     - **보안성 주의:** 기존 키에서 비트를 떼어 쓰면 키 길이(보안 강도 $\kappa$)가 줄어들므로, 반드시 기존 $\kappa$비트 키 뒤에 포인터 비트를 덧붙인다(append).
     - **왜 이름이 Point-and-Permute인가?** 포인터가 무작위이므로 포인터 순으로 행을 배치하는 것 자체가 곧 무작위 순열(permute)이 되고, 평가자는 두 키의 포인터를 읽어 자기 행을 곧바로 짚어서 딱 1번만 복호화(point)한다. (0 채우기도 불필요!)
 
@@ -1740,13 +1740,13 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 
 ##### 조회표의 폭발 → 불리언 회로(Boolean Circuit) · Wire Label · Garbled Gate
 
-- **조회표 방식의 한계:** 입력이 32비트만 되어도 표의 행이 $|X| \cdot |Y| = 2^{64}$개로 폭발해 쓸 수 없다.
+- **조회표 방식의 한계:** 두 입력이 각각 32비트이면 표의 행이 $|X| \cdot |Y| = 2^{64}$개로 폭발해 쓸 수 없다.
 - **핵심 전환:** 함수 $F$를 2-입력 불리언 회로 $C$로 분해하면, 각 게이트의 입력 영역 크기는 고작 $2 \times 2 = 4$행뿐이다!
     - **새 문제:** 중간 게이트의 출력 비트(0 또는 1)가 평문으로 나오면 중간 계산 값이 $P_2$에게 다 새어 나간다.
-    - **해결:** 각 게이트의 출력 자체도 또 하나의 암호 키(레이블)로 만들어, 평가자가 그 값이 0인지 1인지 전혀 모른 채 다음 게이트의 입력 키로 그대로 이어 쓰게 한다!
+    - **해결:** 각 게이트의 출력으로 다음 게이트에 쓸 레이블을 준다. 평가자는 중간 비트의 뜻을 따로 해독할 필요 없이 이 레이블로 다음 게이트를 평가한다.
 - **Wire Labels:** 모든 전선(wire) $w_i$마다 $P_1$이 값 0과 1에 대응하는 무작위 키 두 개 $k_i^0, k_i^1$ (wire labels)를 배정한다.
-    - 실행 중 각 선에는 실제 평문 값(active value)과 그에 대응하는 active label이 흐른다.
-    - **핵심 불변량 (Invariant):** 평가자 $P_2$는 모든 선에 대해 오직 active label 1개만 얻으며, ① 그것이 0인지 1인지(값)도 모르고, ② 나머지 inactive label은 절대 보지 못한다.
+    - 실행 중 선의 실제 비트를 active value라고 한다. 평가자가 게이트 사이에 넘기는 것은 그 비트에 대응하는 active label이다.
+    - **핵심 불변량 (Invariant):** 평가자 $P_2$는 선마다 active label 하나씩을 얻는다. 레이블 자체는 값과의 대응을 알려 주지 않는다. 자기 입력과 최종 출력, 공개 회로에서 논리적으로 따라오는 값은 알 수 있다.
 - **Garbled Gates:** 입력선 $w_i, w_j$, 출력선 $w_t$인 게이트 $G$에 대해 $P_1$은 아래 4행 표를 만들고 행 순서를 섞는다(garbled table).
 
 | 입력 $(v_i, v_j)$ | 일반 게이트 $G$ | AND 게이트 예시 |
@@ -1767,29 +1767,29 @@ ZKP · FHE와 MPC의 차이를 짚고, 위반 목록 방식의 한계를 넘는 
 
 ##### 보안 직관과 평가자 시뮬레이터 $Sim_{P_2}$
 
-- **생성자 $P_1$ 부패 시 (쉬움):** 별도로 안전성이 보장된 OT를 제외하면, $P_1$은 프로토콜 도중 $P_2$로부터 아무 메시지도 받지 않으므로 당연히 $y$에 대해 아무것도 배우지 못한다.
+- **준정직한 생성자 $P_1$이 부패한 경우:** 안전한 OT를 가정하면 $P_1$은 OT에서 $P_2$의 선택 비트를 배우지 못한다. 두 사람 모두 출력하는 버전에서 $P_2$가 마지막에 보내는 것은 허용된 출력 $F(x,y)$다.
 - **평가자 $P_2$ 부패 시 직관:**
     - 입력선에서 $P_2$는 각 선당 active label 1개만 받는다.
-    - 수학적 귀납법에 의해, 각 게이트의 입력 레이블이 1개씩뿐이므로 게이트마다 정확히 1개 암호문만 복호화할 수 있어 모든 내부선에서도 두 레이블을 동시에 얻는 일이 절대 없다.
-    - 레이블은 무작위 키이므로 출력선(해독표가 있는 곳)을 제외하면 선의 값이 0인지 1인지 전혀 알 수 없다.
+    - 게이트의 두 입력선에서 active label을 하나씩 갖고 있으면, 그 둘로 지정된 한 행을 열어 출력선의 active label 하나를 얻는다. 위상 순서대로 이 과정을 반복한다.
+    - 레이블에서 중간 비트를 따로 읽을 수는 없다. 다만 $y$와 $F(x,y)$에서 이미 추론할 수 있는 비트까지 숨기는 것은 아니다.
 - **평가자 시뮬레이터 $Sim_{P_2}(y, F(x, y))$:** $x$를 전혀 모르는 상태에서 오직 $y$와 최종 출력 $F(x, y)$만으로 $P_2$의 view를 모사한다.
     1. 모든 전선(입력·내부·출력)에 대해 무작위 레이블을 딱 1개씩만 뽑아 active label로 삼는다 (실제 0/1 값은 정하지 않음!).
     2. 각 garbled gate에서 두 입력 active label이 가리키는 딱 1개 칸에만 출력 active label을 정상 암호화해 넣고, 나머지 3개의 "inactive" 칸은 아무 내용 없는 dummy 암호문(무작위 문자열)으로 채운다.
     3. 최종 출력선의 active label이 주어진 출력 $F(x, y)$로 해독되도록 출력 해독표를 만든다.
     4. 입력선 active label들을 $P_1$이 보낸 메시지 및 OT 출력 자리에 배치한다.
 - **왜 실제 view와 구별 불가능한가?**
-    - $P_2$가 열 수 있는 행은 게이트마다 단 1개뿐이며, 나머지 3개 행은 $P_2$가 절대 갖지 못한 키로 암호화되어 있으므로 그 안에 진짜 레이블이 들었는지 무작위 dummy가 들었는지 구별할 수 없다.
+    - 나머지 세 행에는 $P_2$가 받지 않은 키가 하나 이상 필요하다. 강의의 보안 가정 아래에서는 이 행들을 같은 길이의 무작위 문자열로 바꾸어도 효율적으로 구별할 수 없다.
     - **7주차 QR 시뮬레이터와의 공통점:** 실제 비밀($x$)을 모른 채, 상대방이 실제로 확인·열어볼 수 있는 단 하나의 경로만 일관되게 끼워 맞추고 확인할 수 없는 나머지는 채워 넣는 방식이다.
 
 #### 14주차 확인 문제: OT와 garbled gate
 
 1. 공개키 기반 준정직 OT에서 (a) 수신자 $R$ 부패 시 시뮬레이터를 쓰고, (b) 무작위 공개키 $pk'$를 "키 생성을 한 번 더 돌려 $sk'$를 지우는 방식"으로 만들면 왜 준정직 안전성부터 깨지며, (c) 악의적 $R$이 프로토콜을 어떻게 깨는지 서술하시오.
 
-    → (a) $Sim_R(b, x_b)$는 $(sk, pk)$와 무작위 $pk'$를 만든 뒤 $e_b = \mathrm{Enc}_{pk}(x_b)$, $e_{1-b} = \mathrm{Enc}_{pk'}(0^\ell)$로 채우며, $pk'$의 비밀키를 모르므로 암호의 안전성으로 구별 불가능하다. (b) $R$의 view에는 random tape가 포함되므로, 키 생성을 돌리고 $sk'$를 지우면 random tape로 키 생성을 재실행해 $sk'$를 복원하고 $x_{1-b}$를 해독할 수 있어 준정직부터 깨진다. (c) 악의적 $R$은 정상 키 쌍 두 개 $(sk_0, pk_0), (sk_1, pk_1)$를 모두 만들어 보내 $e_0, e_1$을 둘 다 복호화해 $x_0, x_1$을 모두 얻으며, 이는 1개만 주는 이상 세계 $F_{OT}$에서 불가능하다.
+    → (a) $Sim_R(b, x_b)$는 $(sk, pk)$와 무작위 $pk'$를 만든 뒤 $e_b = \mathrm{Enc}_{pk}(x_b)$, $e_{1-b} = \mathrm{Enc}_{pk'}(0^n)$로 채우며, 샘플링 난수를 포함한 view에서도 두 암호문 분포가 구별 불가능하다는 가정을 쓴다. (b) $R$의 view에는 random tape가 포함되므로, 키 생성을 돌리고 $sk'$를 지우면 random tape로 키 생성을 재실행해 $sk'$를 복원하고 $x_{1-b}$를 해독할 수 있어 준정직부터 깨진다. (c) 악의적 $R$은 정상 키 쌍 두 개 $(sk_0, pk_0), (sk_1, pk_1)$를 모두 만들어 보내 $e_0, e_1$을 둘 다 복호화해 $x_0, x_1$을 모두 얻으며, 이는 1개만 주는 이상 세계 $F_{OT}$에서 불가능하다.
 
-2. 조회표 암호화에서 (a) 부분 키 누출 금지 조건이 빠지면 왜 $x$가 새는가? (b) 0 채우기 대비 Point-and-Permute의 이점과 포인터 비트를 기존 키에서 떼지 않고 덧붙이는(append) 이유는?
+2. 조회표 암호화에서 (a) 한쪽 키만 가진 행에서는 무엇이 숨겨져야 하는가? 전체 표에서 그 키를 쓴 행의 개수만으로 $x$를 알 수 있는가? (b) 0 채우기 대비 Point-and-Permute의 이점과 포인터 비트를 기존 키에서 떼지 않고 덧붙이는(append) 이유는?
 
-    → (a) $k_x$가 어느 행에 쓰였는지 알 수 있으면 $k_x$가 사용된 유효 행 개수를 세어 $x$를 역추적할 수 있다. (b) 0 채우기는 평균 절반($(N+1)/2$회)을 복호화해야 하지만, Point-and-Permute는 무작위 포인터 순으로 정렬해 순열과 인덱싱을 동시에 해결하므로 단 1회 복호화로 끝나며 0 채우기도 불필요하다. 기존 키에서 비트를 떼면 키 길이(보안 강도 $\kappa$)가 줄어들므로 반드시 덧붙여야 한다.
+    → (a) 부분 복호화도, 특정 행에 그 키가 쓰였는지 판별하는 일도 불가능해야 한다. 전체 표에서 각 $k_x$는 똑같이 $\lvert Y\rvert$번 쓰이므로 개수만으로 $x$를 알 수 없다. (b) 0 채우기는 평균 절반($(N+1)/2$회)을 복호화해야 하지만, Point-and-Permute는 무작위 포인터 순으로 정렬해 순열과 인덱싱을 동시에 해결하므로 단 1회 복호화로 끝나며 0 채우기도 불필요하다. 기존 키에서 비트를 떼면 키 길이(보안 강도 $\kappa$)가 줄어들므로 반드시 덧붙여야 한다.
 
 3. Yao GC에서 평가자 $P_2$가 부패했을 때의 시뮬레이터 $Sim_{P_2}(y, F(x, y))$를 서술하고, 왜 실제 view와 구별 불가능한지 설명하시오.
 
@@ -1856,7 +1856,7 @@ $$
 - **포인터 설정:** $p_a^0 = 1, p_a^1 = 0$ ($\lambda_a = 1$); $p_b^0 = 0, p_b^1 = 1$ ($\lambda_b = 0$).
 - **포인터 순서로 정렬된 Garbled Table** (값 순서 $(0,0), (0,1), (1,0), (1,1)$이 자리 $(1,0), (1,1), (0,0), (0,1)$로 완전히 섞임):
 
-| 자리 $\langle p_a, p_b \rangle$ | 저장된 암호문 ($P_2$가 받는 표) | 실제 입력 $(v_a, v_b)$ ($P_1$만 앎) |
+| 자리 $\langle p_a, p_b \rangle$ | 저장된 암호문 ($P_2$가 받는 표) | 해당 행에 배정한 입력 조합 $(v_a,v_b)$ (생성자가 정한 대응) |
 |---|---|---|
 | $\langle 0, 0 \rangle$ | $e_{1, 0} = H(k_a^1 \,\Vert\, k_b^0 \,\Vert\, 1) \oplus w_c^0$ | $(1, 0) \to 0$ |
 | $\langle 0, 1 \rangle$ | $e_{1, 1} = H(k_a^1 \,\Vert\, k_b^1 \,\Vert\, 1) \oplus w_c^1$ | $(1, 1) \to 1$ |
@@ -1883,13 +1883,13 @@ $$
     - 반면 만약 $y = (1, 1)$이었다면 $F(x, y) = x_0$이므로 $P_2$가 $x_0$를 정확히 알게 되지만, 이는 출력 $F(x, y)$와 자기 입력 $y$에서 논리적으로 따라 나오는 정보이므로 허용된다 ("출력 외에 아무것도 안 배움" ≠ "아무것도 안 배움").
 - **연습문제 (Exercise):** 입력 $x = (0, 1)$, $y = (1, 0)$
     - 입력 레이블: $(k_0^0, 1), (k_1^1, 1), (k_2^1, 1), (k_3^0, 1)$ → Gate 0, 1, 2 세 번 모두 포인터 $\langle 1, 1 \rangle$을 읽고 최종 출력 0을 얻는다.
-    - 포인터 $\langle 1, 1 \rangle$이 세 번 겹쳐 나와도 아무 정보도 새지 않는다. $\lambda_i$는 선마다 독립으로 무작위로 뽑히고 $P_2$는 그 값을 모르므로, 같은 포인터가 나왔다는 사실만으로는 실제 값을 알 수 없기 때문이다. (실제 값은 Gate 0과 Gate 2가 $(0, 1)$, Gate 1이 $(1, 0)$이다. 게이트마다 뜻이 다를 수도, 우연히 같을 수도 있고, $P_2$는 그 여부도 포인터로는 알 수 없다.) $P_2$가 배우는 것은 $y = (1, 0)$일 때 $F = x_0 \land x_2 = 0$, 즉 "$x_0, x_2$가 둘 다 1은 아니다"라는 사실뿐이다.
+    - 포인터 $\langle 1, 1 \rangle$이 세 번 겹쳐 나와도 아무 정보도 새지 않는다. 선마다 $\lambda_i$를 독립적으로 뽑기 때문에 서로 다른 선에서 같은 포인터가 나와도 같은 비트를 뜻하지는 않는다. $P_2$는 자기 입력선의 경우에는 값과 포인터를 모두 알아 그 선의 $\lambda_i$도 계산할 수 있다. (실제 값은 Gate 0과 Gate 2가 $(0, 1)$, Gate 1이 $(1, 0)$이다. 게이트마다 뜻이 다를 수도, 우연히 같을 수도 있고, $P_2$는 그 여부도 포인터로는 알 수 없다.) $P_2$가 배우는 것은 $y = (1, 0)$일 때 $F = x_0 \land x_2 = 0$, 즉 "$x_0, x_2$가 둘 다 1은 아니다"라는 사실뿐이다.
 
 #### Garbled Circuit 재사용 금지 · 비용 계산 · 4대 개선 기법
 
 ##### 왜 Garbled Circuit은 딱 한 번만 써야 하는가? (Reuse Attack)
 
-- 같은 $\hat{C}$와 같은 wire label을 다른 입력으로 두 번 실행하면 보안이 즉시 붕괴한다.
+- 기본 Yao GC의 안전성은 한 번의 실행을 전제로 한다. 다른 입력으로 다시 계산할 때 같은 $\hat C$와 같은 레이블을 재사용하면 이 보장이 사라진다.
 - **이유:** 입력이 바뀌면 평가자 $P_2$가 같은 전선의 두 레이블(0과 1)을 모두 손에 쥐게 되기 때문이다!
 - 위 3게이트 회로에서 $(x = (1, 0), y = (0, 1))$ 뒤에 $(x = (0, 1), y = (1, 0))$을 같은 $\hat{C}$로 한 번 더 돌리면:
     1. $P_2$는 자기 입력선 1, 3의 0/1 레이블을 다 갖고 뜻도 알므로, $y$를 마음대로 바꿔 회로를 오프라인으로 무한 재평가할 수 있다.
@@ -1906,7 +1906,7 @@ $$
 | 전송할 Garbled rows | $4g$개 암호문 (각 $\kappa + 1$ 비트) + 해독표 $2m$ 비트 | 12행 + 2비트 |
 | $P_1$ (생성자)의 $H$ 호출 | $4g + 2m$회 (게이트당 4회 + 출력당 2회) | $12 + 2 = 14$회 |
 | $P_2$ (평가자)의 $H$ 호출 | $g + m$회 (게이트당 1회 + 출력당 1회) | $3 + 1 = 4$회 |
-| OT 횟수 | $n_2$회 ($P_2$ 입력 비트당 1회, 공개키 연산) | 2회 |
+| OT 횟수 | $n_2$회 ($P_2$ 입력 비트당 1회) | 2회 |
 | 라운드 수 | 상수 라운드 (회로 크기·깊이와 무관!) | 상수 |
 
 - **핵심 포인트:** Point-and-Permute 덕분에 생성자($P_1$)가 평가자($P_2$)보다 게이트당 정확히 4배의 해시 연산을 하며, 평가자는 게이트당 단 1번만 해시한다.
@@ -1918,9 +1918,9 @@ $$
 | Row Reduction (GRR3) / Half-Gates | 통신량(Garbled table 크기) | 게이트당 암호문 4개 → GRR3 3개 → Half-Gates 2개 (AND 게이트 기준) |
 | Free-XOR | XOR 게이트의 통신량 + $H$ 호출 | XOR 게이트를 암호화 없이 평가 → 암호문 0개, $H$ 호출 0회 |
 | $H$의 효율적 구현 (고정 키 AES) | 게이트당 계산량 | $H$를 CPU 하드웨어 가속 명령어(AES-NI)를 쓰는 고정 키 AES로 구현 |
-| OT Extension (IKNP 03) | 공개키 연산 횟수 | 수많은 $n_2$개 OT를 묶어 공개키 연산 $\kappa$번 + OT당 대칭키 해시 2~3번으로 처리 |
+| OT Extension (IKNP 03) | 대량 OT의 공개키 연산 비용 | $\kappa$개의 기본 OT와 추가 대칭키 연산으로 많은 OT를 처리 |
 
-(Impagliazzo–Rudich(1989)에 의해, 대칭키 프리미티브를 블랙박스로만 써서 OT를 만드는 것(공개키 연산을 완전히 없애는 것)을 증명하면 P ≠ NP까지 증명하는 셈이 될 만큼 어렵다. 그래서 OT Extension은 공개키 연산을 아예 없애는 것이 아니라 $\kappa$번으로 횟수를 고정하는 기법이다.)
+강의에서 OT Extension의 공개키 비용을 $\kappa$번으로 세는 것은 기본 OT 한 번을 한 단위로 본 것이다. $\kappa$는 보안 매개변수다. 이를 고정하면 확장할 OT 개수 $n_2$가 늘어도 기본 OT의 개수는 늘지 않는다.
 
 #### 14주차 확인 문제: 구체 프로토콜과 비용
 
@@ -1930,11 +1930,11 @@ $$
 
 2. Yao GC에서 생성자 $P_1$과 평가자 $P_2$의 $H$ 호출 횟수가 왜 게이트당 4회 vs. 1회로 차이가 나며, 같은 Garbled Circuit을 다른 입력으로 재사용하면 왜 보안이 깨지는가?
 
-    → $P_1$은 4가지 입력 조합을 모두 암호화해야 하므로 게이트당 $H$를 4번 부르지만, $P_2$는 Point-and-Permute 포인터 $\langle p_a, p_b \rangle$가 가리키는 단 1개 행만 열므로 1번만 부른다. 같은 회로를 다른 입력으로 재사용하면 $P_2$가 같은 전선의 두 레이블을 모두 얻게 되어 자기 입력 비트를 바꿔 가며 임의 재평가가 가능해지고 $P_1$의 입력 $x$가 노출된다.
+    → $P_1$은 4가지 입력 조합을 모두 암호화해야 하므로 게이트당 $H$를 4번 부르지만, $P_2$는 Point-and-Permute 포인터 $\langle p_a, p_b \rangle$가 가리키는 단 1개 행만 열므로 1번만 부른다. 같은 garbled table과 레이블을 재사용하면 입력이 바뀐 선의 두 레이블이 모두 전달될 수 있다. 그러면 한 번의 실행에서 허용된 출력 이상의 정보가 드러날 수 있다.
 
 3. 기본 Yao GC의 비용 병목을 줄이는 4가지 개선 기법(Half-Gates, Free-XOR, 고정 키 AES, OT Extension)이 각각 어떤 비용을 얼마나 줄이는지 쓰고, 특히 OT Extension이 공개키 연산을 완전히 0번으로 만드는지 설명하시오.
 
-    → Half-Gates는 AND 게이트당 암호문을 4개에서 2개로(통신량), Free-XOR은 XOR 게이트의 암호문과 해시 호출을 0으로, 고정 키 AES는 $H$ 호출의 계산 비용을, OT Extension은 대량 OT의 공개키 연산을 $\kappa$번(고정 상수) + 대칭키 해시로 줄인다. OT는 본질적으로 비대칭 프리미티브(Impagliazzo–Rudich)이므로 공개키 연산을 0번으로 없애는 것이 아니라 $\kappa$번으로 압축하는 것이다.
+    → Half-Gates는 AND 게이트당 암호문을 4개에서 2개로 줄이고, Free-XOR은 XOR 게이트의 암호문과 해시 호출을 없앤다. 고정 키 AES는 $H$ 계산을 빠르게 한다. 강의의 OT Extension은 $\kappa$개의 기본 OT에 공개키 비용을 지불하고 나머지를 대칭키 연산으로 처리한다. 따라서 공개키 비용이 0이 되지는 않는다.
 
 </details>
 
@@ -1944,7 +1944,7 @@ $$
 
 주제마다 따로 정리한 글이 있고 그 글 끝에 복습문제가 있다. 여기 모은 문제는 그것과 겹치지 않게 새로 만든 것으로, 답안을 처음부터 끝까지 직접 써 보는 데 쓴다. 정의는 조건과 양화사의 순서까지, 프로토콜은 누가 무엇을 언제 보내는지까지 적어야 답이 된다.
 
-낱개 문제는 65개이고 답안은 접어 두었다. 문제를 읽고 답을 먼저 쓴 다음 펴서 맞춰 본다. 답안 끝의 링크는 원래 글에서 그 내용을 설명하는 절이다. 문제 앞의 표시는 유형을 나타낸다.
+낱개 문제는 65개이고 답안은 접어 두었다. 계산 조건이 긴 문제는 먼저 조건과 소문항이 보이고, 그 안에서 풀이를 따로 펼칠 수 있다. 문제를 읽고 답을 먼저 쓴 다음 펴서 맞춰 본다. 답안 끝의 링크는 원래 글에서 그 내용을 설명하는 절이다. 문제 앞의 표시는 유형을 나타낸다.
 
 | 표시 | 묻는 것 |
 | --- | --- |
@@ -1966,15 +1966,15 @@ $$
 | [5. 여러 글을 잇는 문제](#5-여러-글을-잇는-문제) | 62~65 | 14~21번 글 |
 | [6. 모의시험](#6-모의시험) | 0회(한 줄 개념쓰기), 1·2회(계산 포함) | 13~21번 글 |
 
-시간이 부족하면 [모의시험 0회](#모의시험-0회)부터 쓰고, 막힌 주제를 아래 문제로 보충한다.
+시간이 부족하면 [모의시험 0회](#모의시험-0회)부터 답을 가리고 쓴다. 정의에서 조건이 빠지거나 식이 막히면 아래 표에서 해당 문제를 찾아 풀고, 다시 0회 질문만 보고 쓴다.
 
-| 주제 | 먼저 볼 문제 | 계산 |
-| --- | --- | --- |
-| 영지식 증명 | 3, 7~12 | 13 |
-| SNARK와 KZG | 17, 20, 21, 23, 24, 26, 28 | 25 |
-| Plonk | 30, 32, 34, 36, 38, 40~42, 44 | 35, 37, 43 |
-| MPC | 46~48, 52, 53 | 50 |
-| OT와 Garbled Circuit | 55~59 | 61 |
+| 주제 | 0회 | 서술형 | 계산 |
+| --- | --- | --- | --- |
+| 영지식 증명 | 1~2 | 3, 7~12 | 6, 13 |
+| SNARK와 KZG | 3~6 | 17, 20, 21, 23, 24, 26, 28 | 22, 25, 29 |
+| Plonk | 7~8 | 30~32, 34, 36, 38, 40~42, 44 | 33, 35, 37, 43 |
+| MPC | 9~10 | 46~48, 52~54 | 50, 51 |
+| OT와 Garbled Circuit | 11~12 | 55~60 | 61 |
 
 ## 1. 영지식 증명
 
@@ -2244,9 +2244,9 @@ Full ZK의 양화사 순서는 "효율적인 검증 전략을 하나 정하면, 
 
 <details><summary>11. [흐름] proof of knowledge를 knowledge extractor로 정의하고, QR 프로토콜의 추출기(extractor)가 witness를 얻는 절차를 순서대로 쓰라. 그 출력이 유효한 witness인 이유도 보이라.</summary>
 
-QR에서 "$x^2\equiv y\pmod N$인 $x$가 존재한다"(membership)와 "증명자가 그런 $x$를 알고 있다"(knowledge)는 구별되는 주장이다. 기계가 무언가를 안다는 것은 그 증명자를 이용해 witness를 효율적으로 계산할 수 있는가로 정의한다. 공개 입력 $u$와 witness $w$의 관계를 $R(u,w)=1$로 쓸 때, knowledge extractor $E$는 공개 입력과 증명자 $P^*$에 대한 접근을 받아 유효한 $w$를 출력하는 알고리즘이다. 추출 대상은 검증자를 속일 만큼 잘 답하는 $P^*$다.
+QR에서 "$x^2\equiv y\pmod N$인 $x$가 존재한다"(membership)와 "증명자가 그런 $x$를 알고 있다"(knowledge)는 구별되는 주장이다. 기계가 무언가를 안다는 것은 그 증명자를 이용해 witness를 효율적으로 계산할 수 있는가로 정의한다. 공개 입력 $u$와 witness $w$의 관계를 $R(u,w)=1$로 쓸 때, knowledge extractor $E$는 공개 입력과 증명자 $P^*$에 대한 접근을 받아 유효한 $w$를 출력하는 알고리즘이다. 핵심은 어떤 수락 확률부터 효율적인 추출을 요구하느냐다.
 
-성공률이 단지 양수라는 이유만으로 효율적인 추출을 요구하지는 않는다. 성공률을 $p$, knowledge error를 $\kappa$라 하면 $p>\kappa$일 때 추출을 요구하며, 실행 시간에는 일반적으로 $1/(p-\kappa)$가 들어간다. knowledge error는 witness 없이도 우연히 통과할 수 있는 기준선으로 이해하면 된다. QR 한 라운드에서는 답할 수 있는 질문 하나를 미리 찍는 전략으로 $1/2$를 달성할 수 있으므로, 그 정도의 성공만으로는 지식을 결론 내릴 수 없다.
+성공률이 단지 양수라는 이유만으로 효율적인 추출을 요구하지는 않는다. 성공률을 $p$, knowledge error를 $\kappa$라 하면 $p-\kappa$가 무시할 수 없을 만큼 클 때 기대 다항시간 추출을 보장한다. QR 한 라운드에서 추출의 기대 시도 횟수는 $1/[2(p-\kappa)]$ 이하다. knowledge error는 witness 없이도 우연히 통과할 수 있는 기준선으로 이해하면 된다. QR 한 라운드에서는 답할 수 있는 질문 하나를 미리 찍는 전략으로 $1/2$를 달성할 수 있으므로, 그 정도의 성공만으로는 지식을 결론 내릴 수 없다.
 
 QR 프로토콜의 추출기는 $P^*$를 되감는다.
 
@@ -2379,7 +2379,7 @@ Non-interactive는 증명자가 증명 메시지 $\pi$를 보내면 검증자가
 
 <details><summary>17. [비교] proof와 argument의 차이를 건전성이 상대하는 증명자의 범위로 서술하고, SNARK의 K(Knowledge)가 요구하는 것이 membership soundness와 어떻게 다른지, zk-는 여기에 무엇을 더하는지 서술하라.</summary>
 
-Proof와 argument는 건전성(soundness)을 어떤 증명자에 대해 요구하는지가 다르다. Proof는 계산 능력이 무제한인 증명자까지 거짓 증명을 만들지 못하게 한다. Argument는 효율적인 PPT 증명자에 대해서만 건전성을 요구하는 계산적 보장이다. SNARK의 엄밀한 분류는 argument이고, 공격자의 계산 제한과 암호학적 가정이 보안의 일부가 된다. $\pi$를 관례적으로 "proof"라고 불러도 이 분류는 바뀌지 않는다.
+Proof와 argument는 건전성(soundness)을 어떤 증명자에 대해 요구하는지가 다르다. Proof는 계산 능력이 무제한인 증명자까지 거짓 입력의 수락 확률을 제한한다. Argument는 효율적인 PPT 증명자에 대해서만 건전성을 요구하는 계산적 보장이다. SNARK의 엄밀한 분류는 argument이고, 공격자의 계산 제한과 암호학적 가정이 보안의 일부가 된다. $\pi$를 관례적으로 "proof"라고 불러도 이 분류는 바뀌지 않는다.
 
 Knowledge는 검증자를 충분히 높은 확률로 설득하는 증명자의 동작에서 witness를 추출할 수 있어야 한다는 요구다(지식 건전성, knowledge soundness). 명제가 참이라는 것만 말하는 membership soundness와 구별된다. 추출기는 보안 정의에 등장하는 알고리즘이다. 실제 검증자가 받은 $\pi$를 해독해 비밀을 읽는 기능이 아니고, 검증자가 증명을 한 번 수락했다는 사실만으로 witness가 검증자에게 전달되는 것도 아니다.
 
@@ -2452,7 +2452,7 @@ Rollup에서는 오프체인 서비스가 여러 거래를 묶어 처리하고, 
 Commitment는 값 $m$을 먼저 고정해 전달하고, 나중에 필요할 때 열어 확인하는 도구다. $\operatorname{Commit}(m,r)\to c$로 $c$를 만들고 $\operatorname{Verify}(m,r,c)\to\{0,1\}$로 연 값을 확인한다. 요구하는 성질은 둘이다.
 
 - **Binding**: 같은 commitment를 서로 다른 메시지로 열 수 없어야 한다.
-- **Hiding**: 열기 전에는 commitment로 메시지를 알아내지 못해야 한다.
+- **Hiding:** 같은 길이의 두 후보 메시지 중 어느 쪽에 대한 commitment인지 열기 전에 구별하기 어려워야 한다.
 
 가위바위보에서 Alice가 먼저 자신의 수를 고정하고 Bob이 수를 정한 뒤 Alice가 연다고 하자. Binding은 Alice가 뒤늦게 수를 바꾸는 것을 막고, hiding은 Bob이 Alice의 수를 미리 읽는 것을 막는다.
 
@@ -2493,7 +2493,9 @@ $$
 
 - (가) $\Pr_r[f(r)=g(r)]$의 상계를 차수 한계로 구하라.
 - (나) $f(r)=g(r)$인 $r$를 모두 찾아 실제 확률을 구하고 상계와 비교하라.
-- (다) 체의 크기가 $p\approx2^{128}$, 차수 한계가 $d\le2^{20}$이면 $f=g$ 검사와, 차수가 각각 $d$ 이하인 $f,q,h$에 대한 $f=qh$ 검사의 오류 상계는 각각 얼마인가.
+- (다) 체의 크기가 $p\ge 2^{128}$, 차수 한계가 $d\le2^{20}$이면 $f=g$ 검사와, 차수가 각각 $d$ 이하인 $f,q,h$에 대한 $f=qh$ 검사의 오류 상계는 각각 얼마인가.
+
+<details><summary>22번 풀이</summary>
 
 **(가)** $f\ne g$이고 둘 다 차수 3 이하이므로 $f-g$는 0이 아닌 차수 3 이하의 다항식이다. 근이 최대 3개이므로
 
@@ -2537,6 +2539,8 @@ $$
 
 </details>
 
+</details>
+
 ### KZG 다항식 commitment
 
 <details><summary>23. [흐름] KZG 다항식 commitment에서 setup, commit, 평가 증명 생성, 검증을 순서대로 쓰고, 검증식이 f(u)=v라는 주장을 확인하는 식이 되는 이유를 보이라.</summary>
@@ -2576,7 +2580,7 @@ Binding은 만족한다. 직관은 근의 개수에서 나온다.
 2. 그러면 $\tau$는 0이 아닌 다항식 $f-g$의 근이다. $\deg(f-g)\le d$이므로 근은 최대 $d$개다.
 3. $\tau$는 setup에서 균등하게 뽑은 비밀이다. $\tau$와 무관하게 정한 $f,g$에 대해 $\tau$가 그 근 가운데 하나일 확률은 $d/p$ 이하다. Schwartz-Zippel을 무작위 점 $\tau$에 적용한 것이다.
 
-여기서 끝내면 안 되는 이유는 공격자가 공개 매개변수 $(G,\tau G,\ldots,\tau^dG)$를 본 뒤에 $f,g$를 고르기 때문이다. 이때는 $\tau$와 무관하게 골랐다고 할 수 없으므로 확률 계산 대신 계산적 가정을 쓴다. $f(\tau)=g(\tau)$인 서로 다른 $f,g$를 찾은 공격자는 $f-g$의 근을 구해 그 가운데서 $\tau$를 찾아낼 수 있다. 공개 매개변수에서 $\tau$를 구하기 어렵다면 그런 충돌도 만들기 어렵다. 그래서 엄밀한 binding은 이산로그 가정의 변형인 $d$-SDH 가정에 기댄다. $f\mapsto f(\tau)G$가 일대일 함수라는 말은 아니다. 충돌은 존재하지만 효율적으로 찾기 어렵다는 보장이다.
+여기서 끝내면 안 되는 이유는 증명자가 공개 매개변수 $gp$를 본 뒤에 $f,g$를 정할 수 있기 때문이다. 이 경우에는 두 다항식이 $\tau$와 독립이라고 할 수 없다. 강의에서는 고정된 두 다항식에 대한 근 개수 논증을 직관으로 쓰고, 실제 KZG의 binding은 $d$-SDH라는 계산적 가정에 근거한다고 구별한다. 이는 $f\mapsto f(\tau)G$가 일대일이라는 뜻이 아니다.
 
 결정성은 비교에는 쓸모가 있다. 직접 commitment한 $f,g$라면 $c_f=c_g$를 비교하는 것이 유용하다. 다만 그 등식을 아무 가정 없는 $f=g$의 논리적 동치로 읽지는 않는다.
 
@@ -2591,6 +2595,8 @@ Binding은 만족한다. 직관은 근의 개수에서 나온다.
 - (가) $v=f(3)$과 몫 다항식 $q(X)$를 구하고 곱해서 확인하라.
 - (나) 증명자가 $v'=9$라고 주장하면 어떻게 되는가.
 - (다) setup의 비밀이 $\tau=5$였다고 가정하고, 검증식 양변의 지수 $q(\tau)(\tau-u)$와 $f(\tau)-v$가 같은지 확인하라.
+
+<details><summary>25번 풀이</summary>
 
 **(가)** 평가값은
 
@@ -2633,6 +2639,8 @@ $$
 두 지수가 같으므로 $e(c_q,H_1-uG)=e(G,G)^{9}=e(c_f-vG,G)$가 성립한다. 실제로는 $\tau$를 아는 사람이 없고, 검증자는 pairing으로 이 곱셈 관계만 확인한다.
 
 자세한 설명: 17번 글 [KZG 평가 증명: 나눗셈의 나머지가 0인가](/posts/ai-security-week9-kzg-and-polynomial-iop/#kzg-평가-증명-나눗셈의-나머지가-0인가), [Pairing: 숨겨진 스칼라 사이의 곱셈 관계 검사](/posts/ai-security-week9-kzg-and-polynomial-iop/#pairing-숨겨진-스칼라-사이의-곱셈-관계-검사)
+
+</details>
 
 </details>
 
@@ -2696,6 +2704,8 @@ PCS에 추출 성질까지 요구하는 이유는 다음과 같다. IOP 모델�
 - (가) $f,g,q$를 구하고 $r=3$에서 $f(r)=g(r)q(r)$를 확인하라.
 - (나) $W'=\{1,6,9\}$로 바꾸면 $g$가 $f'$를 나누지 못함을 보이라. 증명자가 잘못된 몫 $q'(Z)=Z-2$를 고정했다면 검사를 통과하는 $r$는 몇 개인가.
 
+<details><summary>29번 풀이</summary>
+
 **(가)** 각 집합의 원소를 근으로 하는 다항식을 만든다.
 
 $$
@@ -2747,6 +2757,8 @@ $$
 
 </details>
 
+</details>
+
 ## 3. Plonk
 
 ### 검사 위치 Ω와 소멸다항식, ZeroTest
@@ -2785,7 +2797,7 @@ $$
 \bigl(\forall a\in\Omega,\ f(a)=0\bigr)\iff Z_\Omega(X)\mid f(X)
 $$
 
-KZG에서 $f(u)-v$를 $X-u$로 나눈 것과 같은 원리를 여러 위치의 인수에 한꺼번에 쓴 것이다. 따라서 $k$개 위치에서 0이라는 조건은, 어떤 다항식 $q$에 대해 $f(X)=q(X)Z_\Omega(X)$라는 나눗셈 관계 하나를 검사하는 것으로 바뀐다.
+KZG에서 $f(X)-v$를 $X-u$로 나눈 것과 같은 원리를 여러 위치의 인수에 한꺼번에 쓴 것이다. 따라서 $k$개 위치에서 0이라는 조건은, 어떤 다항식 $q$에 대해 $f(X)=q(X)Z_\Omega(X)$라는 나눗셈 관계 하나를 검사하는 것으로 바뀐다.
 
 $\Omega$에서 0이라는 것과 영다항식이라는 것은 다르다. $X^k-1$은 $k$개 단위근에서 모두 0이지만 계수 전체가 0인 다항식은 아니다. $\Omega$에서 0이라는 것은 $Z_\Omega$가 $f$를 나눈다는 조건일 뿐이고, 여기에 $\deg f<k$가 더해질 때에만 서로 다른 근 $k$개를 갖는 $f$가 영다항식이어야 한다.
 
@@ -2820,6 +2832,8 @@ $$
 
 **주어진 것.** 체는 $\mathbb F_{17}$이고 $f(X)=X^9+3X^8-X-3$이다. 증명자가 먼저 보낸 몫은 $q(X)=X+3$이고, 검증자가 고른 평가점은 $r=3$이다.
 
+<details><summary>33번 풀이</summary>
+
 **1. 단위근 확인.** 법 17에서 $2^1=2$, $2^2=4$, $2^3=8$, $2^4=16$, $2^5=32\equiv15$, $2^6\equiv30\equiv13$, $2^7\equiv26\equiv9$, $2^8\equiv18\equiv1$이다. 지수 1부터 7까지에서는 1이 나오지 않고 8에서 처음 1이 되므로 $\omega=2$는 원시 8차 단위근이다. $k=8$은 $p-1=16$을 나눈다.
 
 **2. 검사 위치.** $\Omega=\{1,2,4,8,16,15,13,9\}$이다. 이 나열은 $\omega^0,\omega^1,\ldots,\omega^7$의 순서여서 $2$를 곱할 때마다 다음 위치로 가고, 마지막 $9$에 $2$를 곱하면 $18\equiv1$로 돌아온다.
@@ -2851,6 +2865,8 @@ $$
 **빠뜨리기 쉬운 것.** $2^8\equiv1$만으로는 원시 8차 단위근이라고 할 수 없다. $4$도 $4^8\equiv1$을 만족하지만 $4^4\equiv1$이어서 서로 다른 위치를 네 개만 만든다.
 
 자세한 설명: 18번 글 [예: p=17, ω=4](/posts/ai-security-week11-plonk-proof-gadgets/#예-p17-ω4), [소멸다항식: Ω 전체에서 0인 조건을 묶기](/posts/ai-security-week11-plonk-proof-gadgets/#소멸다항식-ω-전체에서-0인-조건을-묶기), [예제: 몫이 숫자 하나인 경우](/posts/ai-security-week11-plonk-proof-gadgets/#예제-몫이-숫자-하나인-경우)
+
+</details>
 
 </details>
 
@@ -2946,6 +2962,8 @@ $(k-1)/p$는 다중집합을 비교하는 단계의 대수적 오류다. $\beta$
 | $g(a)$ | 5 | 8 | 2 | 5 |
 | $h(a)$ | 2 | 5 | 8 | 8 |
 
+<details><summary>37번 풀이</summary>
+
 **1. 값을 근으로 만든다.** $\widehat f(Y)=(Y-2)(Y-5)^2(Y-8)$, $\widehat g(Y)=(Y-5)(Y-8)(Y-2)(Y-5)$, $\widehat h(Y)=(Y-2)(Y-5)(Y-8)^2$이다. $\widehat f$와 $\widehat g$는 같은 인수를 순서만 바꿔 곱한 것이고, $\widehat h$는 근 $5$와 $8$의 중복 횟수가 다르다.
 
 **2. β=10에서의 곱.** 법 17에서
@@ -2983,6 +3001,8 @@ $$
 이다. 최고차항이 상쇄되어 차수가 $k-1=3$이고, 두 곱이 같아지는 $\beta$는 $2,5,8$ 세 개뿐이다. 17개 중 3개이므로 상한 $(k-1)/p=3/17$과 같다. 이 세 값에서는 $\beta-h(a)$가 0이 되는 위치가 있어 비율 식을 쓸 수 없다.
 
 자세한 설명: 18번 글 [순열 검사: 순서 대신 중복 횟수까지 같은지 확인한다](/posts/ai-security-week11-plonk-proof-gadgets/#순열-검사-순서-대신-중복-횟수까지-같은지-확인한다), [앞의 곱 검사와 어떻게 이어지는가](/posts/ai-security-week11-plonk-proof-gadgets/#앞의-곱-검사와-어떻게-이어지는가), [분수의 곱도 분모를 곱해 다항식으로 검사한다](/posts/ai-security-week11-plonk-proof-gadgets/#분수의-곱도-분모를-곱해-다항식으로-검사한다)
+
+</details>
 
 </details>
 
@@ -3024,7 +3044,7 @@ $\mathbb F_p[Y,Z]$는 유일 인수분해 정역(UFD)이고, 인수 $Y-uZ-v$에�
 3. 증명자는 $\widehat f(\beta,\gamma)=\widehat g(\beta,\gamma)$를 ProdCheck로 증명한다. 분모가 0이 아닐 때 이 등식은 $F(X)=\beta-\gamma W(X)-f(X)$, $G(X)=\beta-\gamma X-g(X)$에 대한 비율의 곱 $\prod_{a\in\Omega}F(a)/G(a)=1$이다.
 4. 증명자는 누적곱 $t$와 몫 $q$를 고정한다. $t(1)=F(1)/G(1)$, $t(\omega^s)=\prod_{i=0}^{s}F(\omega^i)/G(\omega^i)$이고 $q(X)=\bigl(t(\omega X)G(\omega X)-t(X)F(\omega X)\bigr)/(X^k-1)$이다.
 5. 검증자가 평가점 $r$를 뽑아 경계값 $t(\omega^{k-1})=1$과 아래의 몫 항등식을 검사한다. 질의하는 평가값은 $t(\omega^{k-1}),t(r),t(\omega r),q(r),f(\omega r),g(\omega r),W(\omega r)$ 일곱 개이고, $\gamma\,\omega r$는 검증자가 직접 계산한다.
-6. 통과하면 Schwartz-Zippel에 의해 높은 확률로 $\widehat f=\widehat g$이고, 두 쌍 목록이 서로 순열이므로 $f(y)=g(W(y))$다.
+6. 실제로 $f(y)=g(W(y))$가 성립하지 않으면 두 쌍 목록이 서로 순열일 수 없고 $\widehat f-\widehat g$는 영다항식이 아니다. 이때 두 단계의 무작위 검사에서 잘못 수락할 확률을 아래처럼 나누어 센다.
 
 $$
 t(\omega r)\bigl(\beta-\gamma\,\omega r-g(\omega r)\bigr)
@@ -3032,7 +3052,7 @@ t(\omega r)\bigl(\beta-\gamma\,\omega r-g(\omega r)\bigr)
 \stackrel?=q(r)(r^k-1)
 $$
 
-보안 조건은 "$2d/p$가 negligible이면 complete and sound"로 주어진다. $d\ge k$이고 주장이 거짓일 때 검증자가 속는 경우를 항별로 풀어 보면 세 가지다. $\widehat f(\beta,\gamma)=\widehat g(\beta,\gamma)$가 우연히 성립하는 경우가 $k/p$ 이하(전체 차수 $k$ 이하인 0이 아닌 2변수 다항식에 대한 Schwartz-Zippel), 어떤 $a\in\Omega$에서 분모 $\beta-\gamma a-g(a)$가 0이 되는 경우가 $k/p$ 이하, 몫 항등식이 다항식으로는 틀렸는데 $r$에서 통과하는 경우가 $(d+k)/p$ 이하다. 합은 $(d+3k)/p$이고 어느 항이든 $d/p$의 상수배다. 조건의 $2d/p$는 셋째 항 $(d+k)/p\le2d/p$와 같은 모양이며, 나머지 항까지 포함해 센 것인지는 따로 적혀 있지 않다.
+보안 조건은 "$2d/p$가 negligible이면 complete and sound"로 주어진다. $d\ge k$이고 주장이 거짓일 때 검증자가 속는 경우를 항별로 풀어 보면 세 가지다. $\widehat f(\beta,\gamma)=\widehat g(\beta,\gamma)$가 우연히 성립하는 경우가 $k/p$ 이하(전체 차수 $k$ 이하인 0이 아닌 2변수 다항식에 대한 Schwartz-Zippel), 어떤 $a\in\Omega$에서 분모 $\beta-\gamma a-g(a)$가 0이 되는 경우가 $k/p$ 이하, 몫 항등식이 다항식으로는 틀렸는데 $r$에서 통과하는 경우가 $(d+k)/p$ 이하다. 합집합 상계는 $(d+3k)/p$이고 어느 항이든 $d/p$의 상수배다. 따라서 강의의 $2d/p$가 negligible이면 이 상계도 negligible이다. $2d/p$를 세 경우를 합한 정확한 오류 확률로 외우지 않는다.
 
 증명자가 다루는 다항식 $t(\omega X)G(\omega X)-t(X)F(\omega X)$의 차수는 $d+k$ 이하이고 $d\approx k$이면 약 $2k$여서, 증명 시간은 quasi-linear다. $f(y)-g(W(y))$를 바로 ZeroTest하면 차수 $k$ 정도인 두 다항식의 합성 $g(W(X))$가 차수 $k^2$까지 올라가 증명 시간이 $k$의 제곱에 비례한다. 지정 순열 검사는 $W$를 한 번 곱하고 더하는 데에만 쓰므로 차수가 제곱으로 커지지 않는다.
 
@@ -3090,7 +3110,7 @@ $$
 
 $T(y)$가 왼쪽 입력, $T(\omega y)$가 오른쪽 입력, $T(\omega^2y)$가 출력이다. $\omega$를 곱하면 다음 점으로 가므로 $\omega y$와 $\omega^2y$는 같은 게이트 행의 나머지 두 칸을 읽는다. $S(y)=1$이면 둘째 항이 사라져 "왼쪽 + 오른쪽 = 출력"이 되고, $S(y)=0$이면 첫째 항이 사라져 "왼쪽 × 오른쪽 = 출력"이 된다. 이 조건은 좌변에서 $T(\omega^2y)$를 뺀 식이 $\Omega_{\mathrm{gates}}$에서 0이라는 ZeroTest로 증명한다.
 
-**빠뜨리기 쉬운 것.** 식이 0인 곳은 $\Omega$ 전체가 아니라 $\Omega_{\mathrm{gates}}$다. 게이트의 첫 점이 아닌 $y$에서는 $y,\omega y,\omega^2y$가 한 게이트의 행이 아니어서, $\Omega$ 전체에서 ZeroTest를 하면 정직한 증명자도 통과하지 못한다. 또 $S\cdot T\cdot T$ 항 때문에 검사식의 차수는 $3d$까지 될 수 있고, ZeroTest의 오류는 이 검사식 전체의 차수로 정해진다.
+**빠뜨리기 쉬운 것.** 식이 0인 곳은 $\Omega$ 전체가 아니라 $\Omega_{\mathrm{gates}}$다. 게이트의 첫 점이 아닌 $y$에서는 $y,\omega y,\omega^2y$가 한 게이트의 행이 아니어서, $\Omega$ 전체에서 ZeroTest를 하면 정직한 증명자도 거절될 수 있다. 또 $S\cdot T\cdot T$ 항 때문에 검사식의 차수는 $3d$까지 될 수 있고, ZeroTest의 오류 상한은 이 식에서 몫과 소멸다항식의 곱을 뺀 차이 다항식의 차수로 정한다.
 
 자세한 설명: 19번 글 [조건 (2): selector 다항식과 gate identity](/posts/ai-security-week12-plonk-poly-iop/#조건-2-selector-다항식과-gate-identity), [게이트 검사](/posts/ai-security-week12-plonk-poly-iop/#게이트-검사)
 
@@ -3102,7 +3122,7 @@ $T(y)$가 왼쪽 입력, $T(\omega y)$가 오른쪽 입력, $T(\omega^2y)$가 �
 2. **순열의 정의.** 같아야 하는 위치의 묶음마다 그 안에서 한 칸씩 회전시키는 순열 $W:\Omega\to\Omega$를 정의한다. 위의 묶음에서는 $W(\omega^{-2})=\omega^1$, $W(\omega^1)=\omega^3$, $W(\omega^3)=\omega^{-2}$다. 다른 것과 연결되지 않은 위치는 $W(y)=y$로 둔다. 묶음 하나가 cycle 하나가 되고, 고정된 위치를 길이 1인 cycle로 세면 길이의 합은 $d$여서 모든 점이 한 번씩 들어간다.
 3. **보조정리.** 모든 $y\in\Omega$에서 $T(y)=T(W(y))$이면 모든 wire 제약이 성립한다. Cycle 안에서 각 값이 다음 값과 같으므로 cycle 전체의 값이 같기 때문이다. 위의 묶음에서는 $T(\omega^{-2})=T(W(\omega^{-2}))=T(\omega^1)=T(W(\omega^1))=T(\omega^3)$이다.
 4. **역.** Wire 제약이 모두 성립하면 $y$와 $W(y)$는 같은 묶음에 있으므로 $T(y)=T(W(y))$다.
-5. **도구.** 이 조건은 $f=g=T$인 지정 순열 검사다. 증명할 곱은 $\prod_{a\in\Omega}\frac{\beta-\gamma\,W(a)-T(a)}{\beta-\gamma\,a-T(a)}=1$이다. $W$는 회로에만 의존하므로 setup에서 준비하고 검증자는 $\langle W\rangle$를 받는다.
+5. **도구.** 이 조건은 $f=g=T$인 지정 순열 검사다. 모든 $a\in\Omega$에서 분모가 0이 아닐 때 증명할 곱은 $\prod_{a\in\Omega}\frac{\beta-\gamma\,W(a)-T(a)}{\beta-\gamma\,a-T(a)}=1$이다. $W$는 회로에만 의존하므로 setup에서 준비하고 검증자는 $\langle W\rangle$를 받는다.
 
 공개 입력, gate identity, 출력 칸을 모두 맞춘 표라도 한 wire의 두 칸에 다른 값을 적으면 이 배선 검사에서만 걸린다. 배선 검사가 없으면 witness를 몰라도 증명을 만들 수 있다.
 
@@ -3115,6 +3135,8 @@ $T(y)$가 왼쪽 입력, $T(\omega y)$가 오른쪽 입력, $T(\omega^2y)$가 �
 <details><summary>43. [계산] 게이트가 둘인 회로 (x₁+w₁)·w₁에서 x₁=3, w₁=2일 때 trace 표를 채워 Ω의 점에 배치하고, selector 값과 gate identity, 배선 순열 W의 cycle을 구하라.</summary>
 
 **주어진 것.** Gate 0은 덧셈 $x_1+w_1$이고, gate 1은 gate 0의 출력에 $w_1$을 곱하는 곱셈이다. $x_1$은 공개 입력(입력 #1), $w_1$은 비밀 witness(입력 #2)이고 공개 출력은 $y=10$이다. 체는 $\mathbb F_{17}$, $\omega=2$를 쓴다.
+
+<details><summary>43번 풀이</summary>
 
 **1. 매개변수.** $|C|=2$, $|I|=|I_x|+|I_w|=1+1=2$이므로 $d=3\cdot2+2=8$이다. $\mathbb F_{17}$에서 $2^4=16\equiv-1$, $2^8\equiv1$이므로 $\omega=2$는 원시 8차 단위근이고 $8\mid16$이다. $\Omega=\{\omega^0,\ldots,\omega^7\}=\{1,2,4,8,16,15,13,9\}$이다.
 
@@ -3172,6 +3194,8 @@ Gate 1의 출력 칸 $\omega^5$는 다른 칸과 연결되지 않는다.
 
 </details>
 
+</details>
+
 ### 네 가지 검사와 전체 Plonk Poly-IOP
 
 <details><summary>44. [흐름] 증명자가 보낸 T가 올바른 trace임을 뜻하는 네 조건을 쓰고, 각 조건을 어느 점들 위에서 어떤 도구로 검사하는지 서술하라.</summary>
@@ -3190,7 +3214,7 @@ Gate 1의 출력 칸 $\omega^5$는 다른 칸과 연결되지 않는다.
 3. **배선.** $\Omega$ 전체에서 $T(y)=T(W(y))$를 $f=g=T$인 지정 순열 검사로 증명한다.
 4. **출력.** 마지막 게이트의 출력 칸 $\omega^{3|C|-1}$에서 평가 질의 한 번이면 된다. 공개된 값 $y$에 대해 $C(x,w)=y$를 증명하려면 $T(\omega^{3|C|-1})=y$를 확인하면 되고, 이는 $C(x,w)-y=0$을 증명하는 것과 같으므로 $C(x,w)=0$이라는 정의에 맞는다. 이 줄의 $y$는 $\Omega$의 점이 아니라 공개된 출력값이다.
 
-**빠뜨리기 쉬운 것.** (1)이 검사하는 것은 공개 입력뿐이다. Witness 칸에는 아무 제약이 없고, 계산이 그 값과 일관되는지는 게이트 검사와 배선 검사가 보장한다. 그리고 집합이 바뀌면 소멸다항식도 바뀐다. 입력은 $\Omega_{\mathrm{inp}}$, 게이트는 $\Omega_{\mathrm{gates}}$, 배선의 ProdCheck는 $\Omega$ 전체다.
+**빠뜨리기 쉬운 것.** (1)이 검사하는 것은 공개 입력뿐이다. 공개 입력 검사는 witness 칸을 직접 고정하지 않고, 계산이 그 값과 일관되는지는 게이트 검사와 배선 검사가 보장한다. 그리고 집합이 바뀌면 소멸다항식도 바뀐다. 입력은 $\Omega_{\mathrm{inp}}$, 게이트는 $\Omega_{\mathrm{gates}}$, 배선의 ProdCheck는 $\Omega$ 전체다.
 
 자세한 설명: 19번 글 [네 가지 조건](/posts/ai-security-week12-plonk-poly-iop/#네-가지-조건), [부분집합 위의 ZeroTest](/posts/ai-security-week12-plonk-poly-iop/#부분집합-위의-zerotest), [전체 PLONK Poly-IOP](/posts/ai-security-week12-plonk-poly-iop/#6-전체-plonk-poly-iop)
 
@@ -3234,7 +3258,7 @@ Gate 1의 출력 칸 $\omega^5$는 다른 칸과 연결되지 않는다.
 
 공격자는 어떤 $P_i$든 부패시킬 수 있지만 $T$는 부패시킬 수 없다. 그래서 부패한 참여자가 할 수 있는 일은 $T$에게 보낼 입력을 고르는 것과 받은 출력으로 계산하는 것뿐이고, 다음 세 성질이 따로 요구하지 않아도 성립한다.
 
-- **Privacy**: 공격자는 자기 몫의 출력 말고는 아무것도 얻지 못한다. 공격자가 받는 메시지는 $T$가 주는 출력뿐이고, 정직한 참여자의 입력은 $T$에게만 간다.
+- **Privacy**: 공격자는 자기 입력과 허용된 출력에서 알 수 있는 것 외에 추가 정보를 얻지 못한다. 공격자가 받는 메시지는 $T$가 주는 출력뿐이고, 정직한 참여자의 입력은 $T$에게만 간다.
 - **Correctness**: 정직한 참여자들의 출력은 서로 일관되고 적법하다. 모든 출력이 $T$가 한 번 계산한 $\mathcal F(x_1,\ldots,x_n)$에서 나오고, 공격자는 그 계산을 바꿀 수 없다.
 - **Input independence**: 공격자는 정직한 참여자의 입력을 보지 못한 채 자기 입력을 고른다. 입력을 낼 때 아는 것은 자기 입력뿐이고, 출력은 모든 입력이 모인 뒤에야 나온다.
 
@@ -3281,7 +3305,7 @@ $\approx$는 두 분포를 $\kappa$에 대해 구별할 수 없다는 뜻이다.
 
 **View만 비교하면 잡히지 않는다.** $P_2$의 view는 받은 메시지인 균등한 비트 하나다. 시뮬레이터가 무작위 비트 $r'$를 출력하면 분포가 정확히 같다.
 
-**View와 $P_1$의 출력을 함께 보면 잡힌다.** 실제 실험에서 $P_2$의 view는 언제나 $P_1$의 출력과 같다. 이상 실험에서 $P_1$의 출력 $r$은 $T$가 뽑고 시뮬레이터의 $r'$는 그것과 독립이다.
+**View와 $P_1$의 출력을 함께 보면 잡힌다.** 실제 실험에서 $P_2$가 받은 비트는 언제나 $P_1$의 출력과 같다. 이상 실험에서 $P_1$의 출력 $r$은 $T$가 뽑고 시뮬레이터의 $r'$는 그것과 독립이다.
 
 | ($P_2$의 view, $P_1$의 출력) | (0, 0) | (0, 1) | (1, 0) | (1, 1) |
 | --- | --- | --- | --- | --- |
@@ -3341,10 +3365,10 @@ $$
 
 | 단계 | 계산 | 값 |
 | --- | --- | --- |
-| $P_1\to P_2$ | $a=215+480=695\bmod 600$ | 95 |
+| $P_1\to P_2$ | $a=(215+480)\bmod 600$ | 95 |
 | $P_2\to P_3$ | $b=95+140$ | 235 |
 | $P_3\to P_1$ | $s=235+190$ | 425 |
-| $P_1$의 발표 | $y=425-480=-55\bmod 600$ | 545 |
+| $P_1$의 발표 | $y=(425-480)\bmod 600$ | 545 |
 
 실제 합 $215+140+190=545$와 같다.
 
@@ -3364,10 +3388,10 @@ $$
 
 | | 계산 | 값 |
 | --- | --- | --- |
-| 유효 입력 | $x_2'=b-a=20-95=-75\bmod 600$ | 525 |
+| 유효 입력 | $x_2'=(b-a)\bmod 600=(-75)\bmod 600$ | 525 |
 | 실제 세계: $P_3$이 보내는 값 | $s=20+190$ | 210 |
-| 실제 세계: $P_1$의 발표 | $210-480=-270\bmod 600$ | 330 |
-| 이상 세계: $T$의 계산 | $215+525+190=930\bmod 600$ | 330 |
+| 실제 세계: $P_1$의 발표 | $(210-480)\bmod 600$ | 330 |
+| 이상 세계: $T$의 계산 | $(215+525+190)\bmod 600$ | 330 |
 
 두 세계의 발표값이 같다. $P_2$가 한 일은 입력 525를 고른 것과 구별되지 않는다.
 
@@ -3414,10 +3438,10 @@ $$
 
 **정직한 출력에 대한 영향.** Secure sum에서 악의적인 $P_1$이 마지막 단계에서 $P_2$에게는 100을, $P_3$에게는 200을 알려 주면 정직한 두 참여자가 서로 다른 값을 출력한다. 이상 세계의 $T$는 모두에게 같은 값을 주므로 이상 세계에 없는 효과이고, secure sum은 악의적 공격자에 대해 안전하지 않다. 정직한 참여자의 출력은 이상 실험에서 시뮬레이터가 아니라 $T$가 정하므로 어떤 시뮬레이터도 이 차이를 메울 수 없다. 준정직 정의에서는 모두가 프로토콜을 따랐으므로 출력이 공격자에게 의존하지 않았지만 이제는 의존한다. 그래서 정의는 정직한 참여자의 출력만 비교한다. 악의적 참여자는 무엇이든 출력할 수 있어 그 출력에는 어떤 보장도 할 수 없고, 공격자가 알아낸 것은 이미 view가 담고 있기 때문이다.
 
-**추출.** 악의적 참여자의 입력은 실제 세계에서 잘 정의되지 않는다. $P_2$가 $x_2$ 대신 $x_2+1{,}000{,}000$을 더하더라도 이상 세계에서 그 값을 자기 입력이라고 $T$에게 내는 것과 효과가 같으므로 위반이 아니다. MPC가 보장하는 것은 참여자가 진짜 입력을 쓴다는 것이 아니라 입력을 고르는 것 말고는 아무것도 할 수 없다는 것이다. 따라서 악의적 참여자의 이상 세계 입력은 미리 주어지지 않고 시뮬레이터가 정한다. 시뮬레이터는 공격자의 실제 세계 행동을 설명하는 **유효 입력(effective input)** 을 뽑아내 $T$에게 낸다. Secure sum에서 $P_2$가 $a$를 받고 $b$를 보냈다면 그 행동은 입력
+**추출.** 악의적 참여자의 입력은 실제 세계에서 잘 정의되지 않는다. $P_2$가 $x_2$ 대신 $x_2+1{,}000{,}000$을 더하더라도 이상 세계에서 그 값을 자기 입력이라고 $T$에게 내는 것과 효과가 같으므로 위반이 아니다. 이상 세계에서도 자기 입력을 고를 수 있으므로 MPC가 입력의 진실성까지 보장하지는 않는다. 따라서 악의적 참여자의 이상 세계 입력은 미리 주어지지 않고 시뮬레이터가 정한다. 시뮬레이터는 공격자의 실제 세계 행동을 설명하는 **유효 입력(effective input)** 을 뽑아내 $T$에게 낸다. Secure sum에서 $P_2$가 $a$를 받고 $b$를 보냈다면 그 행동은 입력
 
 $$
-x_2'=b-a
+x_2'=(b-a)\bmod M
 $$
 
 를 가진 정직한 $P_2$의 행동과 똑같다. 시뮬레이터가 $b$를 볼 수 있는 것은 실제 세계의 공격자 $\mathcal A$를 자기 안에서 실행하고 정직한 참여자들의 역할을 직접 맡기 때문이다. $\mathcal A$가 보내는 메시지는 모두 시뮬레이터에게 간다.
@@ -3445,7 +3469,7 @@ $$
 3. $\{y_i\mid i\in\operatorname{corrupt}(\mathcal A)\}$를 $\mathsf{Sim}$에게 준다. $\mathsf{Sim}$의 최종 출력을 $V^*$라 한다.
 4. $\bigl(V^*,\ \{y_i\mid i\notin\operatorname{corrupt}(\mathsf{Sim})\}\bigr)$을 출력한다.
 
-**정의.** $\pi$가 악의적 공격자에 대해 $\mathcal F$를 안전하게 실현한다는 것은, 모든 공격자 $\mathcal A$에 대해 $\operatorname{corrupt}(\mathcal A)=\operatorname{corrupt}(\mathsf{Sim})$인 시뮬레이터 $\mathsf{Sim}$이 존재해서 정직한 참여자들의 모든 입력에 대해 다음이 성립한다는 뜻이다.
+**정의.** $\pi$가 악의적 공격자에 대해 $\mathcal F$를 안전하게 실현한다는 것은, 모든 PPT 공격자 $\mathcal A$에 대해 $\operatorname{corrupt}(\mathcal A)=\operatorname{corrupt}(\mathsf{Sim})$인 PPT 시뮬레이터 $\mathsf{Sim}$이 존재해서 정직한 참여자들의 모든 입력에 대해 다음이 성립한다는 뜻이다.
 
 $$
 \mathsf{Real}_{\pi,\mathcal A}\ \approx\ \mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}
@@ -3455,8 +3479,8 @@ $$
 
 **두 단계 시뮬레이터.** 이상 실험의 1단계와 3단계를 따로 적으면 $\mathsf{Sim}=(\mathsf{Sim}_1,\mathsf{Sim}_2)$이다. $\mathsf{Sim}_1$은 $\kappa$를 받아 부패한 참여자들의 입력과 내부 상태 $\Sigma$를 출력하고, $\mathsf{Sim}_2$는 $\Sigma$와 $\{y_i\mid i\in\operatorname{corrupt}(\mathcal A)\}$를 받아 $V^*$를 출력한다. Secure sum에서 $P_2$가 악의적인 경우에는 다음과 같다.
 
-- $\mathsf{Sim}_1$: $\mathcal A$를 안에서 실행한다. 균등한 $a$를 $\mathcal A$에게 주고, $P_3$ 역할을 맡아 $\mathcal A$가 보내는 $b$를 받아 $x_2'=b-a$를 출력한다. $\Sigma$에는 $a$와 그때까지의 $\mathcal A$의 상태를 담는다.
-- $\mathsf{Sim}_2$: 받은 $y$를 $\mathcal A$에게 발표값으로 주고, $\mathcal A$가 본 $(a,y)$를 $V^*$로 출력한다.
+- $\mathsf{Sim}_1$: $\mathcal A$를 안에서 실행한다. 균등한 $a$를 $\mathcal A$에게 주고, $P_3$ 역할을 맡아 $\mathcal A$가 보내는 $b$를 받아 $x_2'=(b-a)\bmod M$를 출력한다. $\Sigma$에는 $a$와 그때까지의 $\mathcal A$의 상태를 담는다.
+- $\mathsf{Sim}_2$: 받은 $y$를 $\mathcal A$에게 발표값으로 주고, $\Sigma$에 저장한 상태를 이어서 받은 메시지 $(a,y)$와 공격자의 난수 등을 포함한 최종 view를 $V^*$로 출력한다.
 
 실제 세계에서 $P_1$이 발표하는 값은
 
@@ -3464,7 +3488,7 @@ $$
 s-r=b+x_3-r=(b-a)+(x_1+r)+x_3-r=x_1+x_2'+x_3
 $$
 
-이고 $T$가 입력 $(x_1,x_2',x_3)$으로 계산한 $y$와 같다. 따라서 $\mathcal A$가 보는 $(a,y)$의 분포도, 정직한 $P_1$과 $P_3$의 출력도 두 세계에서 일치한다. 준정직 시뮬레이터가 입력과 출력을 한꺼번에 받던 것과 달리 여기서는 입력을 먼저 내야 출력을 받는다. 이상 세계의 공격자가 따르는 순서와 같고, 입력 독립성이 유지되는 이유다.
+이고 $T$가 입력 $(x_1,x_2',x_3)$으로 계산한 $y$와 같다. 따라서 같은 난수로 $\mathcal A$를 실행하면 받은 메시지 $(a,y)$까지 같아진다. 공격자의 view와 정직한 $P_1,P_3$의 출력의 결합분포가 두 세계에서 일치한다. 준정직 시뮬레이터가 입력과 출력을 한꺼번에 받던 것과 달리 여기서는 입력을 먼저 내야 출력을 받는다. 이상 세계의 공격자가 따르는 순서와 같고, 입력 독립성이 유지되는 이유다.
 
 **빠뜨리기 쉬운 것.** 실험의 인자에는 정직한 참여자의 입력만 있다. 부패한 참여자의 입력은 $\mathsf{Sim}$이 $\mathcal F$에게 무엇을 내는가에 의해 간접적으로만 정해진다.
 
@@ -3477,12 +3501,12 @@ $$
 | | 준정직 | 악의적 |
 | --- | --- | --- |
 | 공격자의 행동 | 프로토콜을 따른다 | 임의로 벗어난다 |
-| 양화사 | $\exists\,\mathsf{Sim}\ \forall C$ | $\forall\mathcal A\ \exists\,\mathsf{Sim}$ |
+| 양화사 | $\exists\,\mathsf{Sim}\ \forall C\ \forall \mathbf{x}$ | $\forall\mathcal A\ \exists\,\mathsf{Sim}\ \forall \mathbf{x}_{\mathrm{honest}}$ |
 | 부패한 참여자의 입력 | 주어진다 ($x_i$) | $\mathsf{Sim}$이 추출한다 |
 | 시뮬레이터가 받는 것 | 부패한 참여자들의 입력과 출력 | 자기가 제출한 입력에 대한 출력 |
 | 비교하는 출력 | 모든 참여자 | 정직한 참여자만 |
 
-**양화사의 순서.** 뒤에 오는 것은 앞에 온 것을 보고 고를 수 있다. 준정직 공격자는 프로토콜을 따르므로 그 행동이 $C$로 완전히 정해진다. 그래서 $C$를 입력으로 받는 범용 시뮬레이터 하나면 충분하다. 악의적 공격자가 행동하는 방식은 무한히 많고, 시뮬레이터는 입력을 추출하기 위해 $\mathcal A$를 실행해야 한다. 그래서 시뮬레이터가 $\mathcal A$에 의존해도 된다. 실제 증명에서는 $\mathcal A$마다 전혀 다른 시뮬레이터를 만드는 것이 아니라 $\mathcal A$에 블랙박스로 접근하는 하나의 처방 $\mathsf{Sim}^{\mathcal A}$를 준다.
+**양화사의 순서.** 뒤에 오는 것은 앞에 온 것을 보고 고를 수 있다. 준정직 공격자는 프로토콜을 따르므로 그 행동이 $C$로 완전히 정해진다. 그래서 $C$를 입력으로 받는 범용 시뮬레이터 하나면 충분하다. 악의적 공격자는 같은 $C$에 대해서도 서로 다른 전략을 쓸 수 있으므로 시뮬레이터가 $\mathcal A$에 의존해도 된다. 강의 예시에서는 $\mathcal A$마다 전혀 다른 시뮬레이터를 만드는 것이 아니라 $\mathcal A$에 블랙박스로 접근하는 하나의 처방 $\mathsf{Sim}^{\mathcal A}$를 준다.
 
 **시뮬레이터가 받는 순서.** 준정직 시뮬레이터는 부패한 참여자들의 입력과 출력을 한꺼번에 받는다. 악의적 정의에서는 시뮬레이터가 입력을 내고, $\mathcal F$가 계산하고, 그 뒤에 시뮬레이터가 출력을 받는다.
 
@@ -3498,8 +3522,8 @@ $$
 
 참여자는 송신자 $S$와 수신자 $R$이다. $S$는 길이 $\ell$인 문자열 두 개 $x_0,x_1\in\{0,1\}^\ell$을, $R$은 선택 비트 $b\in\{0,1\}$을 갖는다. Functionality $\mathcal F_{\mathsf{OT}}$는 $R$에게서 $b$를, $S$에게서 $(x_0,x_1)$을 받아 $R$에게 $x_b$를, $S$에게 아무 정보도 없는 빈 출력 $\bot$을 준다. 1-out-of-2 OT는 $\mathcal F_{\mathsf{OT}}$를 안전하게 구현하는 프로토콜이다. 이 정의에 두 요구가 들어 있다.
 
-- $R$은 $x_{1-b}$에 대해 아무것도 알 수 없다. 이상 세계에서 $R$이 받는 것은 $x_b$뿐이다.
-- $S$는 아무것도 알 수 없다. 특히 $b$를, 곧 두 문자열 중 무엇이 전달되었는지를 모른다.
+- $R$은 $x_{1-b}$에 대해 $b,x_b$로부터 알 수 있는 것 외에 추가 정보를 얻지 못한다. 이상 세계에서 $R$이 받는 것은 $x_b$뿐이다.
+- $S$는 어느 문자열이 전달되었는지, 즉 선택 비트 $b$에 관한 정보를 얻지 못한다.
 
 공개키 암호로 만드는 준정직 OT에 필요한 가정은 비밀키를 모르는 채로 무작위 공개키를 뽑을 수 있는 공개키 암호다. 메시지는 두 번 오간다.
 
@@ -3517,14 +3541,14 @@ $$
 
 <details><summary>56. [유도] 공개키 암호로 만든 OT에서 송신자가 부패한 경우와 수신자가 부패한 경우의 시뮬레이터를 각각 쓰고, 그 출력이 실제 view와 구별되지 않는 이유를 서술하라. 이어서 수신자가 악의적이면 이 프로토콜이 안전하지 않음을 보이라.</summary>
 
-**송신자가 부패한 경우.** $S$의 view는 입력 $(x_0,x_1)$, random tape, 받은 메시지 $(pk_0,pk_1)$이다. 시뮬레이터 $\mathsf{Sim}_S$는 무작위 공개키 두 개를 뽑아 받은 메시지 자리에 놓는다. 실제 view에는 생성한 키 하나와 무작위 키 하나가 들어 있고, 시뮬레이션에는 무작위 키만 둘 들어 있다. 생성한 공개키와 직접 뽑은 무작위 공개키가 구별되지 않으면 두 view도 구별되지 않는다. $b$는 둘 중 어느 것이 비밀키와 함께 생성된 키인가에만 담겨 있으므로, 그때 $S$는 $b$를 $1/2$보다 높은 확률로 맞히지 못한다. 가정이 요구하는 것은 무작위 공개키를 뽑을 수 있다는 것에 더해, 그렇게 뽑은 키가 생성한 키와 구별되지 않는다는 것이다.
+**송신자가 부패한 경우.** $S$의 view는 입력 $(x_0,x_1)$, random tape, 받은 메시지 $(pk_0,pk_1)$이다. 시뮬레이터 $\mathsf{Sim}_S$는 무작위 공개키 두 개를 뽑아 받은 메시지 자리에 놓는다. 실제 view에는 생성한 키 하나와 무작위 키 하나가 들어 있고, 시뮬레이션에는 무작위 키만 둘 들어 있다. 생성한 공개키와 직접 뽑은 무작위 공개키가 구별되지 않으면 두 view도 구별되지 않는다. $b$는 둘 중 어느 것이 비밀키와 함께 생성된 키인가에만 담겨 있으므로, 균등한 $b$에 대해 PPT 송신자의 정답 확률은 최대 $1/2+\mathrm{negl}(\kappa)$다. 가정이 요구하는 것은 무작위 공개키를 뽑을 수 있다는 것에 더해, 그렇게 뽑은 키가 생성한 키와 구별되지 않는다는 것이다.
 
 **수신자가 부패한 경우.** $R$의 view는 입력 $b$, random tape, 받은 암호문 $(e_0,e_1)$이다. 시뮬레이터 $\mathsf{Sim}_R$이 아는 것은 $b$와 출력 $x_b$뿐이다.
 
 1. 프로토콜의 첫 단계를 그대로 실행해 $(sk,pk)$와 무작위 $pk'$을 만든다.
 2. 받은 암호문을 $e_b=\mathsf{Enc}_{pk}(x_b)$, $e_{1-b}=\mathsf{Enc}_{pk'}(0^\ell)$으로 정한다.
 
-실제 view와 다른 곳은 $\mathsf{Enc}_{pk'}(x_{1-b})$가 있어야 할 자리에 $\mathsf{Enc}_{pk'}(0^\ell)$이 들어 있다는 한 군데다. $pk'$의 비밀키를 모르는 사람에게 이 둘은 암호의 안전성에 의해 구별되지 않는다.
+실제 view와 다른 곳은 $\mathsf{Enc}_{pk'}(x_{1-b})$가 있어야 할 자리에 $\mathsf{Enc}_{pk'}(0^\ell)$이 들어 있다는 한 군데다. $R$이 $pk'$를 뽑을 때 쓴 난수까지 포함한 view에서 이 두 암호문 분포를 효율적으로 구별할 수 없어야 한다.
 
 **악의적인 수신자.** 악의적인 $R$은 첫 단계에서 키 쌍을 두 개 생성해 $(sk_0,pk_0)$, $(sk_1,pk_1)$을 만들고 $(pk_0,pk_1)$을 보낸다. 생성한 키와 무작위 키가 구별되지 않으므로 $S$는 차이를 알아챌 수 없고 평소처럼 두 암호문을 보낸다. $R$은 둘 다 복호화해 $x_0$과 $x_1$을 모두 얻는다. 이상 세계에서 $R$은 값 하나만 받는다. 악의적인 공격자에 대한 정의에서 시뮬레이터는 $\mathcal F_{\mathsf{OT}}$에 선택 비트 하나를 제출하고 그에 해당하는 문자열 하나만 돌려받으므로, 두 문자열이 모두 계산되는 view를 만들어 낼 수 없다. 따라서 이 프로토콜은 악의적인 공격자에 대해 안전하지 않다. 준정직 $R$은 프로토콜이 정한 대로 키 하나를 비밀키 없이 뽑으므로 이렇게 할 수 없다.
 
@@ -3544,9 +3568,9 @@ $P_1$이 $x\in X$를, $P_2$가 $y\in Y$를 갖고 공개된 함수 $F(x,y)$를 �
 4. $P_2$가 자기 입력 $y$의 키 $k_y$를 1-out-of-$\lvert Y\rvert$ OT로 얻는다. $P_1$이 $k_y$를 골라 주려면 $y$를 알아야 하고, 키를 전부 주면 $P_2$가 $x$를 고정한 채 모든 $y$에 대해 $F(x,y)$를 열어 볼 수 있기 때문이다.
 5. $P_2$가 두 키로 열리는 항목 하나를 복호화해 $F(x,y)$를 얻는다.
 
-**열 행을 찾는 문제.** 표가 섞여 있어 $P_2$는 어느 행이 자기 것인지 모르고, 올바른 행의 자리는 두 사람의 입력에 함께 달린 민감한 정보다. 각 항목 뒤에 0을 $\sigma$개 붙여 암호화하고 행을 하나씩 복호화해 보는 방법은, 틀린 행이 통과할 확률이 $2^{-\sigma}$뿐이지만 평균적으로 행의 절반을 복호화해 봐야 해서 비효율적이다. Point-and-permute는 키의 일부를 섞인 표 안의 자리를 가리키는 포인터로 쓴다. 첫째 키의 마지막 $\lceil\log\lvert X\rvert\rceil$비트와 둘째 키의 마지막 $\lceil\log\lvert Y\rvert\rceil$비트가 행의 자리를 가리키고, $P_1$은 각 행을 그 자리에 놓는다. 포인터 비트는 키의 길이를 그대로 두기 위해 키 뒤에 덧붙이고, $k_x$들 사이와 $k_y$들 사이에서 겹치지 않게 한다. 포인터가 무작위이므로 값에 대해 아무것도 드러내지 않고 그 배치가 곧 무작위 순열이다. $P_2$는 손에 든 두 키의 포인터를 읽어 행 하나만 복호화하고, 항목에 0을 붙일 필요도 없다.
+**열 행을 찾는 문제.** 표가 섞여 있어 $P_2$는 어느 행이 자기 것인지 모르고, 올바른 행의 자리는 두 사람의 입력에 함께 달린 민감한 정보다. 각 항목 뒤에 0을 $\sigma$개 붙여 암호화하고 행을 하나씩 복호화해 보는 방법은, 틀린 행 하나의 복호 결과가 균등하다고 볼 때 그 행이 통과할 확률은 $2^{-\sigma}$뿐이지만 평균적으로 행의 절반을 복호화해 봐야 해서 비효율적이다. Point-and-permute는 키의 일부를 섞인 표 안의 자리를 가리키는 포인터로 쓴다. 첫째 키의 마지막 $\lceil\log_2\lvert X\rvert\rceil$비트와 둘째 키의 마지막 $\lceil\log_2\lvert Y\rvert\rceil$비트가 행의 자리를 가리키고, $P_1$은 각 행을 그 자리에 놓는다. 포인터 비트는 키의 길이를 그대로 두기 위해 키 뒤에 덧붙이고, $k_x$들 사이와 $k_y$들 사이에서 겹치지 않게 한다. 포인터가 무작위이므로 값에 대해 아무것도 드러내지 않고 그 배치가 곧 무작위 순열이다. $P_2$는 손에 든 두 키의 포인터를 읽어 행 하나만 복호화하고, 항목에 0을 붙일 필요도 없다.
 
-**표의 크기.** 표는 정의역의 크기 $\lvert X\rvert\cdot\lvert Y\rvert$에 비례한다. 두 입력이 각각 $n$비트이면 행이 $2^{2n}$개다. Boolean 게이트 하나는 정의역의 크기가 4이므로, $F$를 Boolean 회로 $C$로 나타내고 게이트마다 4행짜리 표를 쓴다. 이때 새 문제가 하나 생긴다. 조회표 방식에서는 복호화한 항목이 최종 출력이어서 $P_2$가 봐도 됐지만, 회로에서는 게이트의 출력이 대부분 중간 값이고 중간 값은 드러나면 안 된다. 그래서 게이트의 출력도 키로 만든다. 평가자는 게이트를 평가해 키 하나를 얻지만 그 키가 0을 뜻하는지 1을 뜻하는지는 모른다.
+**표의 크기.** 표는 정의역의 크기 $\lvert X\rvert\cdot\lvert Y\rvert$에 비례한다. 두 입력이 각각 $n$비트이면 행이 $2^{2n}$개다. Boolean 게이트 하나는 정의역의 크기가 4이므로, $F$를 Boolean 회로 $C$로 나타내고 게이트마다 4행짜리 표를 쓴다. 이때 새 문제가 하나 생긴다. 조회표 방식에서는 복호화한 항목이 최종 출력이어서 $P_2$가 봐도 됐지만, 회로에서는 게이트의 출력이 대부분 중간 값이고 중간 값은 드러나면 안 된다. 그래서 게이트의 출력도 키로 만든다. 평가자는 얻은 키의 뜻을 따로 해독할 필요 없이 그 키를 다음 게이트에 쓴다.
 
 자세한 설명: 21번 글 [함수를 조회표로 본다](/posts/ai-security-garbled-circuit/#함수를-조회표로-본다), [Point-and-permute: 키에 붙인 포인터](/posts/ai-security-garbled-circuit/#point-and-permute-키에-붙인-포인터), [게이트마다 4행짜리 표를 쓴다](/posts/ai-security-garbled-circuit/#게이트마다-4행짜리-표를-쓴다)
 
@@ -3556,7 +3580,7 @@ $P_1$이 $x\in X$를, $P_2$가 $y\in Y$를 갖고 공개된 함수 $F(x,y)$를 �
 
 <details><summary>58. [정의] wire label, active label, inactive label을 정의하고, random oracle H를 쓰는 Yao 프로토콜에서 레이블, garbled table의 항목과 그 자리, 출력 해독표를 만드는 식을 쓰라. 식의 각 부분이 맡는 일도 서술할 것.</summary>
 
-**Wire label**은 생성자 $P_1$이 회로의 선마다 그 선이 가질 수 있는 두 값에 하나씩 대응시킨 두 키다. 이번 실행에서 선이 실제로 갖는 값이 active value이고, 그에 대응하는 레이블이 **active label**, 나머지 하나가 **inactive label**이다. 평가자가 아는 것은 active label뿐이다. 그 레이블이 나타내는 값도, inactive label도 모른다.
+**Wire label**은 생성자 $P_1$이 회로의 선마다 그 선이 가질 수 있는 두 값에 하나씩 대응시킨 두 키다. 이번 실행에서 선이 실제로 갖는 값이 active value이고, 그에 대응하는 레이블이 **active label**, 나머지 하나가 **inactive label**이다. 평가자는 각 선에서 active label 하나만 얻는다. 레이블 자체는 값과의 대응을 드러내지 않지만, 자기 입력이나 허용된 출력으로 추론할 수 있는 값은 알 수 있다.
 
 **레이블.** 선 $i$와 값 $v\in\{0,1\}$에 대해 레이블은 키와 포인터 비트의 쌍이다.
 
@@ -3610,7 +3634,7 @@ $$
 w_c=H\bigl(k_a\,\Vert\,k_b\,\Vert\,i\bigr)\oplus T_i\langle p_a,p_b\rangle
 $$
 
-**비용.** 게이트 하나에 garbled row, 곧 암호문이 4개이므로 표의 항목은 모두 $4g$개이고 각각 $\kappa+1$비트다. OT는 $P_2$의 입력 비트마다 한 번이므로 $n_2$번이고, OT마다 공개키 연산이 든다. $H$ 호출은 게이트마다 생성자가 4번, 평가자가 1번이다. 라운드 수는 상수다. 수신자가 먼저 보내는 두 메시지짜리 공개키 OT를 모든 입력 비트에 대해 나란히 실행하면, $P_2$가 공개키 쌍들을 보내고, $P_1$이 garbled circuit과 자기 입력의 레이블과 OT의 암호문들을 보내고, $P_2$가 출력을 보내는 세 번으로 끝난다. 이 횟수는 회로의 크기와 깊이에 무관하다.
+**비용.** 게이트 하나에 garbled row, 곧 암호문이 4개이므로 표의 항목은 모두 $4g$개이고 각각 $\kappa+1$비트다. OT는 $P_2$의 입력 비트마다 한 번이므로 $n_2$번이고, 기본 공개키 OT를 그대로 쓰면 OT마다 공개키 연산이 든다. $H$ 호출은 게이트마다 생성자가 4번, 평가자가 1번이다. 라운드 수는 상수다. 수신자가 먼저 보내는 두 메시지짜리 공개키 OT를 모든 입력 비트에 대해 나란히 실행하면, $P_2$가 공개키 쌍들을 보내고, $P_1$이 garbled circuit과 자기 입력의 레이블과 OT의 암호문들을 보내고, $P_2$가 출력을 보내는 세 번으로 끝난다. 이 횟수는 회로의 크기와 깊이에 무관하다.
 
 **빠뜨리기 쉬운 것.** OT는 $P_2$의 입력선에만 쓴다. $P_1$의 입력선에서는 $P_1$이 active label을 그대로 보낸다.
 
@@ -3630,7 +3654,7 @@ $$
 
 **나머지 세 행.** 다른 세 행의 패드는 $P_2$가 갖지 못한 키가 적어도 하나 들어간 $H$의 값이다. 그 키를 받은 적이 없는 $P_2$는 $H$의 입력을 만들 수 없고, 그 행들은 $P_2$에게 무작위 문자열로 보인다. 키 하나를 한 번에 맞힐 확률은 $2^{-\kappa}$다.
 
-**안전성으로 이어지는 과정.** 평가자는 같은 선의 두 레이블을 함께 보는 일이 없다. 입력선에서 참이다. $P_1$의 입력선에서는 active label 하나만 받았고, 자기 입력선에서는 OT가 하나만 준다. 내부 선에서는 귀납적으로 참이다. 게이트의 입력선마다 레이블을 하나씩만 갖고 있으면 암호문 넷 가운데 하나만 복호화할 수 있고, 거기서 나오는 출력 레이블도 하나다. 그리고 $P_2$는 각 레이블이 어느 값을 나타내는지 모르므로 선의 값에 대해 아무것도 알아내지 못한다. 예외는 해독표가 값을 알려 주는 출력선이다. 이 관찰에서 시뮬레이터가 나온다. $y$와 $F(x,y)$만 아는 $\mathsf{Sim}_{P_2}$는 모든 선에 무작위 레이블을 하나씩 골라 active label로 삼고, 각 게이트에서 두 입력 active label로 열리는 항목 하나에만 출력선의 active label을 제대로 암호화해 넣고, 나머지 세 항목은 같은 길이의 무작위 문자열로 채우며, 출력선의 active label이 $F(x,y)$로 해독되도록 해독 정보를 만든다. $P_2$는 열 수 없는 암호문이 진짜 레이블을 담고 있는지 내용 없는 dummy인지 구별할 수 없다. 안전성 부분은 논증의 개요다.
+**안전성으로 이어지는 과정.** 평가자는 같은 선의 두 레이블을 함께 보는 일이 없다. 입력선에서 참이다. $P_1$의 입력선에서는 active label 하나만 받았고, 자기 입력선에서는 OT가 하나만 준다. 내부 선에서는 귀납적으로 참이다. 게이트의 입력선마다 레이블을 하나씩만 갖고 있으면 암호문 넷 가운데 하나만 복호화할 수 있고, 거기서 나오는 출력 레이블도 하나다. 레이블 자체는 중간 비트의 뜻을 알려 주지 않는다. 공개 회로와 자기 입력, 허용된 출력에서 논리적으로 알아낼 수 있는 값은 예외가 된다. 이 관찰에서 시뮬레이터가 나온다. $y$와 $F(x,y)$만 아는 $\mathsf{Sim}_{P_2}$는 모든 선에 무작위 레이블을 하나씩 골라 active label로 삼고, 각 게이트에서 두 입력 active label로 열리는 항목 하나에만 출력선의 active label을 제대로 암호화해 넣고, 나머지 세 항목은 같은 길이의 무작위 문자열로 채우며, 출력선의 active label이 $F(x,y)$로 해독되도록 해독 정보를 만든다. $P_2$는 열 수 없는 암호문이 진짜 레이블을 담고 있는지 내용 없는 dummy인지 구별할 수 없다. 안전성 부분은 논증의 개요다.
 
 자세한 설명: 21번 글 [평가가 올바른 이유](/posts/ai-security-garbled-circuit/#평가가-올바른-이유), [안전성의 직관](/posts/ai-security-garbled-circuit/#안전성의-직관), [평가자의 view를 만드는 시뮬레이터](/posts/ai-security-garbled-circuit/#평가자의-view를-만드는-시뮬레이터)
 
@@ -3656,6 +3680,8 @@ Random oracle $H$의 답은 다음과 같이 정해졌다고 한다.
 | $1110\,\Vert\,0011\,\Vert\,1$ | $10000$ |
 | $1100\,\Vert\,\texttt{out}\,\Vert\,1$ | 최하위 비트 1 |
 | $0001\,\Vert\,\texttt{out}\,\Vert\,1$ | 최하위 비트 1 |
+
+<details><summary>61번 풀이</summary>
 
 **표를 만든다.** 레이블을 5비트 문자열로 붙여 쓰면 $w_c^0=11001$, $w_c^1=00010$이다. 네 입력 조합마다 $e_{v_a,v_b}=H(k_a^{v_a}\,\Vert\,k_b^{v_b}\,\Vert\,1)\oplus w_c^{\,v_a\vee v_b}$를 계산해 $\langle p_a^{v_a},p_b^{v_b}\rangle$ 자리에 놓는다.
 
@@ -3699,17 +3725,19 @@ $d_0$은 $p_c^0=1$ 자리에, $d_1$은 $p_c^1=0$ 자리에 놓이므로 $D\langl
 
 </details>
 
+</details>
+
 ## 5. 여러 글을 잇는 문제
 
 <details><summary>62. [종합] 영지식 증명의 시뮬레이터와 다자간 계산(MPC)의 시뮬레이터를 비교하라. 각각 누구의 view를 무엇만 가지고 만드는지, 시뮬레이터가 존재한다는 것이 왜 "더 알아낸 것이 없다"는 뜻이 되는지 쓰고, HVZK와 full ZK의 구별을 준정직 안전성과 악의적 안전성의 구별과 나란히 놓아 서술하라.</summary>
 
-두 정의는 같은 방법을 쓴다. 숨겨야 할 것을 받지 않은 알고리즘이 공격자가 본 것과 구별되지 않는 것을 만들 수 있으면, 공격자가 본 것에는 숨겨야 할 것에 대한 정보가 없다고 본다.
+두 정의 모두 허용된 정보만 받은 시뮬레이터가 실제 view와 구별되지 않는 분포를 만들 수 있어야 한다. 따라서 허용된 정보에서 이미 알아낼 수 있는 사실은 보안 위반으로 보지 않는다.
 
 | | 영지식 증명 | MPC (준정직) |
 | --- | --- | --- |
 | 누구의 view를 만드는가 | 검증자 | 부패한 참여자들 |
 | 시뮬레이터가 받는 것 | 공개 입력(statement)뿐. Witness는 받지 않는다 | 부패한 참여자들의 입력과 출력뿐. 정직한 참여자의 입력은 받지 않는다 |
-| 얻는 결론 | 검증자는 주장이 참이라는 것만 안다 | 공격자는 자기 출력까지만 안다 |
+| 얻는 결론 | 공개 명제가 참이라는 사실 외에 증명 과정에서 추가로 얻는 정보가 없다 | 부패한 참여자들의 입력과 출력에서 알 수 있는 것 외에 추가로 얻는 정보가 없다 |
 
 **시뮬레이터가 존재한다는 것의 뜻.** 공격자가 실제 view에서 어떤 값을 효율적으로 계산해 낸다면, 먼저 시뮬레이터로 view를 만든 다음 같은 계산을 해도 구별할 수 없는 결과가 나온다. 그런데 시뮬레이터는 witness도, 정직한 참여자의 입력도 받지 않았다. 따라서 그 계산 능력은 프로토콜의 메시지가 새로 준 것이 아니다. 영지식에서는 증명자가 알려 준 비밀 덕분이 아니라는 말이 되고, MPC에서는 프로토콜의 메시지에 부패한 참여자들의 입력과 출력에서 계산할 수 없는 정보가 들어 있지 않다는 말이 된다.
 
@@ -3722,9 +3750,9 @@ $d_0$은 $p_c^0=1$ 자리에, $d_1$은 $p_c^1=0$ 자리에 놓이므로 $D\langl
 
 규칙을 따르는 상대에 대해서는 시뮬레이터 하나가 모든 경우를 처리하고, 규칙을 벗어나는 상대에 대해서는 시뮬레이터가 그 상대에 의존해도 된다. 규칙을 따른다는 가정 위에 세운 논증은 그 가정이 깨지면 쓸 수 없다. QR 프로토콜의 정직한 검증자용 시뮬레이터는 $b$를 마음대로 고르는데, $V^*$가 첫 메시지를 보고 고르는 질문과 맞지 않으면 그 기록은 $V^*$의 view가 아니다. 공개키 암호로 만든 OT의 수신자 시뮬레이터도 수신자가 정해진 대로 키 하나를 비밀키 없이 뽑는다는 데 기대고, 키 쌍을 두 개 생성하는 악의적인 수신자에게는 통하지 않는다.
 
-**같은 도구가 다시 쓰이는 곳.** 악의적인 검증자에 대한 영지식 시뮬레이터는 질문을 추측해 첫 메시지를 만들고, 추측이 틀리면 $V^*$를 되감는다. MPC의 악의적 시뮬레이터는 공격자 $\mathcal A$를 자기 안에서 실행하면서 공격자의 유효 입력을 추출해야 하고, 그 수단 가운데 하나가 되감기다. $\mathcal A$를 같은 상태에서 서로 다른 challenge로 두 번 실행하는 것으로, QR의 추출기가 같은 첫 메시지에 대한 두 응답에서 witness를 계산한 것과 같은 방법이다. 되감기는 보안 증명 안에서 시뮬레이터에게만 주어지는 권한이고 실제 참여자가 가지는 능력이 아니다.
+**같은 도구가 다시 쓰이는 곳.** QR에서 악의적인 검증자에 대한 영지식 시뮬레이터는 질문을 추측해 첫 메시지를 만들고, 추측이 틀리면 $V^*$를 되감는다. 악의적 공격자에 대한 MPC 시뮬레이터는 이상 세계에 낼 유효 입력을 정해야 한다. 프로토콜에 따라 되감기를 쓸 수도 있지만, secure sum에서 $P_2$의 유효 입력은 받은 두 값으로 바로 정해진다. 되감기는 보안 증명에서 시뮬레이터나 추출기가 사용하는 기법이다.
 
-**다른 점.** 영지식 증명에서 비밀을 가진 참여자는 증명자 하나이고 검증자에게는 비밀 입력이 없다. MPC에서는 모든 참여자가 비밀 입력을 가지고 출력을 받는다. 그래서 MPC의 정의는 view만이 아니라 view와 출력의 결합분포를 비교하고, 악의적 안전성에서는 부패한 참여자의 입력을 시뮬레이터가 정해 이상 세계의 제삼자에게 낸다.
+**다른 점.** 여기서 다룬 영지식 증명에서는 증명자가 witness를 가진다. MPC에서는 여러 참여자가 각자 비밀 입력을 가질 수 있고, 받을 출력도 서로 다를 수 있다. 그래서 MPC의 정의는 view만이 아니라 view와 출력의 결합분포를 비교하고, 악의적 안전성에서는 부패한 참여자의 입력을 시뮬레이터가 정해 이상 세계의 제삼자에게 낸다.
 
 **빠뜨리기 쉬운 것.** 시뮬레이터는 공격을 수행하는 주체가 아니라 정의에 등장하는 알고리즘이다. 시뮬레이터가 무엇을 받지 않는지를 적어야 정의가 된다. 영지식에서는 witness, MPC에서는 정직한 참여자의 입력이다.
 
@@ -3749,11 +3777,11 @@ $d_0$은 $p_c^0=1$ 자리에, $d_1$은 $p_c^1=0$ 자리에 놓이므로 $D\langl
 <details><summary>64. [종합] 회로 C와 공개 입력 x, witness w에서 출발해 Plonk Poly-IOP를 KZG와 Fiat-Shamir로 옮긴 SNARK의 증명이 만들어지고 검증되기까지를 한 흐름으로 쓰라. 증명의 간결성, 비대화형, 지식 건전성이 그 흐름의 어느 구성요소에서 나오는지도 밝혀라.</summary>
 
 1. **계산을 회로로 쓴다.** 검증할 계산을 체 $\mathbb F_p$ 위의 산술회로 $C$로 나타내고, 공개 입력 $x$와 witness $w$에 대해 $C(x,w)=0$을 증명할 관계로 삼는다.
-2. **회로를 전처리한다.** $\mathrm{Setup}(C)$가 게이트의 종류를 담은 selector $S$와 배선을 담은 순열 $W$를 계산해 고정한다. 회로에만 의존하고 비밀을 쓰지 않으므로 untrusted setup이다. PCS의 매개변수 생성은 이것과 별개의 단계이고, KZG는 비밀 $\tau$를 쓰는 setup이 필요하다.
+2. **회로를 전처리한다.** $\mathrm{Setup}(C)$가 게이트의 종류를 담은 selector $S$와 배선을 담은 순열 $W$를 계산해 고정한다. 이 전처리는 공개 회로로부터 누구나 다시 계산해 확인할 수 있다. PCS의 매개변수 생성은 이것과 별개의 단계이고, KZG는 비밀 $\tau$를 쓰는 setup이 필요하다.
 3. **Trace를 다항식 하나에 담는다.** 증명자가 $x,w$로 회로를 계산해 모든 입력과 각 게이트의 왼쪽 입력, 오른쪽 입력, 출력을 표로 적고, 크기 $d=3\lvert C\rvert+\lvert I\rvert$인 $\Omega$의 점들에 배치해 보간한 다항식 $T$를 고정한다.
 4. **$T$가 올바른 trace임을 네 조건으로 나눈다.** 공개 입력이 맞는가(ZeroTest), 모든 게이트가 gate identity를 만족하는가(ZeroTest), 배선으로 이어진 칸의 값이 같은가(지정 순열 검사), 출력이 맞는가(평가 한 번)다.
 5. **각 검사를 무작위 한 점의 다항식 항등식으로 바꾼다.** ZeroTest는 소멸다항식으로 나눈 몫을, 지정 순열 검사는 challenge $\beta,\gamma$를 받은 뒤 비율의 누적곱 $t$와 몫을 증명자가 고정하게 하고, 검증자가 무작위 평가점 $r$에서 필요한 값들을 질의해 항등식을 확인한다. 여기까지가 Poly-IOP이고, 증명자가 보내는 것은 다항식의 oracle이다.
-6. **Oracle을 commitment로 바꾼다.** $\langle T\rangle,\langle S\rangle,\langle W\rangle$와 도구의 추가 oracle을 KZG commitment로, oracle 질의를 평가값과 평가 증명으로 바꾼다. 평가 증명은 $f(X)-v$를 $X-u$로 나눈 몫의 commitment이고 검증자는 pairing 식 하나로 확인한다.
+6. **Oracle을 commitment로 바꾼다.** $\langle T\rangle,\langle S\rangle,\langle W\rangle$와 도구의 추가 oracle을 KZG commitment로, oracle 질의를 평가값과 평가 증명으로 바꾼다. 평가 증명은 $f(X)-v$를 $X-u$로 나눈 몫의 commitment이고 검증자는 각 평가 증명을 pairing 등식으로 확인한다.
 7. **무작위 점을 해시로 바꾼다.** $\beta,\gamma,r$를 Fiat-Shamir로, 곧 공개 입력과 앞서 보낸 commitment들을 포함한 transcript의 해시로 계산한다. 증명자는 commitment, 평가값, 평가 증명을 한 번에 보낸다.
 8. **검증한다.** 검증자는 같은 해시로 challenge를 다시 계산하고, $x$로 $v$를 보간해 $v(r)$와 소멸다항식의 값을 직접 계산하며, 평가 증명을 확인한 뒤 네 검사의 식에 평가값을 대입해 본다.
 
@@ -3778,12 +3806,12 @@ $d_0$은 $p_c^0=1$ 자리에, $d_1$은 $p_c^1=0$ 자리에 놓이므로 $D\langl
 | --- | --- | --- | --- |
 | 데이터의 주인 | 한 참여자 | 모든 참여자 | 증명자가 witness를 가진다 |
 | 계산하는 주체 | 데이터를 볼 수 없는 서버 | 데이터의 주인들 자신. 프로토콜을 함께 실행한다 | 증명자. 검증자는 계산을 다시 하지 않고 증명을 검사한다 |
-| 보장하려는 것 | 서버가 아무것도 알지 못한다 | 각 참여자가 출력 이외에는 아무것도 알지 못한다 | 정한 관계와 계산 규칙에 맞는 결과라는 것. zk-를 더하면 witness도 드러나지 않는다 |
+| 보장하려는 것 | 서버에 입력 데이터의 내용을 숨긴다 | 각 참여자가 자기 입력과 허용된 출력으로 알 수 있는 것 외에 추가 정보를 얻지 못한다 | 정한 관계와 계산 규칙에 맞는 결과임을 검증한다. 영지식성까지 갖추면 witness에 대한 추가 정보도 숨긴다 |
 | 대표적인 도구 | 동형암호 | garbled circuit, secret sharing | Poly-IOP, 다항식 commitment, Fiat-Shamir |
 
-**외주 계산과 MPC.** 둘 다 비밀을 유지한 채 계산하는 방법이다. 외주 계산에서 서버는 데이터를 암호문으로만 받아 계산하고 결과도 암호문으로 돌려준다. MPC에서는 모든 참여자가 데이터의 주인이면서 동시에 계산하는 주체다. 비용 구조가 다르다. FHE는 주고받는 데이터가 적은 대신 계산이 무겁고, MPC는 계산이 가벼운 대신 통신량이 회로 크기에 따라 늘어난다. 어느 것이 나은지는 계산 비용과 대역폭 비용의 상대적인 크기에 달려 있다.
+**외주 계산과 MPC.** 둘 다 비밀을 유지한 채 계산하는 방법이다. 외주 계산에서 서버는 데이터를 암호문으로만 받아 계산하고 결과도 암호문으로 돌려준다. MPC에서는 모든 참여자가 데이터의 주인이면서 동시에 계산하는 주체다. 비용 구조가 다르다. 강의에서 비교한 방식에서는 FHE의 암호문 계산 비용이 크고, 기본 Yao GC에서는 게이트 수에 비례해 표의 전송량이 늘어난다. 어느 것이 나은지는 계산 비용과 대역폭 비용의 상대적인 크기에 달려 있다.
 
-**영지식 증명·SNARK와 MPC.** 영지식 증명에서 비밀을 가진 참여자는 증명자 하나다. 검증자는 주장이 참이라는 사실 말고는 아무것도 알지 못한다. MPC는 모든 참여자가 비밀 입력을 가진 대칭적인 상황을 다룬다.
+**영지식 증명·SNARK와 MPC.** 영지식 증명에서는 공개 명제의 참 여부 외에 검증자가 증명 과정에서 추가 정보를 얻지 않는다. MPC에서는 여러 참여자가 각자 비밀 입력을 가질 수 있고, 자기 입력과 출력만으로 상대 입력의 일부가 논리적으로 결정되기도 한다.
 
 **SNARK가 더하는 것.** 검증 가능한 계산에서는 계산을 수행하는 주체와 결과를 신뢰할지 결정하는 주체가 나뉜다. 큰 계산이라고 해서 모든 검증자가 그만큼 다시 실행해야 하는 것은 아니다. 다만 증명자의 작업량, 증명 생성 시간, 검증 시간, 공개 입력 크기는 서로 다른 비용이고, 검증 비용이 줄어든다고 시스템 전체의 계산량이 줄어드는 것은 아니다. 숨기는 성질은 선택 사항이다. SNARK는 지식 건전성을 요구하고, zk-SNARK가 되어야 영지식성도 요구한다.
 
@@ -3801,7 +3829,7 @@ $d_0$은 $p_c^0=1$ 자리에, $d_1$은 $p_c^1=0$ 자리에 놓이므로 $D\langl
 
 ### 모의시험 0회
 
-조건도 숫자도 주지 않고 한 줄로만 묻는다. "파라미터를 사용하여"라는 말이 있으면 기호를 스스로 정해 무엇인지 밝히고 식까지 쓴다. 열두 문제이고, 네 문제씩 끊으면 시험 한 번 분량쯤 된다. 답안은 외워서 쓸 수 있는 길이로 줄였다.
+마지막 수업에서 짚은 개념을 중심으로 열두 문제를 묶었다. 네 문제씩 끊어 답을 가리고 쓴다. "파라미터를 사용하여"라는 말이 있으면 기호의 뜻과 식을 함께 적는다. 각 답안에서 **어떤 조건에서 성립하는지**와 **그 조건이 왜 필요한지**까지 설명할 수 있는지 확인한다.
 
 **문제 1. 영지식 증명의 정의**
 
@@ -3824,13 +3852,13 @@ $d_0$은 $p_c^0=1$ 자리에, $d_1$은 $p_c^1=0$ 자리에 놓이므로 $D\langl
 
 **(c)** 시뮬레이터 $\mathsf{Sim}$은 witness $w$ 없이 statement $x$만 받아 가짜 view를 출력하는 확률적 다항시간(PPT) 알고리즘이다. 영지식임을 보이려면 이런 시뮬레이터를 제시하고, 그 출력이 실제 view와 구별되지 않음을 보인다. 검증자가 혼자 만들 수 있는 것을 받았을 뿐이므로 대화에서 새로 알아낸 것이 없다.
 
-**(d)** $L$에 대한 프로토콜 $(P,V)$가 영지식이라는 것은, PPT 시뮬레이터 $\mathsf{Sim}$이 존재해서 모든 $x\in L$에 대해
+**(d)** 정직한 $V$를 고정한 강의의 첫 정의(HVZK)에서는 PPT 시뮬레이터 $\mathsf{Sim}$ 하나가 존재해서 모든 $x\in L$에 대해
 
 $$
 \mathrm{view}_V(P,V)[x]\approx_c\mathsf{Sim}(x,1^\lambda)
 $$
 
-라는 뜻이다. $\lambda$는 보안 매개변수다. $\approx_c$는 어떤 PPT 구별자 $D$도 두 분포를 무시할 수 있는 차이로밖에 구별하지 못한다는 뜻이다. $x\notin L$이면 지킬 비밀이 없으므로 $x\in L$에만 요구한다.
+가 성립해야 한다. Full ZK에서는 (e)처럼 모든 PPT 검증자에 대해 이 조건을 요구한다. $\lambda$는 보안 매개변수다. $\approx_c$는 어떤 PPT 구별자 $D$도 두 분포를 무시할 수 있는 차이로밖에 구별하지 못한다는 뜻이다. $x\notin L$이면 지킬 비밀이 없으므로 $x\in L$에만 요구한다.
 
 **(e)**
 
@@ -3850,16 +3878,16 @@ $$
 - (c) 시뮬레이터가 있는데도 soundness가 깨지지 않는 이유를 쓰라.
 - (d) 프로토콜의 기록을 제삼자에게 보여 주면 증명이 되는가?
 - (e) 검증자가 악의적이면 시뮬레이터를 어떻게 만드는가?
-- (f) "$x$를 안다"는 것은 무슨 뜻인가? Proof of knowledge를 정의하라.
+- (f) QR에서 제곱근을 "안다"는 것은 무슨 뜻인가? 추출기와 지식 오류를 사용해 proof of knowledge를 정의하라.
 
 <details><summary>모의시험 0회 문제 2 답안</summary>
 
 **(a)** 공통 입력은 $(N,y)$이고 증명자는 $y\equiv x^2\pmod N$인 $x\in\mathbb Z_N^*$를 안다.
 
 1. $P$가 무작위 $r\in\mathbb Z_N^*$를 골라 $s=r^2$을 보낸다.
-2. $V$가 무작위 비트 $b\in\{0,1\}$을 보낸다.
+2. $V$는 $y,s\in\mathbb Z_N^*$인지 확인하고 균등한 무작위 비트 $b\in\{0,1\}$을 보낸다.
 3. $P$가 $b=1$이면 $z=r$, $b=0$이면 $z=rx$를 보낸다.
-4. $V$는 $b=1$이면 $z^2\equiv s$, $b=0$이면 $z^2\equiv sy$인지 확인한다.
+4. $V$는 $z\in\mathbb Z_N^*$인지 확인하고 $z^2\equiv s y^{1-b}\pmod N$을 검사한다. 즉 $b=1$이면 $z^2\equiv s$, $b=0$이면 $z^2\equiv sy$다.
 
 $b$의 0과 1을 서로 바꿔 정해도 되지만, 답안 안에서는 하나로 통일한다.
 
@@ -3867,21 +3895,21 @@ $b$의 0과 1을 서로 바꿔 정해도 되지만, 답안 안에서는 하나�
 
 $s,b,z$는 확률변수이므로 같다는 것은 값이 아니라 분포가 같다는 뜻이다. 실제 기록에서도 $b$와 $z$는 서로 독립이고 균등하며 $s$는 둘로 정해진다. 그래서 두 분포가 정확히 같고, QR 프로토콜은 perfect HVZK다.
 
-**(c)** 메시지의 순서가 다르다. 실제 증명자는 $s$를 먼저 보낸 뒤 $b$를 받는다. $x$가 없으면 한쪽 $b$에만 대비할 수 있어 성공 확률이 $1/2$이다. 시뮬레이터는 $b$를 먼저 정하고 $s$를 나중에 계산하며, 누구와 대화하는 것이 아니라 기록을 혼자 쓸 뿐이다.
+**(c)** 실제 대화에서는 $s$를 먼저 고정한 뒤 검증자가 $b$를 고른다. **거짓 입력**에서는 같은 $s$에 두 질문을 모두 통과하는 응답이 있을 수 없으므로 한 라운드의 수락 확률은 최대 $1/2$이다. 시뮬레이터는 **참인 입력**에서 $b,z$를 먼저 고르고 $s$를 역산해 기록을 만들 뿐이다.
 
 **(d)** 되지 않는다. $x$를 몰라도 누구나 같은 분포의 기록을 만들 수 있기 때문이다. 확신을 얻는 것은 $s$를 받은 뒤에 자기가 $b$를 무작위로 고른 검증자뿐이다.
 
 **(e)** $V^*$의 질문 $b$를 추측하고, 틀리면 되감는다.
 
-1. $V^*$의 난수를 고정한다. 추측 $b'$과 $z$를 무작위로 고르고 (b)처럼 $s$를 계산한다.
-2. $V^*$에게 $s$를 주고 실제 질문 $b$를 받는다.
-3. $b=b'$이면 $(s,b,z)$를 출력한다. 아니면 되감아 1부터 다시 한다.
+1. $V^*$의 난수 테이프 $\rho$를 뽑아 고정하고 시작 상태를 저장한다.
+2. 추측 비트 $b'$과 $z\in\mathbb Z_N^*$를 독립적으로 균등하게 뽑는다. (b)에서 $b$ 대신 $b'$을 써서 $s$를 계산하고 $V^*$에게 보내 실제 질문 $b$를 받는다.
+3. $b=b'$이면 $(s,b,z,\rho)$를 출력한다. 다르면 $\rho$는 유지하고 시작 상태로 되감아 2부터 다시 한다.
 
 $s$의 분포는 $b'$과 무관하므로 $V^*$는 추측에 맞춰 질문을 바꿀 수 없다. 한 번에 성공할 확률이 $1/2$이고 평균 두 번이면 끝난다.
 
-**(f)** 그 증명자에게서 $x$를 효율적으로 뽑아낼 수 있다는 뜻이다. 관계 $R$에 대한 proof of knowledge는, PPT 추출기 $E$가 존재해서 모든 $P^*$와 $x$에 대해 $P^*$가 건전성 오류보다 눈에 띄게 큰 확률로 $V$를 통과하면 $E^{P^*}(x)$가 기대 다항시간에 $(x,w)\in R$인 $w$를 출력한다는 것이다. 여기서 $x$는 statement, $w$는 witness다. $E$는 $P^*$를 블랙박스로 실행하고 되감을 수 있다.
+**(f)** 공개 입력을 $u$, witness를 $w$라 하자. 관계 $R$에 대한 지식 증명이란 추출기 $E$가 존재해서, 모든 $P^*$와 $u$에 대해 $P^*$의 수락 확률이 지식 오류 $\kappa$를 무시할 수 없는 차이로 넘으면 $E^{P^*}(u)$가 기대 다항시간에 $R(u,w)=1$인 $w$를 출력한다는 뜻이다.
 
-그러므로 witness를 모르고는 통과할 수 없다. "그런 $w$가 존재한다"보다 강한 주장이다. QR에서는 같은 $s$에 대해 $b=1$의 응답 $z_1$과 $b=0$의 응답 $z_0$을 받아 $z_0z_1^{-1}$을 출력한다.
+**한 번 통과했다고 지식을 보인 것은 아니다.** QR 한 라운드에서는 질문 하나를 미리 찍어도 $1/2$의 확률로 통과할 수 있다. 이 기준을 눈에 띄게 넘는 증명자는 같은 $s$에서 되감아 서로 다른 두 질문의 수락 응답을 얻을 수 있다. 이때 $u=(N,y)$이고 $w=z_0z_1^{-1}\bmod N$은 $y$의 유효한 제곱근 하나다.
 
 더 자세한 답안: 9, 10, 11, 12번 문제.
 
@@ -3899,21 +3927,21 @@ $s$의 분포는 $b'$과 무관하므로 $V^*$는 추측에 맞춰 질문을 바
 
 **(a)** Succinct Non-interactive ARgument of Knowledge다.
 
-- Succinct: 증명이 짧고 검증이 빠르다. 계산을 검증하는 비용이 계산을 다시 하는 비용보다 훨씬 작다. 예를 들면 $|\pi|=O(\log|C|)$, 검증 시간 $O(|x|+\log|C|)$이다.
-- Non-interactive: 증명자가 메시지 $\pi$ 하나만 보내고, 누구나 나중에 검증할 수 있다.
-- Argument: soundness가 다항시간 증명자에 대해서만 성립한다.
-- of Knowledge: 통과하는 증명자는 witness를 안다. 효율적인 추출기가 존재한다는 뜻이다.
+- **Succinct:** 증명은 짧고 검증은 빠르다. 강의의 strongly succinct 예에서는 $|\pi|=O(\log |C|)$이고 검증 시간은 $O(|x|+\log |C|)$이다. 공개 입력 $x$를 읽는 비용은 남는다.
+- **Non-interactive:** 증명자가 $\pi$ 하나를 보내면 검증을 위해 더 대화할 필요가 없다. 강의의 구성은 공개 검증도 가능하다.
+- **Argument:** 다항시간 증명자에 대해 건전성을 요구한다.
+- **of Knowledge:** 충분히 높은 확률로 검증을 통과하는 효율적인 증명자에게서 유효한 witness를 추출할 수 있다.
 
-증명이 witness를 드러내지 않는 성질까지 있으면 zk-SNARK다.
+공개 명제가 참이라는 사실 외에 증명에서 추가 정보를 얻지 못하도록 영지식성까지 갖추면 zk-SNARK다.
 
 **(b)** 유한체 $\mathbb F_p$ 위의 산술회로는 방향 비순환 그래프(DAG)다. 입력 노드에는 상수와 변수가, 내부 노드인 게이트에는 $+$, $-$, $\times$가 붙고, 마지막 게이트가 출력을 낸다. 다변수 다항식 하나와 그것을 계산하는 순서를 함께 나타내며, 크기 $|C|$는 게이트 수다.
 
-SNARK는 특정 문제 하나가 아니라 어떤 statement에도 쓸 수 있어야 한다. NP 증명에서 검증자가 하는 검사를 회로 $C$로 쓰면 모든 주장이 "$C(x,w)=0$인 $w$를 안다"는 한 모양이 된다. 여기서 $x$는 공개 입력, $w$는 비밀 witness다. 산술회로로 쓰면 다항식으로 다룰 수 있다.
+SNARK는 특정 문제 하나가 아니라 회로로 표현한 일반적인 NP 관계를 다룬다. NP 증명에서 검증자가 하는 검사를 회로 $C$로 쓰면 모든 주장이 "$C(x,w)=0$인 $w$를 안다"는 한 모양이 된다. 여기서 $x$는 공개 입력, $w$는 비밀 witness다. 산술회로로 쓰면 다항식으로 다룰 수 있다.
 
 **(c)** 언어 $L$과 관계 $R$, 보안 매개변수 $\lambda$에 대해 $(P,V)$가 interactive argument라는 것은 다음을 뜻한다. $V$는 PPT이고, 정직한 $P$도 witness $w$를 받으면 PPT다.
 
-- Completeness: $(x,w)\in R$이면 $\Pr[\langle P(w),V\rangle(x)=\mathrm{accept}]=1$이다.
-- Computational soundness: 모든 **PPT** $P^*$와 모든 $x\notin L$에 대해 $\Pr[\langle P^*,V\rangle(x)=\mathrm{accept}]\le\operatorname{negl}(\lambda)$다.
+- Completeness: $(x,w)\in R$이면 $\Pr[\langle P(w),V\rangle(x,1^\lambda)=\mathrm{accept}]=1$이다.
+- Computational soundness: 모든 **PPT** $P^*$와 모든 $x\notin L$에 대해 $\Pr[\langle P^*,V\rangle(x,1^\lambda)=\mathrm{accept}]\le\operatorname{negl}(\lambda)$다.
 
 **(d)**
 
@@ -3922,7 +3950,7 @@ SNARK는 특정 문제 하나가 아니라 어떤 statement에도 쓸 수 있어
 | 속이는 증명자 | 계산 능력에 제한 없음 | PPT만 |
 | Soundness | 통계적 | 계산적 |
 | 기대는 것 | 가정 없음 | 해시, 이산로그 같은 암호학적 가정 |
-| 가정이 깨지면 | 그래도 속일 수 없다 | 속일 수 있다 |
+| 계산적 가정이 깨지면 | 통계적 오류 상한은 유지된다 | 그 가정에 의존한 건전성 증명을 더는 적용할 수 없다 |
 | 예 | QR, GI 프로토콜 | Fiat-Shamir 증명, SNARK |
 
 **(e)** Functional commitment scheme과 그에 맞는 interactive oracle proof(IOP)다. 앞의 것은 암호학적 도구이고 뒤의 것은 가정 없이 성립하는 정보이론적 도구다. 둘을 합치고 Fiat-Shamir를 적용하면 일반 회로의 SNARK가 된다.
@@ -3944,14 +3972,14 @@ SNARK는 특정 문제 하나가 아니라 어떤 statement에도 쓸 수 있어
 **(a)** 값을 먼저 봉투에 넣어 고정해 두고 나중에 열어 보이는 도구다. $\mathrm{commit}(m,r)\to\mathrm{com}$과 $\mathrm{verify}(m,\mathrm{com},r)\to$ accept/reject로 이루어진다.
 
 - Binding: $m\ne m'$이면서 같은 $\mathrm{com}$에 대해 둘 다 통과하는 $(m,r)$, $(m',r')$을 만들 수 없다. 보낸 사람이 나중에 값을 바꿀 수 없다는 뜻이다.
-- Hiding: $\mathrm{com}$은 $m$에 대해 아무것도 드러내지 않는다. 받은 사람이 열기 전에 값을 알 수 없다는 뜻이다.
+- **Hiding:** 같은 길이의 두 후보 메시지 중 어느 쪽에 대한 $\mathrm{com}$인지 열기 전에 구별하기 어려워야 한다.
 
 **(b)** $\mathrm{com}=H(m,r)$로 두고, 검증은 $\mathrm{com}=H(m,r)$인지 확인한다.
 
 - Binding: 서로 다른 두 방법으로 열면 $H(m,r)=H(m',r')$인 충돌을 찾은 것이다. $H$가 충돌 저항성을 가지면 어렵다.
 - Hiding: $r$이 무작위이고 충분히 길면, $H$를 random oracle로 볼 때 $H(m,r)$은 $m$을 드러내지 않는다.
 
-이 binding은 다항시간 공격자에게만 성립한다. 그래서 이것으로 만든 프로토콜은 argument다.
+이 binding은 다항시간 공격자에게만 성립한다. 그래서 이 binding을 근거로 건전성을 보인 프로토콜은 argument다.
 
 **(c)** $m$의 후보가 적으면 $\mathrm{com}=H(m)$은 후보를 모두 해시해 비교하는 것만으로 $m$이 드러난다. 가위바위보라면 세 번이면 된다. $r$을 새로 뽑아 넣으면 같은 $m$이라도 commitment가 매번 달라지고 무작위로 보인다.
 
@@ -3980,7 +4008,7 @@ $\mathrm{eval}$이 증명하는 것은 "$f(x)=y$이고, $f\in\mathcal F$이고, 
 
 <details><summary>모의시험 0회 문제 5 답안</summary>
 
-**(a)** 0이 아닌 $d$차 이하 다항식 $f\in\mathbb F_p[X]$의 근은 최대 $d$개다. 그래서 $r\in\mathbb F_p$를 균등하게 뽑으면 $\Pr[f(r)=0]\le d/p$다. $p$가 $d$보다 훨씬 크면 이 값은 무시할 만하므로, $f(r)=0$이면 높은 확률로 $f$는 0인 다항식이다. 변수가 여럿이어도 $d$를 전체 차수로 두면 성립하고, 이것이 Schwartz-Zippel(SZDL) lemma다. $f-g$에 적용하면 $f=g$인지도 확인할 수 있다.
+**(a)** $0$이 아닌 차수 $d$ 이하의 다항식 $f\in\mathbb F_p[X]$를 **먼저 고정**한다. 근이 최대 $d$개이므로 균등한 $r\in\mathbb F_p$에서 $\Pr_r[f(r)=0]\le d/p$다. 영다항식은 항상 통과하고, 영다항식이 아닌데 통과할 확률은 이 상한 이하다. 다변수에서는 전체 차수와 독립·균등한 평가점을 쓴다(Schwartz-Zippel). 두 다항식의 동일성 검사는 $f-g$에 적용한다.
 
 **(b)** 위수가 소수 $p$인 군 $\mathbb G$의 생성원을 $G$라 한다.
 
@@ -3991,7 +4019,7 @@ $\mathrm{eval}$이 증명하는 것은 "$f(x)=y$이고, $f\in\mathcal F$이고, 
 
 **(c)** $G$와 $kG$가 주어졌을 때 $k$를 구하는 문제다. 큰 타원곡선 군에서는 효율적으로 풀 수 없다고 가정한다. KZG에서는 공개된 $\tau G$에서 $\tau$를 알아내지 못하게 한다. $\tau$를 알면 $f(\tau)=g(\tau)$인 다른 $g$를 만들어 binding을 깰 수 있다.
 
-**(d)** $f\ne g$인데 $f(\tau)G=g(\tau)G$라고 하자. 그러면 $f(\tau)=g(\tau)$이므로 $\tau$는 $f-g$의 근이다. $f-g$는 0이 아닌 $d$차 이하 다항식이라 근이 최대 $d$개다. $\tau$는 비밀이고 무작위이므로, Schwartz-Zippel에 의해 이런 일이 일어날 확률은 $d/p$ 이하다. 다만 공격자는 $gp$를 보고 $f,g$를 고르므로, 엄밀하게는 이산로그의 변형인 $d$-SDH 가정에 기댄다.
+**(d)** $\tau$와 독립적으로 정한 서로 다른 두 다항식 $f,g$의 차수가 각각 $d$ 이하라고 하자. $f(\tau)G=g(\tau)G$이면 $\tau$가 $f-g$의 근이다. 근은 최대 $d$개이므로 균등한 $\tau$에서 두 commitment가 같을 확률은 $d/p$ 이하다. **이 계산은 직관이다.** 공개 매개변수 $gp$를 본 뒤 다항식을 고르는 경우까지 설명하려면 강의에서 제시한 $d$-SDH 가정이 필요하다.
 
 **(e)** 다음 세 가지가 같은 말이라는 점을 쓴다.
 
@@ -4007,13 +4035,13 @@ $$
 
 $f(u)\ne v$이면 이런 다항식 $q$가 없다. 증명은 군 원소 하나다.
 
-**(f)** Pairing은 $e(aG,bG)=e(G,G)^{ab}$를 만족하는 함수 $e:\mathbb G\times\mathbb G\to\mathbb G_T$다. (e)의 식은 숨겨진 두 값 $\tau-u$와 $q(\tau)$의 곱인데, 검증자는 $\tau$를 모르고 군 원소만으로는 덧셈만 할 수 있다. Pairing은 지수에서 곱셈을 한 번 할 수 있게 해 준다. 검증자는 다음을 확인한다.
+**(f)** Pairing은 $e(aG,bG)=e(G,G)^{ab}$와 $e(G,G)\ne 1$을 만족하는 효율적으로 계산 가능한 쌍선형 사상 $e:\mathbb G\times\mathbb G\to\mathbb G_T$다. (e)의 식은 숨겨진 두 값 $\tau-u$와 $q(\tau)$의 곱인데, 검증자는 $\tau$를 모르고 군 원소만으로는 덧셈과 공개 스칼라배만 할 수 있다. Pairing은 지수에서 곱셈을 한 번 할 수 있게 해 준다. 검증자는 다음을 확인한다.
 
 $$
 e(\mathrm{com}_q,\ H_1-uG)=e(\mathrm{com}_f-vG,\ G)
 $$
 
-좌변은 $e(G,G)^{q(\tau)(\tau-u)}$, 우변은 $e(G,G)^{f(\tau)-v}$다. 필요한 것은 $G$와 $H_1=\tau G$, pairing 두 번뿐이라 검증 시간이 $d$와 무관하다.
+좌변은 $e(G,G)^{q(\tau)(\tau-u)}$, 우변은 $e(G,G)^{f(\tau)-v}$다. 공개 매개변수에서 쓰는 것은 $G$와 $H_1=\tau G$뿐이고, pairing을 두 번 쓰므로 검증 시간이 $d$와 무관하다.
 
 더 자세한 답안: 21, 23, 24번 문제.
 
@@ -4032,7 +4060,7 @@ $$
 
 **(a)** 검증자의 난수가 모두 공개되는 프로토콜이다. 검증자가 보내는 메시지는 무작위 비트뿐이다.
 
-**(b)** Public-coin 대화형 프로토콜을 비대화형으로 바꾸는 방법이다. 검증자가 하는 일이 난수를 고르는 것뿐이므로, 증명자가 암호학적 해시 함수 $H$로 그 난수를 직접 계산한다. 증명자가 값을 마음대로 고르지 못하는 이유는 입력과 앞서 보낸 메시지가 해시에 들어가기 때문이다.
+**(b)** Public-coin 대화형 프로토콜을 비대화형으로 바꾸는 방법이다. 검증자가 보내는 메시지는 공개 난수뿐이므로, 증명자가 암호학적 해시 함수 $H$로 그 난수를 직접 계산한다. 증명자가 값을 마음대로 고르지 못하는 이유는 입력과 앞서 보낸 메시지가 해시에 들어가기 때문이다.
 
 $\mathrm{com}_f,\mathrm{com}_g$가 공개되어 있고 $f=g$를 증명할 때는 다음과 같다.
 
@@ -4042,9 +4070,9 @@ $\mathrm{com}_f,\mathrm{com}_g$가 공개되어 있고 $f=g$를 증명할 때는
 
 메시지가 하나이고 누구나 검증할 수 있다. 해시는 random oracle로 보고 분석한다.
 
-**(c)** 함수 $f$에 대한 oracle은 점 $u$를 주면 $f(u)$를 돌려주는 블랙박스다. 어느 점이든 물을 수 있고 답은 언제나 고정된 $f$ 하나와 일치하지만, $f$ 전체를 읽을 수는 없다.
+**(c)** 함수 $f$에 대한 oracle은 점 $u$를 주면 $f(u)$를 돌려주는 블랙박스다. 모든 답은 미리 고정된 $f$ 하나와 일치한다. 검증자는 함수의 표현 전체를 전달받지 않고 필요한 점에만 질의한다.
 
-**(d)** Interactive Oracle Proof, 곧 대화형 증명에 oracle을 더한 것이다. 보통의 대화형 증명에서는 증명자가 보낸 메시지를 검증자가 전부 읽는다. IOP에서는 증명자가 함수 $f_1,\ldots,f_t\in\mathcal F$를 oracle로 보내고, 검증자는 그 사이에 난수 $r_1,\ldots,r_{t-1}$을 보낸 뒤 몇 개의 점에서만 값을 물어 accept 여부를 정한다. 검증자의 메시지가 난수뿐이라 public-coin이고, Fiat-Shamir를 적용할 수 있다.
+**(d)** Interactive Oracle Proof, 곧 대화형 증명에 oracle을 더한 것이다. 보통의 대화형 증명에서는 증명자가 보낸 메시지를 검증자가 전부 읽는다. 강의의 public-coin IOP에서는 증명자가 함수 $f_1,\ldots,f_t\in\mathcal F$를 oracle로 보내고, 검증자는 그 사이에 난수 $r_1,\ldots,r_{t-1}$을 보낸 뒤 몇 개의 점에서만 값을 물어 accept 여부를 정한다. 검증자의 메시지가 난수뿐이라 public-coin이고, Fiat-Shamir를 적용할 수 있다.
 
 **(e)** 집합의 원소를 근으로 하는 다항식을 쓴다.
 
@@ -4058,9 +4086,9 @@ $X\subseteq W$는 $g$가 $f$를 나눈다는 것과 같다.
 2. 검증자가 무작위 $r\in\mathbb F_p$를 고르고 $f(r)$, $q(r)$을 묻는다.
 3. $g(r)$은 공개된 $X$로 직접 계산하고, $f(r)=g(r)\,q(r)$이면 accept한다.
 
-통과하면 Schwartz-Zippel에 의해 높은 확률로 $f=g\cdot q$이고, 따라서 $X\subseteq W$다.
+$f,q$를 먼저 고정한다는 점이 중요하다. $f,g,q$의 차수가 각각 $d$ 이하이고 $f\ne gq$이면 잘못 통과할 확률은 최대 $2d/p$다. $g\mid f$를 집합 포함으로 읽으려면 $f,g$가 위의 집합 다항식이라는 전제도 필요하다.
 
-**(f)** "$f$의 oracle을 보낸다"는 $\mathrm{com}_f$를 보내는 것이 되고, "$u$에서 묻는다"는 증명자가 $f(u)$와 평가 증명을 보내는 것이 된다. 답이 고정된 $f$ 하나와 일치한다는 것은 commitment의 binding이 보장한다.
+**(f)** "$f$의 oracle을 보낸다"는 $\mathrm{com}_f$를 보내는 것이 되고, "$u$에서 묻는다"는 증명자가 $f(u)$와 평가 증명을 보내는 것이 된다. 검증자는 평가 증명을 확인한다. 같은 commitment와 같은 점에서 서로 다른 두 값을 유효하게 열지 못하게 하는 것이 evaluation binding이다. 지식 건전성을 보일 때는 다항식의 추출 성질도 따로 쓴다.
 
 더 자세한 답안: 21, 26, 28, 29번 문제.
 
@@ -4084,11 +4112,11 @@ $X\subseteq W$는 $g$가 $f$를 나눈다는 것과 같다.
 
 **(b)** 목표는 $f\in\mathbb F_p^{(\le d)}[X]$가 $\Omega$의 모든 점에서 0임을 증명하는 것이다. 이것은 $Z_\Omega(X)=X^k-1$이 $f$를 나눈다는 것과 같다.
 
-1. 증명자가 $q(X)=f(X)/(X^k-1)$을 계산해 $q$의 oracle을 보낸다.
+1. 증명자가 $q(X)=f(X)/(X^k-1)$을 계산해 $q$의 oracle을 먼저 보낸다. 여기서는 $\deg f,\deg q\le d$, $k\le d$를 전제로 한다.
 2. 검증자가 무작위 $r\in\mathbb F_p$를 고르고 $f(r)$, $q(r)$을 묻는다.
 3. $f(r)=q(r)(r^k-1)$이면 accept한다.
 
-**(c)** $f$가 $\Omega$ 위에서 0이 아니면 $X^k-1$이 $f$를 나누지 않는다. 그러면 어떤 $q$에 대해서도 $f(X)-q(X)(X^k-1)$은 0이 아닌 다항식이고 차수는 $d+k$ 이하다. $q$가 고정된 뒤 $r$을 뽑으므로 Schwartz-Zippel에 의해
+**(c)** $f$가 $\Omega$의 한 점에서라도 0이 아니면 $X^k-1$이 $f$를 나누지 않는다. 그러면 차수 $d$ 이하인 어떤 $q$에 대해서도 $f(X)-q(X)(X^k-1)$은 0이 아닌 다항식이고 차수는 $d+k$ 이하다. $q$가 고정된 뒤 $r$을 뽑으므로 Schwartz-Zippel에 의해
 
 $$
 \Pr[\text{통과}]\le\frac{d+k}{p}\le\frac{2d}{p}
@@ -4109,9 +4137,9 @@ $$
 1. $t(\omega^{k-1})=1$
 2. 모든 $x\in\Omega$에서 $t(\omega x)-t(x)f(\omega x)=0$
 
-이 두 조건을 만족하는 $t$가 하나라도 있으면 $\prod_{a\in\Omega}f(a)=1$이다. 조건 2에 $x=\omega^{k-1}$을 넣으면 $\omega x=1$이므로 $t(1)=t(\omega^{k-1})f(1)=f(1)$이다. 여기서 조건 1을 썼다. 이어서 $x=1,\omega,\ldots$를 차례로 넣으면 $t(\omega^s)=\prod_{i\le s}f(\omega^i)$이고, $s=k-1$에서 $\prod_{a\in\Omega}f(a)=t(\omega^{k-1})=1$이다. 조건 1은 값 하나를 물어 확인하고, 조건 2는 ZeroTest로 확인한다.
+이 두 조건을 만족하는 $t$가 하나라도 있으면 $\prod_{a\in\Omega}f(a)=1$이다. 조건 2에 $x=\omega^{k-1}$을 넣으면 $\omega x=1$이므로 $t(1)=t(\omega^{k-1})f(1)=f(1)$이다. 여기서 조건 1을 썼다. 이어서 $x=1,\omega,\ldots$를 차례로 넣으면 $t(\omega^s)=\prod_{i=0}^{s}f(\omega^i)$이고, $s=k-1$에서 $\prod_{a\in\Omega}f(a)=t(\omega^{k-1})=1$이다. 조건 1은 값 하나를 물어 확인하고, 조건 2는 ZeroTest로 확인한다. 경계 조건을 빼면 $t\equiv0$이 어떤 $f$에 대해서도 순환식을 만족하므로 전체 곱이 1인지 알 수 없다.
 
-**(f)** $\Omega$에서 $g$가 0이 아니라고 하고, $t$에 $f/g$의 누적곱을 담는다. $t(\omega x)=t(x)\,f(\omega x)/g(\omega x)$의 양변에 $g(\omega x)$를 곱해 나눗셈을 없앤다. 검사할 조건은 $t(\omega^{k-1})=1$과, 모든 $x\in\Omega$에서 $t(\omega x)g(\omega x)-t(x)f(\omega x)=0$이다. 뒤의 것은 다시 ZeroTest다.
+**(f)** 모든 $a\in\Omega$에서 $g(a)\ne0$이라고 하고, $t$에 $f/g$의 누적곱을 담는다. $t(\omega x)=t(x)\,f(\omega x)/g(\omega x)$의 양변에 $g(\omega x)$를 곱해 나눗셈을 없앤다. 검사할 조건은 $t(\omega^{k-1})=1$과, 모든 $x\in\Omega$에서 $t(\omega x)g(\omega x)-t(x)f(\omega x)=0$이다. 뒤의 것은 다시 ZeroTest다.
 
 **(g)** 목표는 $(f(1),f(\omega),\ldots,f(\omega^{k-1}))$이 $(g(1),g(\omega),\ldots,g(\omega^{k-1}))$의 순서만 바꾼 것임을 증명하는 것이다. 중복까지 세는 multiset으로서 같다는 뜻이다. 값들을 근으로 하는 다항식을 만든다.
 
@@ -4119,7 +4147,7 @@ $$
 \hat f(X)=\prod_{a\in\Omega}(X-f(a)),\qquad \hat g(X)=\prod_{a\in\Omega}(X-g(a))
 $$
 
-인수분해가 유일하므로 $\hat f=\hat g$는 서로 순열이라는 것과 같다. 검증자가 무작위 $r$을 보내고 $\hat f(r)=\hat g(r)$을 확인하면 되는데, 이것은 분수의 ProdCheck다.
+인수분해가 유일하므로 $\hat f=\hat g$와 두 벡터가 서로 순열이라는 주장은 동치다. $f,g$를 먼저 고정한 뒤 검증자가 무작위 $r$을 뽑아 $\hat f(r)=\hat g(r)$를 검사한다. **모든 $a\in\Omega$에서 $r\ne g(a)$일 때** 다음과 같이 비율의 ProdCheck로 바꾼다. 누적곱과 몫을 고정한 뒤에는 ZeroTest용 평가점을 새로 뽑는다.
 
 $$
 \frac{\hat f(r)}{\hat g(r)}=\prod_{a\in\Omega}\frac{r-f(a)}{r-g(a)}=1
@@ -4150,7 +4178,7 @@ $$
 \hat f(X,Y)=\prod_{a\in\Omega}(X-Y\cdot W(a)-f(a)),\qquad \hat g(X,Y)=\prod_{a\in\Omega}(X-Y\cdot a-g(a))
 $$
 
-$\mathbb F_p[X,Y]$에서도 인수분해가 유일하므로 $\hat f=\hat g$이면 쌍들의 목록이 서로 순열이다. 이 등식은 무작위 점을 넣어 ProdCheck로 확인한다.
+$\mathbb F_p[X,Y]$에서도 인수분해가 유일하므로 $\hat f=\hat g$이면 쌍들의 목록이 서로 순열이다. $f,g,W$를 먼저 고정하고 무작위 $(r,s)$에서 두 곱을 비교한다. 모든 $a\in\Omega$에서 $r-sa-g(a)\ne0$이면 비율의 ProdCheck를 쓸 수 있다.
 
 **(c)** 회로의 모든 게이트에 대해 왼쪽 입력, 오른쪽 입력, 출력을 적고 입력값까지 적은 표다. 게이트의 중간값도 모두 들어가는, 계산 전체의 기록이다.
 
@@ -4159,14 +4187,14 @@ $\mathbb F_p[X,Y]$에서도 인수분해가 유일하므로 $\hat f=\hat g$이�
 - 입력: $T(\omega^{-j})=$ 입력 $j$ $(j=1,\ldots,|I|)$
 - 게이트 $l$ $(l=0,\ldots,|C|-1)$: $T(\omega^{3l})=$ 왼쪽 입력, $T(\omega^{3l+1})=$ 오른쪽 입력, $T(\omega^{3l+2})=$ 출력
 
-계수는 NTT로 $O(d\log d)$ 시간에 구한다.
+$d$개 점을 보간하면 차수 $d-1$ 이하인 $T$가 유일하게 정해진다. 위의 $\le d$는 강의에서 허용한 차수 한계다. NTT를 쓰면 계수는 $O(d\log d)$ 시간에 구한다.
 
 **(d)** 네 가지다.
 
 1. $T$가 올바른 공개 입력을 담고 있다. 공개 입력을 보간한 $v(X)$에 대해, 공개 입력 자리에서 $T-v$가 0인지 ZeroTest한다. 비밀 입력은 여기서 검사하지 않는다.
-2. 모든 게이트가 올바르게 계산되었다. Gate identity를 ZeroTest한다.
+2. 모든 게이트가 올바르게 계산되었다. **게이트 시작점** $\Omega_{\rm gates}$에서만 gate identity를 ZeroTest한다.
 3. 배선이 올바르다. Prescribed permutation check를 쓴다.
-4. 마지막 게이트의 출력이 0이다. $T(\omega^{3|C|-1})=0$인지 값 하나를 묻는다.
+4. 마지막 게이트의 출력이 맞다. $C(x,w)=0$이면 $T(\omega^{3|C|-1})=0$인지 한 점에서 확인한다. 공개 출력이 $y$이면 같은 위치를 $y$와 비교한다.
 
 **(e)** 게이트 종류를 담는 selector 다항식 $S$를 쓴다. 게이트 $l$이 덧셈이면 $S(\omega^{3l})=1$, 곱셈이면 $0$이다. 각 게이트의 첫 자리를 모은 $\Omega_{\mathrm{gates}}=\{1,\omega^3,\ldots,\omega^{3(|C|-1)}\}$의 모든 $y$에서 다음이 성립해야 한다.
 
@@ -4215,9 +4243,9 @@ $T(y)$, $T(\omega y)$, $T(\omega^2y)$는 같은 게이트의 왼쪽 입력, 오�
 - $\mathsf{Real}_\pi(\kappa,C;x_1,\ldots,x_n)$: $\pi$를 정직하게 실행하고 $(\{V_i\mid i\in C\},\ (y_1,\ldots,y_n))$을 출력한다. $V_i$와 $y_i$는 $P_i$의 view와 출력이다.
 - $\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}(\kappa,C;x_1,\ldots,x_n)$: $(y_1,\ldots,y_n)\leftarrow\mathcal F(x_1,\ldots,x_n)$을 계산하고 $(\mathsf{Sim}(C,\{(x_i,y_i)\mid i\in C\}),\ (y_1,\ldots,y_n))$을 출력한다.
 
-시뮬레이터 $\mathsf{Sim}$이 존재해서 모든 $C$와 모든 입력에 대해 $\mathsf{Real}_\pi\approx\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}$이면, $\pi$는 semi-honest 공격자에 대해 $\mathcal F$를 안전하게 실현한다.
+확률적 다항시간(PPT) 시뮬레이터 $\mathsf{Sim}$이 존재해서 모든 $C$와 모든 입력에 대해 $\mathsf{Real}_\pi\approx\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}$이면, $\pi$는 semi-honest 공격자에 대해 $\mathcal F$를 안전하게 실현한다.
 
-**(g)** 정확성까지 정의에 넣기 위해서다. 모두가 0을 출력하는 프로토콜은 아무것도 새지 않지만 $\mathcal F$를 계산하지 않는다. $C=\varnothing$일 때도 두 세계의 출력이 같아야 하므로 이런 프로토콜이 걸러진다. $\mathcal F$가 무작위 함수이면 view와 출력이 함께 맞는지도 보아야 하므로 둘의 결합분포를 비교한다.
+**(g)** $C=\varnothing$일 때도 출력 벡터의 분포를 비교하므로 정확성을 확인할 수 있다. 예를 들어 모두가 항상 0을 출력하면 합이 0이 아닌 입력에서 secure sum과 구별된다. 또 $\mathcal F$가 확률적이면 view와 출력 사이의 관계도 맞아야 한다. $P_1$만 받아야 할 균등 비트가 $P_2$에게도 전달되면, $P_2$가 받은 비트와 $P_1$의 출력이 실제 세계에서는 항상 같고 이상 세계에서는 확률 $1/2$로만 같다. 이를 잡아내려면 결합분포를 비교해야 한다.
 
 더 자세한 답안: 46, 47, 48번 문제.
 
@@ -4238,18 +4266,18 @@ $T(y)$, $T(\omega y)$, $T(\omega^2y)$는 같은 게이트의 왼쪽 입력, 오�
 
 **(b)** 악의적인 참여자는 받은 입력 $x_i$를 쓰지 않고 아무 메시지나 보낼 수 있다. 그래서 실제 세계에서 "이 참여자의 입력"이라고 부를 값이 없고, 이상 세계에서 $T$에게 무엇을 내야 하는지도 바로 알 수 없다.
 
-**(c)** 시뮬레이터가 공격자의 행동을 보고, 그 행동을 설명하는 실효 입력을 뽑아 $T$에게 내는 것이다. Secure sum에서 $P_2$는 원래 $a=x_1+r$을 받아 $a+x_2$를 보낸다. $b$를 보냈다면 $x_2'=b-a$를 입력으로 넣은 것과 같으므로, 시뮬레이터는 $x_2'=b-a$를 $T$에게 낸다. $P_2$가 $x_2+1000$을 더했더라도 입력을 그렇게 고른 것일 뿐 위반이 아니다. MPC는 참여자가 진짜 입력을 쓰는 것까지 보장하지 않는다.
+**(c)** 시뮬레이터가 공격자의 행동을 보고, 그 행동을 설명하는 유효 입력을 뽑아 $T$에게 내는 것이다. Secure sum에서 $P_2$는 원래 $a=x_1+r$을 받아 $a+x_2$를 보낸다. $b$를 보냈다면 $x_2'=(b-a)\bmod M$을 입력으로 넣은 것과 같으므로, 시뮬레이터는 이 값을 $T$에게 낸다. $P_2$가 $x_2+1000$을 더했더라도 입력을 그렇게 고른 것일 뿐 위반이 아니다. MPC는 참여자가 진짜 입력을 쓰는 것까지 보장하지 않는다. 이 예는 부패한 $P_2$의 행동만 설명한다. 다른 참여자가 부패한 경우까지 안전하다는 결론은 나오지 않는다.
 
-**(d)** 공격자 $\mathcal A$를 안에서 실행하면서 정직한 참여자 역할을 맡는다. 그러면 $\mathcal A$가 보내는 메시지가 모두 시뮬레이터에게 온다. Secure sum에서는 균등한 $a$를 $\mathcal A$에게 주고, $P_3$ 역할로 $b$를 받아 $x_2'=b-a$를 $T$에 낸 다음, 돌려받은 합 $y$를 $P_1$의 발표값으로 $\mathcal A$에게 준다.
+**(d)** 공격자 $\mathcal A$를 안에서 실행하면서 정직한 참여자 역할을 맡는다. 그러면 $\mathcal A$가 보내는 메시지가 모두 시뮬레이터에게 온다. Secure sum에서는 균등한 $a$를 $\mathcal A$에게 주고, $P_3$ 역할로 $b$를 받아 $x_2'=(b-a)\bmod M$를 $T$에 낸 다음, 돌려받은 합 $y$를 $P_1$의 발표값으로 $\mathcal A$에게 준다.
 
 **(e)** $\operatorname{corrupt}(\mathcal A)$를 $\mathcal A$가 부패시킨 참여자의 집합이라 한다.
 
 - $\mathsf{Real}_{\pi,\mathcal A}(\kappa;\{x_i\mid i\notin\operatorname{corrupt}(\mathcal A)\})$: 정직한 참여자는 $\pi$를 따르고 부패한 참여자의 메시지는 $\mathcal A$가 정한다. $(\{V_i\mid i\in\operatorname{corrupt}(\mathcal A)\},\ \{y_i\mid i\notin\operatorname{corrupt}(\mathcal A)\})$를 출력한다.
 - $\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}(\kappa;\{x_i\mid i\notin\operatorname{corrupt}(\mathcal A)\})$: $\mathsf{Sim}$이 부패한 참여자의 입력을 먼저 낸다. $\mathcal F$를 계산해 부패한 참여자의 출력을 $\mathsf{Sim}$에게 주고, $\mathsf{Sim}$의 최종 출력을 $V^*$라 한다. $(V^*,\ \{y_i\mid i\notin\operatorname{corrupt}(\mathsf{Sim})\})$을 출력한다.
 
-모든 $\mathcal A$에 대해 $\operatorname{corrupt}(\mathcal A)=\operatorname{corrupt}(\mathsf{Sim})$인 $\mathsf{Sim}$이 존재해서, 정직한 참여자의 모든 입력에 대해 $\mathsf{Real}_{\pi,\mathcal A}\approx\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}$이면 $\pi$는 malicious 공격자에 대해 $\mathcal F$를 안전하게 실현한다.
+모든 PPT 공격자 $\mathcal A$에 대해 $\operatorname{corrupt}(\mathcal A)=\operatorname{corrupt}(\mathsf{Sim})$인 PPT 시뮬레이터 $\mathsf{Sim}$이 존재해서, 정직한 참여자의 모든 입력에 대해 $\mathsf{Real}_{\pi,\mathcal A}\approx\mathsf{Ideal}_{\mathcal F,\mathsf{Sim}}$이면 $\pi$는 malicious 공격자에 대해 $\mathcal F$를 안전하게 실현한다.
 
-**(f)** 악의적인 참여자는 무엇이든 출력할 수 있어서 그 출력에 대해 보장할 수 있는 것이 없다. 공격자가 알아낸 것은 이미 view에 들어 있으므로, 출력은 정직한 참여자 $i\notin\operatorname{corrupt}(\mathcal A)$의 것만 비교한다.
+**(f)** 악의적인 참여자는 무엇이든 출력할 수 있어서 그 출력에 대해 보장할 수 있는 것이 없다. 공격자가 알아낸 것은 이미 view에 들어 있으므로, 공격자의 view와 정직한 참여자들의 출력으로 이루어진 **결합분포**를 비교한다.
 
 더 자세한 답안: 52, 53, 54번 문제.
 
@@ -4259,14 +4287,14 @@ $T(y)$, $T(\omega y)$, $T(\omega^2y)$는 같은 게이트의 왼쪽 입력, 오�
 
 - (a) 파라미터를 사용하여 1-out-of-2 OT를 정의하라.
 - (b) 공개키 암호로 OT를 만드는 방법을 쓰라.
-- (c) (b)의 프로토콜은 semi-honest 공격자에 대해 왜 안전한가?
+- (c) (b)의 프로토콜은 semi-honest 공격자에 대해 왜 안전한가? 수신자의 random tape에 관한 조건도 쓰라.
 - (d) (b)의 프로토콜은 악의적인 수신자에 대해서도 안전한가?
 
 <details><summary>모의시험 0회 문제 11 답안</summary>
 
-**(a)** 송신자 $S$는 $x_0,x_1\in\{0,1\}^n$을, 수신자 $R$은 선택 비트 $b\in\{0,1\}$을 갖는다. Functionality $\mathcal F_{\mathsf{OT}}$는 $R$에게 $x_b$를, $S$에게 $\bot$을 준다. $R$은 $x_{1-b}$에 대해 아무것도 모르고, $S$는 $b$를 포함해 아무것도 모른다. 1-out-of-2 OT는 $\mathcal F_{\mathsf{OT}}$를 안전하게 구현하는 프로토콜이다.
+**(a)** 송신자 $S$는 $x_0,x_1\in\{0,1\}^n$을, 수신자 $R$은 선택 비트 $b\in\{0,1\}$을 갖는다. Functionality $\mathcal F_{\mathsf{OT}}$는 $R$에게 $x_b$를, $S$에게 $\bot$을 준다. $R$은 $b,x_b$로부터 알 수 있는 것 외에 $x_{1-b}$에 관한 추가 정보를 얻지 못하고, $S$는 $b$에 관한 정보를 얻지 못한다. 1-out-of-2 OT는 $\mathcal F_{\mathsf{OT}}$를 안전하게 구현하는 프로토콜이다.
 
-**(b)** 비밀키를 모른 채 무작위 공개키를 뽑을 수 있는 공개키 암호를 쓴다.
+**(b)** 비밀키를 모른 채 공개키를 샘플링할 수 있고, 송신자가 그 키와 정상 생성한 공개키를 효율적으로 구별할 수 없는 공개키 암호를 쓴다.
 
 1. $R$이 키 쌍 $(sk,pk)$를 만들고 무작위 공개키 $pk'$을 뽑는다. $b=0$이면 $(pk,pk')$, $b=1$이면 $(pk',pk)$을 보낸다.
 2. $S$가 받은 것을 $(pk_0,pk_1)$이라 하고 $e_0=\mathsf{Enc}_{pk_0}(x_0)$, $e_1=\mathsf{Enc}_{pk_1}(x_1)$을 보낸다.
@@ -4274,8 +4302,8 @@ $T(y)$, $T(\omega y)$, $T(\omega^2y)$는 같은 게이트의 왼쪽 입력, 오�
 
 **(c)** 각 참여자의 view를 시뮬레이터로 만들 수 있다.
 
-- $S$가 부패한 경우: $S$가 보는 것은 공개키 두 개뿐이고, 어느 쪽이 비밀키와 함께 만든 것인지 구별할 수 없다. $\mathsf{Sim}_S$는 무작위 공개키 두 개를 준다. $S$는 $b$를 알 수 없다.
-- $R$이 부패한 경우: $\mathsf{Sim}_R$은 $b$와 $x_b$만 안다. $(sk,pk)$와 $pk'$을 만들고 암호문을 $\mathsf{Enc}_{pk}(x_b)$와 $\mathsf{Enc}_{pk'}(0)$으로 둔다. 실제와 다른 것은 $\mathsf{Enc}_{pk'}(x_{1-b})$ 자리에 $\mathsf{Enc}_{pk'}(0)$이 들어간 것뿐이고, $pk'$의 비밀키를 모르면 암호의 안전성에 의해 구별되지 않는다.
+- $S$가 부패한 경우: $S$가 받는 메시지는 공개키 두 개뿐이고, 어느 쪽이 비밀키와 함께 만든 것인지 구별할 수 없다. $\mathsf{Sim}_S$는 무작위 공개키 두 개를 준다. $S$는 $b$를 알 수 없다.
+- $R$이 부패한 경우에는 $\mathsf{Sim}_R(b,x_b)$가 실제 절차대로 $(sk,pk)$와 $pk'$를 뽑고 $e_b=\mathsf{Enc}_{pk}(x_b)$, $e_{1-b}=\mathsf{Enc}_{pk'}(0^n)$을 만든다. **$R$의 view에는 $pk'$를 뽑은 난수도 들어간다.** 이 난수를 보아도 비밀키를 알 수 없고, $x_{1-b}$와 같은 길이의 $0^n$을 암호화한 경우를 효율적으로 구별할 수 없어야 한다. 키 쌍을 한 번 더 만든 뒤 비밀키만 지우면 이 조건을 만족하지 못한다.
 
 **(d)** 안전하지 않다. 악의적인 $R$은 $pk'$도 비밀키와 함께 만들어 두 쌍 $(sk_0,pk_0)$, $(sk_1,pk_1)$을 갖고 $(pk_0,pk_1)$을 보낼 수 있다. $S$는 차이를 알 수 없고, $R$은 두 암호문을 모두 열어 $x_0,x_1$을 다 얻는다. 이상 세계에서는 하나만 받으므로 있을 수 없는 일이다.
 
@@ -4287,14 +4315,14 @@ $T(y)$, $T(\omega y)$, $T(\omega^2y)$는 같은 게이트의 왼쪽 입력, 오�
 
 - (a) Wire label과 active label을 정의하라.
 - (b) Garbled table이란 무엇인가? AND 게이트를 예로 쓰라.
-- (c) 평가자는 중간 선의 값을 아는가? 이유와 함께 쓰라.
+- (c) 평가자는 중간 선의 레이블에서 값을 읽을 수 있는가? 자기 입력과 출력으로 추론하는 경우와 구분하고, 평가자 시뮬레이터가 view를 만드는 방법을 쓰라.
 - (d) Point-and-permute란 무엇인가? 쓰지 않으면 어떻게 되는가?
 - (e) 파라미터를 사용하여 레이블과 garbled table의 항목을 식으로 쓰라.
 - (f) 게이트가 셋인 회로 $v_4=v_0\land v_1$, $v_5=v_2\lor v_3$, $v_6=v_4\land v_5$를 garble하고 평가하는 과정을 설명하라. 생성자의 입력은 $(v_0,v_2)=(1,0)$, 평가자의 입력은 $(v_1,v_3)=(0,1)$이다.
 
 <details><summary>모의시험 0회 문제 12 답안</summary>
 
-**(a)** 생성자 $P_1$이 선 $w_i$마다 값 0과 1에 하나씩 대응시킨 두 키 $k_i^0,k_i^1$이 wire label이다. 이번 실행에서 그 선이 실제로 갖는 값에 대응하는 것이 active label이고 다른 하나가 inactive label이다. 평가자 $P_2$는 active label만 가지며, 그것이 나타내는 값도 inactive label도 모른다.
+**(a)** 생성자 $P_1$이 선 $w_i$마다 값 0과 1에 하나씩 대응시킨 두 키 $k_i^0,k_i^1$이 wire label이다. 이번 실행에서 그 선이 실제로 갖는 값에 대응하는 것이 active label이고 다른 하나가 inactive label이다. 평가자 $P_2$가 받거나 계산하는 것은 선마다 active label 하나다. (e)의 구체적인 구현에서는 키에 포인터 비트도 붙인다.
 
 **(b)** 게이트의 입력 조합마다 출력선의 레이블을 두 입력 레이블로 암호화한 표다. 입력선 $w_i,w_j$, 출력선 $w_t$인 AND 게이트에서는 다음과 같다.
 
@@ -4307,7 +4335,7 @@ $T(y)$, $T(\omega y)$, $T(\omega^2y)$는 같은 게이트의 왼쪽 입력, 오�
 
 이 순서대로 보내면 몇 번째 행이 열렸는지로 값이 드러나므로, $P_1$이 행의 순서를 섞어서 보낸다.
 
-**(c)** 모른다. 암호문을 열어 나오는 것이 값이 아니라 출력선의 레이블이고, 레이블은 무작위 문자열이라 0인지 1인지 드러나지 않는다. 또 입력선마다 레이블을 하나씩만 가지므로 게이트마다 한 행만 열 수 있고, 다른 레이블은 얻지 못한다. 값을 알게 되는 것은 해독표가 주어지는 출력선뿐이다.
+**(c)** 레이블 자체에서는 읽을 수 없다. 다만 공개 회로, 자기 입력 $y$, 출력 $F(x,y)$로부터 추론되는 중간값은 알 수 있다. 준정직 평가자의 시뮬레이터는 $y,F(x,y)$만 받아 선마다 무작위 active label을 하나씩 뽑는다. 각 게이트에서 열리는 한 행에는 다음 active label을 넣어 암호화하고 나머지 세 행은 무작위 문자열로 채운다. 출력 레이블은 $F(x,y)$로 해독되게 한다. 평가자는 나머지 행을 여는 데 필요한 키가 없어 실제 view와 효율적으로 구별하지 못한다.
 
 **(d)** 레이블에 포인터 비트를 붙여 어느 행을 열지 알려 주는 방법이다. 한 선의 두 레이블은 서로 반대인 포인터 비트를 갖고, $P_1$은 암호문을 포인터가 가리키는 자리에 놓는다. 포인터는 무작위라 값에 대해 아무것도 드러내지 않는다.
 
@@ -4336,7 +4364,7 @@ $$
 5. 둘째 게이트에서 $w_2^0,w_3^1$으로 한 행을 열어 $w_5^1$을 얻는다.
 6. 셋째 게이트에서 $w_4^0,w_5^1$으로 한 행을 열어 $w_6^0$을 얻고, 해독표로 출력 0을 얻는다. $P_2$가 이 값을 $P_1$에게 알려 준다.
 
-위 첨자는 설명하려고 적은 값이다. $P_2$는 $w_4$와 $w_5$를 손에 쥐고도 그것이 0의 레이블인지 1의 레이블인지 모른다.
+위 첨자는 설명을 위해 쓴 값이다. **이 예에서는 $P_2$가 중간값을 둘 다 안다.** 자기 입력이 $v_1=0,\ v_3=1$이므로 $v_4=v_0\land 0=0$, $v_5=v_2\lor 1=1$이다. $v_0,v_2$가 무엇이든 성립하므로 레이블을 받기 전부터 알 수 있고, 생성자의 입력에 관한 추가 정보는 없다.
 
 더 자세한 답안: 58, 59, 60번 문제. 표의 자리까지 계산하는 연습은 1회 문제 4에 있다.
 
@@ -4346,13 +4374,13 @@ $$
 
 **문제 1. 영지식 증명과 QR 프로토콜 (25점)**
 
-공개 입력은 $(N,y)$이고 증명자는 $x^2\equiv y\pmod N$인 비밀 $x$를 안다. 한 라운드에서 증명자는 $s=r^2$을 보내고, 검증자는 $b\in\{0,1\}$을 무작위로 골라 보낸다. 증명자는 $b=1$이면 $z=r$, $b=0$이면 $z=rx$로 답하고, 검증자는 $b=1$이면 $z^2\equiv s$, $b=0$이면 $z^2\equiv sy$인지 확인한다.
+공개 입력은 $(N,y)$이고 증명자는 $x^2\equiv y\pmod N$인 비밀 $x$를 안다. $x,y,r,s,z$는 모두 $\mathbb Z_N^*$의 원소이고 계산은 법 $N$에서 한다. 한 라운드에서 증명자는 $s=r^2$을 보내고, 검증자는 $b\in\{0,1\}$을 무작위로 골라 보낸다. 증명자는 $b=1$이면 $z=r$, $b=0$이면 $z=rx$로 답하고, 검증자는 $b=1$이면 $z^2\equiv s$, $b=0$이면 $z^2\equiv sy$인지 확인한다.
 
 - (a) 대화형 증명의 완전성과 건전성을 식으로 정의하라. (6점)
 - (b) 영지식성을 시뮬레이터로 정의하고, 시뮬레이터가 존재하면 왜 "검증자가 더 알아낸 것이 없다"고 말할 수 있는지 쓰라. (5점)
 - (c) 정직한 검증자를 위한 시뮬레이터를 쓰고, $N=39$, $y=10$에서 $b=0$, $z=5$를 골랐을 때의 기록 $(s,b,z)$를 구해 검증식을 확인하라. (5점)
 - (d) (c)의 기록을 제삼자에게 보여 주면 $x$를 안다는 증거가 되는가? 시뮬레이터가 건전성을 깨뜨리지 않는 이유와 함께 쓰라. (4점)
-- (e) 증명자가 $x$를 "안다"는 것을 추출기로 정의하라. $N=39$, $y=10$에서 같은 $s=4$에 대해 $b=1$의 응답 $z_1=2$와 $b=0$의 응답 $z_0=14$를 얻었을 때 $x$를 구하라. (5점)
+- (e) 증명자가 $x$를 "안다"는 것을 추출기로 정의하라. $N=39$, $y=10$에서 같은 $s=4$에 대해 $b=1$의 응답 $z_1=2$와 $b=0$의 응답 $z_0=14$를 얻었을 때 유효한 제곱근 하나를 구하라. (5점)
 
 <details><summary>모의시험 1회 문제 1 답안</summary>
 
@@ -4361,7 +4389,7 @@ $$
 - 완전성: $u\in L$이면 유효한 witness를 가진 정직한 $P$에 대해 $\Pr[\langle P,V\rangle(u)=\mathrm{accept}]=1$이다.
 - 건전성: $u\notin L$이면 모든 $P^*$에 대해 $\Pr[\langle P^*,V\rangle(u)=\mathrm{accept}]\le\operatorname{negl}(\lambda)$다.
 
-참이면 통과한다는 쪽이 완전성이고, 거짓이면 통과하지 못한다는 쪽이 건전성이다. 건전성에는 "모든 $P^*$에 대해"가 반드시 들어간다.
+참이면 통과한다는 쪽이 완전성이고, 거짓이면 어떤 증명자라도 수락 확률이 정해진 상한 이하라는 쪽이 건전성이다. 건전성에는 "모든 $P^*$에 대해"가 반드시 들어간다.
 
 **(b)** 검증자의 view는 검증자가 본 모든 것, 곧 입력과 난수와 받은 메시지다. 확률적 다항시간 시뮬레이터 $\mathsf{Sim}$이 존재해서 모든 $u\in L$에 대해
 
@@ -4381,7 +4409,7 @@ $$
 
 **(d)** 증거가 되지 않는다. (c)처럼 누구나 $x$ 없이 통과하는 기록을 만들 수 있으므로, 제삼자는 이 기록이 실제 대화에서 나왔는지 알 수 없다. 건전성이 깨지지 않는 이유는 순서다. 실제 증명자는 $s$를 먼저 보내고 나서 $b$를 받지만, 시뮬레이터는 $b,z$를 먼저 정하고 $s$를 거꾸로 계산한다. 검증자가 확신을 얻는 것은 $s$가 고정된 뒤에 자기가 $b$를 골랐기 때문이고, 기록만 보는 사람에게는 그 순서가 보이지 않는다.
 
-**(e)** 프로토콜이 proof of knowledge라는 것은, 충분히 높은 확률로 검증을 통과하는 모든 $P^*$에 대해 $P^*$를 실행하고 되감아 유효한 witness를 출력하는 효율적인 추출기 $E$가 존재한다는 뜻이다. 그러므로 $x$를 모르고는 통과시킬 수 없다. QR에서는 같은 $s$에서 되감아 두 질문의 응답을 모두 받는다. $z_1^2\equiv s$, $z_0^2\equiv sy$이므로 $(z_0z_1^{-1})^2\equiv y$다.
+**(e)** 지식 증명에서는 추출기 $E$가 존재해, 수락 확률이 지식 오류를 눈에 띄게 넘는 임의의 증명자 $P^*$로부터 유효한 witness를 기대 다항시간에 얻을 수 있어야 한다. QR 한 라운드의 지식 오류는 $1/2$이므로 한 번의 수락만으로 지식을 결론 내릴 수 없다. 같은 $s$에 대한 두 수락 응답은 $z_1^2\equiv s$, $z_0^2\equiv sy$를 만족하므로 $(z_0z_1^{-1})^2\equiv y\pmod N$이다.
 
 먼저 두 응답이 유효하다. $2^2=4=s$, $14^2=196\equiv1$, $sy=40\equiv1$이다. $2\cdot20=40\equiv1$이므로 $z_1^{-1}=20$이고
 
@@ -4420,7 +4448,7 @@ $$
 e(c_q,\;H_1-uG)=e(c_f-vG,\;G)
 $$
 
-**(d)** $f(\tau)G=g(\tau)G$이면 $f(\tau)=g(\tau)$이고, $\tau$는 0이 아닌 다항식 $f-g$의 근이다. 차수가 $d$ 이하이므로 근은 최대 $d$개고, $\tau$는 무작위 비밀이므로 이 일이 일어날 확률은 $d/p$ 이하다(Schwartz-Zippel). 부족한 점은 $f,g$가 $\tau$와 무관하게 정해졌다고 본 것이다. 실제 공격자는 $\tau G,\tau^2G,\ldots$를 보고 $f,g$를 고른다. 그래서 엄밀한 binding은 $d$-SDH라는 계산적 가정에 기댄다.
+**(d)** $\tau$와 독립적으로 정한 서로 다른 $f,g$에 대해 $f(\tau)G=g(\tau)G$이면 $f(\tau)=g(\tau)$이고, $\tau$는 0이 아닌 다항식 $f-g$의 근이다. 차수가 $d$ 이하이므로 근은 최대 $d$개고, $\tau$는 무작위 비밀이므로 이 일이 일어날 확률은 $d/p$ 이하다(Schwartz-Zippel). 부족한 점은 $f,g$가 $\tau$와 무관하게 정해졌다고 본 것이다. 실제 공격자는 $\tau G,\tau^2G,\ldots$를 보고 $f,g$를 고른다. 그래서 엄밀한 binding은 $d$-SDH라는 계산적 가정에 기댄다.
 
 **(e)** $v=8+4+1=13\equiv2$다. $f(X)-2=X^3+2X-1$을 $X-2$로 나누면 계수가 차례로 $1$, $0+2=2$, $2+4=6$이고 나머지는 $-1+12=11\equiv0$이다.
 
@@ -4452,9 +4480,9 @@ $\Omega=\{1,\omega,\ldots,\omega^{k-1}\}$이고 $\omega$는 원시 $k$차 단위
 3. 검증자가 $f(r)$, $q(r)$을 질의하고 $Z_\Omega(r)=r^k-1$은 직접 계산한다.
 4. $f(r)=q(r)(r^k-1)$이면 수락한다.
 
-$f$가 $\Omega$의 어떤 점에서 0이 아니면 어떤 $q$를 보내도 $h=f-qZ_\Omega$는 0이 아닌 다항식이고 차수는 $d+k$ 이하다. $q$가 고정된 뒤에 $r$을 뽑으므로 Schwartz-Zippel에 의해 통과할 확률은 $(d+k)/p\le2d/p$다.
+$f$가 $\Omega$의 어떤 점에서 0이 아니면 어떤 $q$를 보내도 $h=f-qZ_\Omega$는 0이 아닌 다항식이고 차수는 $d+k$ 이하다. $q$가 고정된 뒤에 $r$을 뽑으므로 Schwartz-Zippel에 의해 통과 확률의 상한은 $(d+k)/p\le2d/p$다.
 
-**(b)** $t(1)=f(1)$, $t(\omega^s)=\prod_{i\le s}f(\omega^i)$로 둔다. 조건은 다음 둘이다.
+**(b)** $t(1)=f(1)$, $t(\omega^s)=\prod_{i=0}^{s}f(\omega^i)$로 둔다. 조건은 다음 둘이다.
 
 $$
 t(\omega^{k-1})=1,\qquad t(\omega x)=t(x)f(\omega x)\quad\text{for all }x\in\Omega
@@ -4473,7 +4501,7 @@ $$
 
 경계값은 $t(8)=1$이다. 순환 관계는 $3\cdot6\equiv5$, $5\cdot4\equiv7$, $7\cdot2\equiv1$이고, 마지막 위치에서 처음으로 돌아올 때도 $t(8)f(1)=1\cdot3=3=t(1)$로 성립한다.
 
-**(d)** 값들을 근으로 갖는 다항식 $\widehat f(Y)=\prod_{a\in\Omega}(Y-f(a))$, $\widehat g(Y)=\prod_{a\in\Omega}(Y-g(a))$를 만든다. 두 벡터가 서로 순열인 것과 $\widehat f=\widehat g$인 것은 같다. 순서는 사라지고 중복 횟수는 남는다. $f,g$를 고정한 뒤 무작위 $\beta$에서 비교하면 되고, 이것은 분수의 곱 검사가 된다.
+**(d)** 값들을 근으로 갖는 다항식 $\widehat f(Y)=\prod_{a\in\Omega}(Y-f(a))$, $\widehat g(Y)=\prod_{a\in\Omega}(Y-g(a))$를 만든다. 두 벡터가 서로 순열인 것과 $\widehat f=\widehat g$인 것은 같다. 순서는 사라지고 중복 횟수는 남는다. $f,g$를 고정한 뒤 무작위 $\beta$에서 비교하면 되고, 모든 $a\in\Omega$에서 $\beta-g(a)\ne0$일 때는 다음 비율의 곱으로 검사할 수 있다.
 
 $$
 \prod_{a\in\Omega}\frac{\beta-f(a)}{\beta-g(a)}=1
@@ -4548,12 +4576,12 @@ $$
 
 <details><summary>모의시험 2회 문제 1 답안</summary>
 
-**(a)** Proof는 계산 능력이 무제한인 $P^*$에 대해서도 건전하다. Argument는 다항시간 $P^*$에 대해서만 건전하다. Commitment의 binding처럼 계산적 가정에 기대는 순간 무제한 증명자는 막을 수 없으므로 SNARK는 argument다.
+**(a)** Proof는 계산 능력이 무제한인 $P^*$에 대해서도 건전하다. Argument는 다항시간 $P^*$에 대해 건전성을 요구한다. Commitment의 binding처럼 계산적 가정에 근거해 건전성을 보이므로 강의의 SNARK는 argument다.
 
-- Succinct: 증명이 짧고 검증이 빠르다. 회로를 다시 계산하는 것보다 훨씬 싸다.
+- Succinct: 증명 길이와 검증 시간에서 회로 크기에 따른 비용이 작다. 공개 입력을 읽는 비용은 남는다.
 - Non-interactive: 증명자가 메시지 하나를 보내면 끝난다.
 - ARgument: 다항시간 증명자에 대한 건전성이다.
-- of Knowledge: 통과하는 증명자에게서 $C(x,w)=0$인 $w$를 추출할 수 있다. 그런 $w$가 존재한다는 것보다 강하다.
+- of Knowledge: 충분히 높은 확률로 통과하는 PPT 증명자에게서 $C(x,w)=0$인 $w$를 추출할 수 있다. 그런 $w$가 존재한다는 것보다 강하다.
 
 zk-는 선택으로 붙는 성질이고, 증명이 $w$에 대해 더 알려 주는 것이 없다는 뜻이다.
 
@@ -4572,11 +4600,11 @@ $$
 3. 검증자가 보내는 것은 무작위 challenge뿐이므로(public-coin) Fiat-Shamir를 적용한다. Challenge를 공개 입력과 앞선 메시지 전체의 해시로 정한다.
 4. 증명자가 commitment, 값, 평가 증명을 한 번에 보내면 비대화형 증명이 된다.
 
-짧은 commitment와 평가 증명에서 간결성이, Fiat-Shamir에서 비대화형이 나온다.
+적은 질의 수, 짧은 commitment와 평가 증명, 빠른 검증에서 간결성이, Fiat-Shamir에서 비대화형이 나온다.
 
-**(d)** $f-qh$의 차수가 최대 $2d$이므로 오류는 $2d/p$ 이하다. 숫자를 넣으면 $2^{21}/2^{128}=2^{-107}$이다.
+**(d)** $f-qh$의 차수가 최대 $2d$이므로 오류는 $2d/p$ 이하다. 주어진 크기로 상한을 근사하면 $2^{21}/2^{128}=2^{-107}$이다.
 
-**(e)** 증명자는 commitment를 바꿔 가며 해시를 계산해 유리한 challenge를 찾을 수 있다. $Q$번 시도하면 오류가 대략 $Q$배가 되므로 $2^{60}\cdot2^{-107}=2^{-47}$이다. QR 한 라운드는 오류가 $1/2$이어서 몇 번만 시도하면 자기가 답할 수 있는 $b$가 나온다. 그래서 해시로 바꾸기 전에 오류가 충분히 작아야 한다.
+**(e)** 무작위 오라클 모형에서 각 새 질의의 오류 상한을 $2d/p$로 보면, 합집합 상계에 따라 $Q$번 중 한 번이라도 잘못 통과할 확률은 최대 $\min(1,Q\cdot 2d/p)$다. 주어진 수치로는 상한이 약 $2^{60}\cdot 2^{-107}=2^{-47}$이다. 실제 오류가 정확히 $Q$배라는 뜻은 아니다. QR 한 라운드는 지식 없이도 통과할 확률이 $1/2$이어서 이 방식으로는 작은 오류를 보장하지 못한다. 변환 전에 원래 검사의 오류를 충분히 줄여야 한다.
 
 더 자세한 답안: 16, 17, 21, 26, 27, 28번 문제. (b)는 17번 글 [비트도 제약식으로 표현한다](/posts/ai-security-week9-kzg-and-polynomial-iop/#비트도-제약식으로-표현한다)에 있다.
 
@@ -4604,10 +4632,10 @@ $$
 
 **(c)**
 
-1. $V^*$의 난수를 고정하고 시작 상태를 저장한다.
+1. $V^*$의 난수 테이프 $\rho$를 뽑아 고정하고 시작 상태를 저장한다.
 2. $b\in\{0,1\}$을 추측하고 $z$를 무작위로 뽑아, $b=1$이면 $s=z^2$, $b=0$이면 $s=z^2y^{-1}$로 만든다.
 3. $s$를 $V^*$에게 주고 실제 질문 $b'$을 받는다.
-4. $b'=b$이면 $(s,b,z)$를 출력한다. $b'\ne b$이면 $V^*$를 되감고 2부터 새 난수로 다시 한다.
+4. $b'=b$이면 $(s,b,z,\rho)$를 출력한다. 다르면 $\rho$를 유지한 채 $V^*$를 되감고 2부터 새 $b,z$로 다시 한다.
 
 $y$가 제곱잉여이므로 $s$의 분포는 $b$가 0이든 1이든 균등한 제곱잉여로 같다. 그래서 $s$는 추측 $b$를 드러내지 않고, $V^*$가 어떤 전략으로 $b'$을 정하든 $\Pr[b'=b]=1/2$이다. 기대 시도 횟수는 2번이다.
 
@@ -4616,13 +4644,13 @@ $y$가 제곱잉여이므로 $s$의 분포는 $b$가 0이든 1이든 균등한 �
 | | 시뮬레이터 | 추출기 |
 | --- | --- | --- |
 | 상대 | 검증자 $V^*$ | 증명자 $P^*$ |
-| 만드는 것 | 통과하는 기록 | witness |
+| 만드는 것 | 실제 view와 구별되지 않는 분포의 표본 | 유효한 witness |
 | 보장하는 성질 | 영지식성 | 지식 증명(proof of knowledge) |
 | 되감아서 하는 일 | 추측이 맞을 때까지 다시 시도 | 같은 첫 메시지에 다른 질문을 준다 |
 
 둘 다 상대를 되감는 권한을 쓴다. 실제 대화에는 없는 권한이므로, 실제 검증자가 witness를 뽑아내거나 실제 증명자가 질문을 미리 아는 일은 생기지 않는다. 그래서 두 알고리즘이 함께 존재해도 모순이 아니다.
 
-**(e)** 순차 반복에서는 라운드마다 따로 되감으면 되므로 기대 시도 횟수가 모두 합해 $2k$번이다. 병렬 반복에서는 $k$개의 질문을 한꺼번에 맞혀야 하므로 한 번에 성공할 확률이 $2^{-k}$이고 기대 시도 횟수가 $2^k$번이 된다. 다항시간 시뮬레이터가 되지 못한다.
+**(e)** 순차 반복에서는 라운드마다 따로 되감으면 되므로 기대 시도 횟수가 모두 합해 $2k$번이다. 병렬 반복에서는 $k$개의 질문을 한꺼번에 맞혀야 하므로 한 번에 성공할 확률이 $2^{-k}$이고 기대 시도 횟수가 $2^k$번이 된다. 따라서 $k=\lambda$이면 이 방식은 기대 다항시간에 끝나지 않는다.
 
 더 자세한 답안: 7, 8, 10, 11, 12번 문제
 
@@ -4694,14 +4722,14 @@ $$
 
 <details><summary>모의시험 2회 문제 4 답안</summary>
 
-**(a)** 이상 세계에서는 모두가 입력을 신뢰할 수 있는 제삼자 $T$에게 보내고 $T$가 계산한 출력만 받는다. 여기서는 프라이버시, 정확성, 입력 독립성이 저절로 성립한다. 실제 세계에서 공격자가 할 수 있는 일이 모두 이상 세계에서도 할 수 있는 일이면 프로토콜은 안전하다. 이것을 보이려면 **시뮬레이터를 제시한다.** 부패한 참여자의 입력과 출력만으로 실제 view와 구별되지 않는 view를 만들면, 실제 view에는 그 입력과 출력에서 나오는 것 이상이 없다.
+**(a)** 이상 세계에서는 모두가 입력을 신뢰할 수 있는 제삼자 $T$에게 보내고 $T$가 계산한 출력만 받는다. 여기서는 프라이버시, 정확성, 입력 독립성이 저절로 성립한다. 실제 세계에서 공격자가 할 수 있는 일이 모두 이상 세계에서도 할 수 있는 일이면 프로토콜은 안전하다. 이것을 보이려면 **시뮬레이터를 제시한다.** 준정직한 경우, 부패한 참여자의 입력과 출력만으로 실제 view와 구별되지 않는 view를 만들면, 실제 view에는 그 입력과 출력에서 나오는 것 이상이 없다.
 
 **(b)** 부패한 참여자의 집합을 $C$라 한다.
 
 - 실제: 모두 프로토콜을 정직하게 실행하고 $\bigl(\{V_i\mid i\in C\},\ (y_1,\ldots,y_n)\bigr)$을 출력한다.
 - 이상: $(y_1,\ldots,y_n)\leftarrow\mathcal F(x_1,\ldots,x_n)$을 계산하고 $\bigl(\mathsf{Sim}(C,\{(x_i,y_i)\mid i\in C\}),\ (y_1,\ldots,y_n)\bigr)$을 출력한다.
 
-시뮬레이터 하나가 모든 $C$와 모든 입력에 대해 두 분포를 구별할 수 없게 만들면 안전하다.
+PPT 시뮬레이터 하나가 모든 $C$와 모든 입력에 대해 두 분포를 구별할 수 없게 만들면 안전하다.
 
 출력을 함께 비교하는 첫째 이유는 정확성이다. 프로토콜의 출력이 $\mathcal F$의 출력과 같아야 한다는 것이 정의 안에 들어온다. 둘째 이유는 view와 출력의 관계다. $\mathcal F$가 $P_1$에게만 무작위 비트 $r$을 주는데, 프로토콜에서는 $P_1$이 $r$을 뽑아 출력하고 $P_2$에게도 보낸다고 하자. $P_2$의 view만 보면 무작위 비트 하나이므로 시뮬레이터가 흉내 낼 수 있다. 그러나 실제에서는 그 비트가 $P_1$의 출력과 항상 같고, 이상에서는 절반만 같다. 함께 비교해야 이 누출이 드러난다.
 
@@ -4711,9 +4739,9 @@ $$
 x_2'=b-a=40-15=25
 $$
 
-다. 실제 세계의 발표값은 $s=40+25=65$, $s-r=65-85=-20\equiv80$이다. 이상 세계에서는 $T$가 $30+25+25=80$을 계산한다. 두 값이 같다. $P_2$가 어떤 $b$를 보내든 그 효과는 입력 $x_2'$을 고른 것과 같고, 이상 세계에서도 $P_2$는 자기 입력을 마음대로 낼 수 있으므로 공격이 아니다.
+다. 실제 세계에서는 $s=40+25=65$이고 발표값은 $(65-85)\bmod 100=80$이다. 이상 세계에서는 $T$가 $30+25+25=80$을 계산한다. 두 값이 같다. $P_2$가 어떤 $b$를 보내든 그 효과는 입력 $x_2'$을 고른 것과 같고, 이상 세계에서도 $P_2$는 자기 입력을 마음대로 낼 수 있으므로 공격이 아니다.
 
-**(d)** 송신자 $S$는 $(x_0,x_1)$을, 수신자 $R$은 $b$를 갖는다.
+**(d)** 송신자 $S$는 $x_0,x_1\in\{0,1\}^\ell$을, 수신자 $R$은 $b$를 갖는다.
 
 1. $R$이 $(sk,pk)$를 생성하고, 비밀키를 모르는 무작위 공개키 $pk'$을 뽑는다. $pk_b=pk$, $pk_{1-b}=pk'$으로 놓아 $(pk_0,pk_1)$을 보낸다.
 2. $S$가 $e_0=\mathsf{Enc}_{pk_0}(x_0)$, $e_1=\mathsf{Enc}_{pk_1}(x_1)$을 보낸다.
@@ -4721,7 +4749,7 @@ $$
 
 송신자가 부패한 경우 $S$가 받는 것은 공개키 두 개뿐이다. 시뮬레이터는 무작위 공개키 두 개를 준다. 생성한 키와 무작위로 뽑은 키를 구별할 수 없으므로 실제 view와 구별되지 않고, $S$는 $b$를 알 수 없다.
 
-수신자가 부패한 경우 시뮬레이터는 $b$와 $x_b$만 안다. $(sk,pk)$와 $pk'$을 그대로 만들고 $e_b=\mathsf{Enc}_{pk}(x_b)$, $e_{1-b}=\mathsf{Enc}_{pk'}(0^\ell)$을 준다. $R$은 $pk'$의 비밀키를 모르므로 암호의 안전성에 의해 $x_{1-b}$의 암호문과 $0^\ell$의 암호문을 구별할 수 없다.
+수신자가 부패한 경우 시뮬레이터는 $b$와 $x_b$만 안다. $(sk,pk)$와 $pk'$을 그대로 만들고 $e_b=\mathsf{Enc}_{pk}(x_b)$, $e_{1-b}=\mathsf{Enc}_{pk'}(0^\ell)$을 준다. $R$의 view에는 $pk'$를 뽑은 난수도 포함된다. 이 난수가 주어져도 비밀키가 드러나지 않고, $x_{1-b}$와 $0^\ell$의 암호문 분포가 계산적으로 구별 불가능해야 한다.
 
 **(e)** 악의적인 $R$은 키 쌍을 둘 다 직접 생성해 $(pk_0,pk_1)$을 보낸다. 그러면 두 비밀키를 모두 알아 $x_0$과 $x_1$을 다 얻는다. $S$는 생성한 키와 무작위 키를 구별할 수 없으므로 알아채지 못한다. 이상 세계에서는 $R$이 하나만 받을 수 있으므로 이 프로토콜은 악의적인 수신자에 대해 안전하지 않다. (d)의 논증은 $R$이 키 하나를 정말로 비밀키 없이 뽑는다는 것, 곧 준정직에 기대고 있었다.
 
