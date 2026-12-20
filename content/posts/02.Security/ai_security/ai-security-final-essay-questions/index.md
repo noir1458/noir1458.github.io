@@ -1198,6 +1198,7 @@ IOP 관점과 KZG 곱셈 항등식 검사를 복습하고, 회로 위치를 담�
     - 다항식은 일차인수로 유일하게 인수분해되고 곱셈은 교환법칙이 성립하므로, $\hat{f}(Y) = \hat{g}(Y) \iff g(\Omega)$가 $f(\Omega)$의 순열이다. (각 근의 중복도 = 다중집합에서 등장 횟수!)
 - **Lipton's Trick (1989) — ProdCheck로 환원:**
     - 다항식 $\hat{f}(Y)$와 $\hat{g}(Y)$가 같은지 확인하려면 Schwartz-Zippel에 따라 검증자가 무작위 점 $\beta \leftarrow \mathbb{F}_p$ (뒤의 평가점 $r$과 구분하려고 $\beta$로 적는다)를 하나 뽑아 $\hat{f}(\beta) = \hat{g}(\beta)$인지 검사하면 된다.
+    - **왜 여기서 ProdCheck를 쓰는가?:** 검증자가 $\hat{f}(\beta) = \prod_{a \in \Omega}(\beta - f(a))$를 직접 계산하려면 $f$의 값 $k$개를 모두 질의해야 한다($\hat{g}(\beta)$도 마찬가지). 검증자에게는 $[f], [g]$만 있고 $\hat{f}, \hat{g}$의 오라클은 없으므로 $\hat{f}(\beta)$를 한 번에 질의할 수도 없다. 그래서 곱의 계산은 증명자가 하고, 두 곱이 같다는 것을 ProdCheck로 증명한다. 질의는 $k$와 관계없이 6번으로 끝난다.
     - 분모가 0이 아닌 한, $\hat{f}(\beta) = \hat{g}(\beta)$는 정확히 아래의 유리함수 ProdCheck와 동치다.
 
         $$
