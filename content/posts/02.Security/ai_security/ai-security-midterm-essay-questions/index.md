@@ -4,14 +4,14 @@ slug: ai-security-midterm-essay-questions
 publishedAt: '2026-11-01'
 categories: Modern Cryptography
 tags: [중간대비, LWE, Ring-LWE, Homomorphic Encryption, CKKS, Zero-Knowledge Proof, 인공지능보안]
-description: '1~6주차 강의와 중간 필기를 바탕으로 LWE 공개키 암호, 동형 연산, CKKS의 슬롯 배치와 제곱잉여 프로토콜을 정리했다. 서술형·계산 문제 50개와 모의시험 3회분을 풀이와 함께 모았다.'
+description: '1~6주차 강의와 중간 필기를 바탕으로 LWE 공개키 암호, 동형 연산, CKKS의 슬롯 배치와 제곱잉여 프로토콜을 정리했다. 서술형·계산 문제 54개와 모의시험 3회분을 풀이와 함께 모았다.'
 math: true
 draft: false
 ---
 
 중간고사 때는 강의자료를 보면서 두 단으로 필기를 정리했다. [필기 33쪽](/images/posts/cryptography-handwritten-notes/page-033.webp)을 보면 왼쪽에는 암호문 곱셈이, 오른쪽에는 rescaling이 있다. 왼쪽 마지막 줄에서 암호문이 다시 두 성분이 됐는데 왜 오른쪽에서 또 나눠야 할까? 왼쪽 식에서 $s$의 차수와 $\Delta$의 지수를 따로 적어 보면 답이 보인다.
 
-이동하면서 볼 수 있게 3~6주차는 이런 식으로 질문을 적고 그 아래에 풀이를 처음부터 끝까지 써 뒀다. 그때 정리한 27문제에 1~2주차 내용과 손계산, 종합 문제를 더해 한 글에 모았다. [내용 정리](#내용-정리)에서 필기 쪽수를 찾아볼 수 있고, [문제 보는 법](#문제-보는-법) 아래에 50문제와 [모의시험 3회분](#6-모의시험)이 있다.
+이동하면서 볼 수 있게 3~6주차는 이런 식으로 질문을 적고 그 아래에 풀이를 처음부터 끝까지 써 뒀다. 그때 정리한 27문제에 1~2주차 내용과 손계산, 종합 문제를 더해 한 글에 모았다. [내용 정리](#내용-정리)에서 필기 쪽수를 찾아볼 수 있고, [문제 보는 법](#문제-보는-법) 아래에 54문제와 [모의시험 3회분](#6-모의시험)이 있다.
 
 ## 내용 정리
 
@@ -41,13 +41,13 @@ draft: false
 
 필기 원본은 [1번 글 1~5쪽](/posts/ai-security-lwe-mathematical-foundations/#필기-원본), [2번 글 6~10쪽](/posts/ai-security-lattices-and-lwe-hardness/#필기-원본), [3번 글 11~17쪽](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#필기-원본)에서 볼 수 있다.
 
-<details><summary>2주차 정리 · 대표원, 격자, LWE 표본에서 한 비트의 복호화까지</summary>
+<details><summary>2주차 정리 · 대표값, 격자, LWE 표본에서 한 비트의 복호화까지</summary>
 
-#### 필기 1~5쪽. 같은 값을 여러 방식으로 쓰기
+#### 필기 1~3쪽. 같은 값을 여러 방식으로 쓰기
 
-$a\equiv b\pmod q$는 $a-b$가 $q$의 배수라는 뜻이다. 반사성은 $a-a=0$, 대칭성은 $b-a=-(a-b)$, 추이성은 $a-c=(a-b)+(b-c)$로 보인다. 그래서 정수는 서로 겹치지 않는 합동류로 나뉜다. 각 합동류에서 하나씩 고른 것이 완전 나머지계다.
+$a\equiv b\pmod q$는 $a-b$가 $q$의 배수라는 뜻이다. 반사성은 $a-a=0$, 대칭성은 $b-a=-(a-b)$, 추이성은 $a-c=(a-b)+(b-c)$로 보인다. 그래서 정수는 서로 겹치지 않는 합동류로 나뉜다. 각 합동류에서 하나씩 고른 것이 완전잉여계다.
 
-$[a]+[b]=[a+b]$, $[a][b]=[ab]$라고 쓰려면 대표원을 바꿔도 같은 합동류가 나와야 한다. $a$를 $a+kq$로 바꿔도 합은 $kq$, 곱은 $kbq$만큼 달라져 이 조건을 만족한다. $b$도 마찬가지다.
+$[a]+[b]=[a+b]$, $[a][b]=[ab]$라고 쓰려면 대표값을 바꿔도 같은 합동류가 나와야 한다. $a$를 $a+kq$로 바꿔도 합은 $kq$, 곱은 $kbq$만큼 달라져 이 조건을 만족한다. $b$도 마찬가지다.
 
 $$
 R_q=\mathbb Z_q[X]/(X^N+1)
@@ -55,19 +55,25 @@ $$
 
 에서는 두 번 줄인다. $X^N=-1$로 차수를 줄이고 계수는 $q$로 줄인다. 예를 들어 $N=4$이면 $X^5=-X$다. $X^4=1$로 두면 넘어오는 항의 부호가 전부 달라진다.
 
-#### 필기 5~10쪽. 표본과 격자
+#### 필기 4~10쪽. 표본과 격자
 
 LWE 표본 하나는 $(\mathbf a,b)$이고 $b=\mathbf s^T\mathbf a+e\bmod q$다. $\mathbf s$는 여러 표본에서 같고 $\mathbf a$와 작은 오차 $e$는 새로 뽑는다. 열벡터들을 모아 $A$로 쓰면 $\mathbf y^T=\mathbf s^TA+\mathbf e^T$다. 표본 하나의 두 번째 값은 스칼라이고 $m$개를 모은 $\mathbf y^T$는 길이 $m$인 행벡터다.
+
+소거법으로 풀어 볼 때는 표본을 행으로 쌓은 $\mathbf b=A\mathbf s+\mathbf e$가 편하다. 오차가 없으면 연립일차식이라 가우스 소거로 $\mathbf s$를 구한다. 오차가 있으면 $RA=I$가 되도록 소거해도 $R\mathbf b=\mathbf s+R\mathbf e$가 남고, $R\mathbf e$는 작다는 보장이 없다. 그렇다고 오차를 $\mathbb Z_q$ 전체에서 균등하게 뽑으면 $b$도 균등해져 표본에 $\mathbf s$의 정보가 남지 않는다.
 
 선형독립인 열들을 가진 $B$에 대해 격자 $\mathcal L(B)$는 $B\mathbf z$ 중 $\mathbf z$가 **정수** 벡터인 점들의 집합이다. 기저가 달라도 격자는 같을 수 있다. 원점을 중심으로 반경을 늘릴 때 독립인 격자 벡터 $i$개가 처음 들어오는 반경을 $\lambda_i$라 쓴다. 닫힌 공으로 보면 최솟값이고 열린 공으로 보면 하한(infimum)이다.
 
 0이 아닌 가장 짧은 벡터의 길이는 $\lambda_1$이고, 독립인 벡터 $n$개가 모두 들어오려면 $\lambda_n$이 기준이다. 한 방향에서 배수를 아무리 많이 세어도 독립인 방향은 하나다.
 
-필기에서 부등호를 확인할 곳은 [GapSVP의 두 조건](/posts/ai-security-lattices-and-lwe-hardness/#7-근사-문제와-approximation-factor)이다. 기준이 $d$이고 근사 계수가 $\gamma\ge1$이면 $\lambda_1\le d$가 YES, $\lambda_1>\gamma d$가 NO다. $d=10,\ \gamma=2$일 때 $10$은 YES이고 $20$은 아직 NO에 들어가지 않는다. $10<\lambda_1\le20$에서는 답을 요구하지 않는다.
+정확한 최솟값 대신 근사를 허용하는 문제도 있다. [GapSVP](/posts/ai-security-lattices-and-lwe-hardness/#7-근사-문제와-approximation-factor)는 기준이 $d$이고 근사 계수가 $\gamma\ge1$일 때 $\lambda_1\le d$가 YES, $\lambda_1>\gamma d$가 NO다. $d=10,\ \gamma=2$일 때 $10$은 YES이고 $20$은 아직 NO에 들어가지 않는다. $10<\lambda_1\le20$에서는 답을 요구하지 않는다. $\mathrm{SIVP}_\gamma$는 독립인 격자 벡터 $n$개를 모두 길이 $\gamma\lambda_n$ 이하로 찾는 문제다. LLL은 다항시간에 끝나지만, 보장하는 근사 계수가 차원에 대해 지수적으로 커진다.
 
-또 [환원 기호](/posts/ai-security-lattices-and-lwe-hardness/#1-reduction-환원의-방향-다시-보기) $A\le_p B$를 읽을 때는 $A$가 원래 풀고 싶은 문제, $B$가 풀이에 쓸 수 있다고 가정한 문제다. $B$를 다항시간에 풀 수 있으면 이 환원을 통해 $A$도 다항시간에 풀 수 있다.
+[환원 기호](/posts/ai-security-lattices-and-lwe-hardness/#1-reduction-환원의-방향-다시-보기) $A\le_p B$를 읽을 때는 $A$가 원래 풀고 싶은 문제, $B$가 풀이에 쓸 수 있다고 가정한 문제다. $B$를 다항시간에 풀 수 있으면 이 환원을 통해 $A$도 다항시간에 풀 수 있다.
+
+LWE가 어렵다는 근거도 환원으로 얻는다. [Regev의 정리](/posts/ai-security-lattices-and-lwe-hardness/#8-격자-문제에서-lwe로의-환원)에 따르면, $\alpha p>2\sqrt n$이고 오차 분포가 $\overline\Psi_\alpha$일 때 법이 $p$인 LWE를 효율적으로 풀 수 있으면 GapSVP와 SIVP를 근사 계수 $\widetilde O(n/\alpha)$로 푸는 효율적인 **양자** 알고리즘이 있다. 무작위로 뽑은 LWE 표본을 푸는 능력으로 아무 격자나 입력으로 받는 최악의 경우까지 풀게 된다. 거꾸로 그 격자 문제가 양자 알고리즘으로도 어렵다면 LWE도 어렵다.
 
 #### 필기 11~17쪽. 복호화할 때 지워지는 항
+
+공개키 암호에서는 비밀도 오차 분포 $\chi$에서 작게 뽑는다. [short-secret LWE](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#1-small-secret-lwe)라고 하며, 적절한 조건에서 표준 LWE로부터의 환원이 있다.
 
 2주차의 비트 암호에서는 $h=\lfloor q/2\rfloor$로 두고 $m\in\{0,1\}$을 $0$ 또는 $h$에 싣는다. 공개키는 $(A,\mathbf y^T)$이고 암호문은
 
@@ -78,22 +84,26 @@ b&=\mathbf y^T\mathbf r+x'+mh\pmod q
 \end{aligned}
 $$
 
-이다. $\mathbf r,\mathbf x,x'$는 작게 뽑는다. $b-\mathbf s^T\mathbf a$에서 $\mathbf s^TA\mathbf r$가 없어지므로 남는 식은
+이다. $\mathbf s,\mathbf e$와 마찬가지로 $\mathbf r,\mathbf x,x'$도 작게 뽑는다. $b-\mathbf s^T\mathbf a$에서 $\mathbf s^TA\mathbf r$가 없어지므로 남는 식은
 
 $$
 mh+\underbrace{\mathbf e^T\mathbf r+x'-\mathbf s^T\mathbf x}_{\text{복호화 오차}}
 \pmod q
 $$
 
-이다. $0$과 $h$ 중 **원 위에서** 더 가까운 쪽을 고른다. $q$가 짝수일 때 오차의 절댓값이 $q/4$ 미만이면 원래 비트를 얻는다. 경계에서 두 거리가 같을 수 있으므로 부등호에 주의한다.
+이다. $0$과 $h$ 중 **원 위에서** 더 가까운 쪽을 고른다. $q$가 짝수일 때 오차의 절댓값이 $q/4$ 미만이면 원래 비트를 얻는다. 경계에서 두 거리가 같을 수 있으므로 부등호에 주의한다. $\mathbf s$가 크면 $\mathbf s^T\mathbf x$가 커져 이 조건을 맞추기 어렵다.
 
-Ring-LWE에서는 $A$ 자리에 다항식 $a$를 놓는다. 공개키가 $(a,b=as+e)$, 암호문이 $(u,v)=(ar+e_1,br+e_2+mh)$이면
+안전성을 보일 때는 [LWE 가정을 두 번](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#6-ind-cpa-안전성의-논리) 쓴다. 먼저 공개키의 $\mathbf y$를 균등한 벡터로 바꾸고, 다음에는 $\mathbf r$을 비밀로 보고 암호문을 균등한 값으로 바꾼다. 그러면 암호문이 $m$과 무관해진다.
+
+Ring-LWE에서는 $A$ 자리에 다항식 $a$를 놓는다. $s$와 오차, 암호화 난수는 모두 계수가 작은 다항식이다. 공개키가 $(a,b=as+e)$, 암호문이 $(u,v)=(ar+e_1,br+e_2+mh)$이면
 
 $$
 v-us=mh+er+e_2-e_1s\pmod q.
 $$
 
 여기서 $m$은 계수마다 한 비트씩 넣은 다항식이다. $N$개 계수를 각각 판정한다. 뒤에서 볼 CKKS의 복소수 슬롯 수와는 단위가 다르다.
+
+Ring-LWE의 난해성은 [ideal lattice의 최악 경우 근사 SIVP](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#10-ring-lwe와-ideal-lattice의-난해성)와 연결된다. 이쪽도 양자 환원이고 근사 계수는 $\widetilde O(\sqrt N/\alpha)$다. 일반 격자 전체가 아니라 환의 곱셈 구조를 가진 격자만 다룬다.
 
 **확인 문제** $q=32$에서 복호화 값이 $30$이면 어느 쪽인가?
 
@@ -147,7 +157,7 @@ b+as&=r(b_{\rm pk}+a_{\rm pk}s)\\
 \end{aligned}
 $$
 
-중심 대표원으로 읽을 수 있는 범위 안에서 $\Delta$로 나누면 $m+e/\Delta$를 얻는다. $\Delta$를 크게 잡으면 반올림 오차의 영향은 작아지지만 같은 $q$에서 표현할 수 있는 값의 범위도 좁아진다.
+중심 대표값으로 읽을 수 있는 범위 안에서 $\Delta$로 나누면 $m+e/\Delta$를 얻는다. $\Delta$를 크게 잡으면 반올림 오차의 영향은 작아지지만 같은 $q$에서 표현할 수 있는 값의 범위도 좁아진다.
 
 #### 필기 28~33쪽. 세 성분을 두 성분으로, 큰 스케일을 작은 스케일로
 
@@ -251,7 +261,7 @@ $$
 A\mathbf x=\sum_{r=0}^{n-1}\mathbf a_r\odot\mathrm{Rot}(\mathbf x,r).
 $$
 
-강의자료는 $256$슬롯, 필기는 $16$슬롯으로 BSGS를 설명한다. $n=bg$에서 회전량 $r=kb+j$를 작은 회전 $j$와 큰 회전 $kb$로 나눈다. $j$만큼 회전한 결과를 모든 묶음에서 재사용하고, 묶음 안에서 더한 다음에 $kb$만큼 한 번 돌린다. 이때 평문 대각선까지 같이 움직이므로 **평문을 먼저 $-kb$만큼** 돌려 놓는다.
+BSGS는 $n=bg$에서 회전량 $r=kb+j$를 작은 회전 $j$와 큰 회전 $kb$로 나누는 방법이다. $j$만큼 회전한 결과를 모든 묶음에서 재사용하고, 묶음 안에서 더한 다음에 $kb$만큼 한 번 돌린다. 이때 평문 대각선까지 같이 움직이므로 **평문을 먼저 $-kb$만큼** 돌려 놓는다.
 
 | 슬롯 | $b\times g$ | 기본 | BSGS 회전 수 |
 | --- | --- | --- | --- |
@@ -311,7 +321,7 @@ NP 언어에서는 참인 입력마다 다항 길이의 증거가 적어도 하�
 | $b=1$ | $r$ | $s$ |
 | $b=0$ | $rx\bmod N$ | $sy\bmod N$ |
 
-완전성은 표의 각 줄을 제곱하면 확인된다. 건전성을 보일 때에는 **같은 $s$**에 두 줄이 모두 성립한다고 가정한다. 그러면 $(z_0z_1^{-1})^2\equiv y\pmod N$이다. 거짓 주장에는 그런 제곱근이 없으므로 첫 메시지를 정한 후에 답할 수 있는 질문은 많아야 하나다.
+완전성은 표의 각 줄을 제곱하면 확인된다. 건전성을 보일 때에는 **같은** $s$에 두 줄이 모두 성립한다고 가정하고 $b=1$, $b=0$의 응답을 각각 $z_1,z_0$이라 쓴다. 그러면 $(z_0z_1^{-1})^2\equiv y\pmod N$이다. 거짓 주장에는 그런 제곱근이 없으므로 첫 메시지를 정한 후에 답할 수 있는 질문은 많아야 하나다.
 
 새 질문으로 순차 반복하고 전부 맞아야 통과한다면 거짓 주장을 받아들일 확률은 $k$회 후 $2^{-k}$ 이하다. 각 라운드마다 정직한 증명자도 새 난수를 쓴다.
 
@@ -329,11 +339,11 @@ NP 언어에서는 참인 입력마다 다항 길이의 증거가 적어도 하�
 
 | 주제 | 문제 | 시간이 없을 때 먼저 풀 문제 |
 | --- | --- | --- |
-| [1. LWE와 공개키 암호](#1-lwe와-공개키-암호) | 1~10 | 4, 7, 8, 9 |
-| [2. 동형암호](#2-동형암호) | 11~21 | 13, 16~19, 21 |
-| [3. 인코딩과 회전](#3-인코딩과-회전) | 22~30 | 23, 24, 26, 28 |
-| [4. 행렬 연산과 합성곱](#4-행렬-연산과-합성곱) | 31~39 | 33, 35, 37, 38 |
-| [5. 대화형 증명과 종합 문제](#5-대화형-증명과-종합-문제) | 40~50 | 43~45, 47, 49 |
+| [1. LWE와 공개키 암호](#1-lwe와-공개키-암호) | 1~14 | 4, 9~12 |
+| [2. 동형암호](#2-동형암호) | 15~25 | 17, 20~23, 25 |
+| [3. 인코딩과 회전](#3-인코딩과-회전) | 26~34 | 27, 28, 30, 32 |
+| [4. 행렬 연산과 합성곱](#4-행렬-연산과-합성곱) | 35~43 | 37, 39, 41, 42 |
+| [5. 대화형 증명과 종합 문제](#5-대화형-증명과-종합-문제) | 44~54 | 47~49, 51, 53 |
 | [6. 모의시험](#6-모의시험) | 0~2회 | [개념쓰기](#모의시험-0회) · [1회](#모의시험-1회) · [2회](#모의시험-2회) |
 
 ## 1. LWE와 공개키 암호
@@ -352,7 +362,7 @@ NP 언어에서는 참인 입력마다 다항 길이의 증거가 적어도 하�
 
 </details>
 
-<details><summary>2. [유도] 합동류 위의 덧셈과 곱셈이 잘 정의된다는 말을 두 대표원을 모두 바꿔 증명하라.</summary>
+<details><summary>2. [유도] 합동류 위의 덧셈과 곱셈이 잘 정의된다는 말을 두 대표값을 모두 바꿔 증명하라.</summary>
 
 $a'=a+kq$, $b'=b+\ell q$라고 놓는다. 합과 곱의 차이는 각각
 
@@ -363,7 +373,7 @@ a'b'-ab&=(a\ell+bk+k\ell q)q
 \end{aligned}
 $$
 
-이다. 둘 다 $q$의 배수다. 따라서 어느 대표원으로 계산하든 결과가 속하는 합동류는 같다.
+이다. 둘 다 $q$의 배수다. 따라서 어느 대표값으로 계산하든 결과가 속하는 합동류는 같다.
 
 예를 들어 법이 $7$이면 $[2]=[9]$이고 $[3]=[-4]$이다. 합은 양쪽 모두 $[5]$다. 곱도 $[6]=[-36]$으로 같다. 실제 정수 곱은 달라도 곱이 속한 동치류는 한 가지로 정해진다.
 
@@ -373,7 +383,7 @@ $$
 
 **3. [계산] 몫환에서 곱을 줄이는 순서**
 
-$R_7=\mathbb Z_7[X]/(X^4+1)$에서 $(X^3+3)(2X^2+1)$을 차수 4 미만, 계수 $0$부터 $6$까지인 대표원으로 쓰라.
+$R_7=\mathbb Z_7[X]/(X^4+1)$에서 $(X^3+3)(2X^2+1)$을 차수 4 미만, 계수 $0$부터 $6$까지인 대표값으로 쓰라.
 
 <details><summary>3번 풀이</summary>
 
@@ -407,7 +417,29 @@ $$
 
 </details>
 
-<details><summary>5. [비교] 서로 다른 두 기저가 같은 격자를 생성하는 예를 들고 두 집합의 포함 관계를 양방향으로 보이라.</summary>
+<details><summary>5. [비교] 오차가 없을 때, 작은 오차가 있을 때, 오차를 법 전체에서 균등하게 뽑을 때 LWE 표본에서 비밀을 구할 수 있는지 비교하라.</summary>
+
+표본을 행으로 쌓아 $\mathbf b=A\mathbf s+\mathbf e\pmod q$로 쓴다. $q$는 소수이고, 독립인 식 $n$개를 골라 $A$가 $n\times n$ 가역행렬이라고 하자.
+
+오차가 없으면 $\mathbf s=A^{-1}\mathbf b$다. 가우스 소거로 구할 수 있다.
+
+작은 오차가 있으면 행 연산 $R$을 곱해 $RA=I$로 만들어도
+
+$$
+R\mathbf b=RA\mathbf s+R\mathbf e=\mathbf s+R\mathbf e\pmod q
+$$
+
+가 남는다. 행끼리 더하고 피벗의 역원을 곱하는 계산이 오차에도 똑같이 적용된다. 법 $17$에서 피벗 $5$를 $1$로 만들려고 $5^{-1}=7$을 곱하면 오차 $1$도 $7$이 된다. $R\mathbf e$가 작다는 보장이 없으므로 이 식에서 $\mathbf s$를 읽어 낼 수 없다.
+
+오차를 $\mathbb Z_q$ 전체에서 균등하게 뽑으면 고정된 $\mathbf a,\mathbf s$에 대해 $b=\langle\mathbf a,\mathbf s\rangle+e$도 균등하다. 표본의 분포가 $\mathbf s$와 무관해져 아무리 많이 모아도 비밀을 알 수 없다. 그래서 LWE에서는 오차를 무작위로 뽑되 $0$ 근처의 작은 값에 몰리게 한다.
+
+소거법이 통하지 않는다고 해서 다른 효율적인 알고리즘까지 없다고 할 수는 없다. LWE가 어렵다는 근거는 9번의 환원에서 얻는다.
+
+[1번 글 8절](/posts/ai-security-lwe-mathematical-foundations/#8-lwe-표본-분포와-작은-오차) · [1번 글 10절](/posts/ai-security-lwe-mathematical-foundations/#10-가우스-소거법으로-바로-풀리지-않는-이유)
+
+</details>
+
+<details><summary>6. [비교] 서로 다른 두 기저가 같은 격자를 생성하는 예를 들고 두 집합의 포함 관계를 양방향으로 보이라.</summary>
 
 $B=(\mathbf b_1,\mathbf b_2)$가 기저라고 하자. $C=(\mathbf b_1,\mathbf b_1+\mathbf b_2)$의 두 열은 모두 $B$의 정수 결합이므로 $\mathcal L(C)\subseteq\mathcal L(B)$다. 거꾸로 $\mathbf b_2=(\mathbf b_1+\mathbf b_2)-\mathbf b_1$이므로 $\mathcal L(B)\subseteq\mathcal L(C)$다.
 
@@ -417,7 +449,7 @@ $B=(\mathbf b_1,\mathbf b_2)$가 기저라고 하자. $C=(\mathbf b_1,\mathbf b_
 
 </details>
 
-<details><summary>6. [정의] 연속 최솟값에서 벡터의 개수 대신 독립인 방향을 세는 이유를 SVP와 SIVP의 조건에 연결하라.</summary>
+<details><summary>7. [정의] 연속 최솟값에서 벡터의 개수 대신 독립인 방향을 세는 이유를 SVP와 SIVP의 조건에 연결하라.</summary>
 
 $\lambda_i$는 원점 중심의 닫힌 공 안에서 선형독립인 격자 벡터를 $i$개 고를 수 있게 되는 최소 반경이다. $\mathbf v,-\mathbf v,2\mathbf v$가 모두 공 안에 있어도 이들이 생성하는 공간의 차원은 1이다. 영벡터는 차원을 늘리지 않는다.
 
@@ -427,11 +459,56 @@ SVP의 목표는 길이가 $\lambda_1$인 0이 아닌 격자 벡터 하나다. �
 
 </details>
 
-### 복호화와 표현 크기
+<details><summary>8. [정의] GapSVP와 근사 SIVP를 정의하고 GapSVP에서 답을 요구하지 않는 구간의 예를 들라. LLL은 무엇을 보장하는가?</summary>
 
-<details><summary>7. [유도] LWE 공개키로 한 비트를 암호화하고 복호화할 때 남는 세 오차 항의 출처와 부호를 설명하라.</summary>
+근사 계수를 $\gamma=\gamma(n)\ge1$이라 하자. GapSVP의 입력은 격자 기저 $B$와 기준값 $d>0$이고 출력은 YES 또는 NO다.
 
-$\mathbf y^T=\mathbf s^TA+\mathbf e^T$로 두고 $(A,\mathbf y^T)$를 공개한다. 비밀키는 $\mathbf s$다. $h=\lfloor q/2\rfloor$에 대해 암호문은 $\mathbf a=A\mathbf r+\mathbf x$, $b=\mathbf y^T\mathbf r+x'+mh$다. 대입하면
+$$
+\begin{aligned}
+\mathrm{YES}:&\quad\lambda_1(\mathcal L(B))\le d,\\
+\mathrm{NO}:&\quad\lambda_1(\mathcal L(B))>\gamma d.
+\end{aligned}
+$$
+
+입력이 둘 중 하나에 속한다고 약속한 문제다. $d<\lambda_1\le\gamma d$인 입력에는 어느 쪽을 출력해도 틀린 것이 아니다. $d=5,\ \gamma=3$이면 $\lambda_1=5$는 YES, $\lambda_1=16$은 NO다. $\lambda_1=15$는 아직 중간 구간이다. $\gamma=1$이면 중간 구간이 없어진다.
+
+$\mathrm{SIVP}_\gamma$는 벡터를 직접 찾는 문제다. 선형독립인 격자 벡터 $\mathbf v_1,\ldots,\mathbf v_n$을 모두 $\|\mathbf v_i\|\le\gamma\lambda_n$이 되도록 찾는다. $\gamma=1$이면 7번의 SIVP와 같다.
+
+LLL은 입력 길이에 대한 다항시간에 끝난다. 표준적인 설정에서 LLL이 출력한 기저의 첫 벡터는 $\|\mathbf b_1\|\le2^{(n-1)/2}\lambda_1$을 만족한다. 지수적으로 커지는 것은 실행시간이 아니라 근사 계수다. 이 보장만으로는 $\gamma$가 $n$의 다항식인 문제를 풀었다고 할 수 없다.
+
+[2번 글 7절](/posts/ai-security-lattices-and-lwe-hardness/#7-근사-문제와-approximation-factor)
+
+</details>
+
+<details><summary>9. [유도] Regev의 환원을 쓰고 LWE가 어렵다는 근거를 이끌어 내라. “SVP가 NP-hard이므로 LWE도 NP-hard”라는 말은 왜 따라오지 않는가?</summary>
+
+정수 $n,p$와 $\alpha\in(0,1)$이 $\alpha p>2\sqrt n$을 만족한다고 하자. $p$는 LWE의 법이고 $\overline\Psi_\alpha$는 $\alpha$로 폭을 정하는 가우스형 오차 분포다. $\mathrm{LWE}_{p,\overline\Psi_\alpha}$를 효율적으로 푸는 알고리즘이 있으면, 최악의 경우에도 GapSVP와 SIVP를 근사 계수
+
+$$
+\gamma=\widetilde O(n/\alpha)
+$$
+
+로 푸는 효율적인 양자 알고리즘이 있다. $\widetilde O$는 로그 인자를 생략한 표기다. 환원의 방향은
+
+$$
+\text{worst-case GapSVP, SIVP}\longrightarrow\text{average-case LWE}
+$$
+
+이다. 왼쪽은 어떤 격자가 들어와도 풀어야 하고, 오른쪽은 $\mathbf a$와 오차를 정해진 분포에서 뽑은 표본을 푼다. 대우로 읽으면 이 근사 격자 문제가 최악의 경우에 양자 알고리즘으로도 어려울 때 LWE도 어렵다. 방향이 반대였다면 격자 문제를 풀어 LWE를 풀 수 있다는 말이 되어 LWE의 난해성을 뒷받침하지 못한다.
+
+정확한 SVP의 NP-hardness는 여기로 바로 옮겨 오지 않는다. 정리에 나오는 것은 $\gamma=\widetilde O(n/\alpha)$만큼 느슨한 근사 문제다. 환원도 NP-hardness를 옮길 때 쓰는 보통의 다항시간 환원이 아니라 양자 환원이다. 그래서 LWE의 난해성은 위의 근사 격자 문제가 어렵다는 **가정** 아래에서 말한다.
+
+Ring-LWE에도 같은 방향의 양자 환원이 있다. 왼쪽이 ideal lattice의 근사 SIVP로 바뀌고 근사 계수는 $\widetilde O(\sqrt N/\alpha)$다. 법과 오차 분포에 붙는 조건도 따로 있다. 대상 격자가 다르므로 근사 계수만 비교해서 Ring-LWE가 일반 LWE보다 더 어렵다고 할 수는 없다.
+
+[2번 글 1절](/posts/ai-security-lattices-and-lwe-hardness/#1-reduction-환원의-방향-다시-보기) · [2번 글 8절](/posts/ai-security-lattices-and-lwe-hardness/#8-격자-문제에서-lwe로의-환원) · [2번 글 9절](/posts/ai-security-lattices-and-lwe-hardness/#9-worst-case에서-average-case로) · [2번 글 10절](/posts/ai-security-lattices-and-lwe-hardness/#10-정확한-svp의-np-hardness와-lwe-가정) · [3번 글 10절](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#10-ring-lwe와-ideal-lattice의-난해성)
+
+</details>
+
+### 복호화, 크기, 안전성
+
+<details><summary>10. [유도] LWE 공개키로 한 비트를 암호화하고 복호화할 때 남는 세 오차 항의 출처와 부호를 설명하라.</summary>
+
+비밀키 $\mathbf s$와 오차 $\mathbf e$를 $\chi^n$에서 작게 뽑는다. $\mathbf y^T=\mathbf s^TA+\mathbf e^T$로 두고 $(A,\mathbf y^T)$를 공개한다. 암호화할 때는 $\mathbf r,\mathbf x,x'$를 새로 작게 뽑는다. $h=\lfloor q/2\rfloor$에 대해 암호문은 $\mathbf a=A\mathbf r+\mathbf x$, $b=\mathbf y^T\mathbf r+x'+mh$다. 대입하면
 
 $$
 \begin{aligned}
@@ -442,17 +519,17 @@ b-\mathbf s^T\mathbf a
 \end{aligned}
 $$
 
-공개키 오차 $\mathbf e$에는 암호화 난수 $\mathbf r$가 곱해진다. $b$에 넣은 오차 $x'$는 그대로 남고, $\mathbf a$에 넣은 오차 $\mathbf x$는 $\mathbf s^T\mathbf a$를 빼므로 음의 부호가 붙는다. 이 합이 두 중심을 구별할 수 있을 만큼 작아야 한다.
+공개키 오차 $\mathbf e$에는 암호화 난수 $\mathbf r$가 곱해진다. $b$에 넣은 오차 $x'$는 그대로 남고, $\mathbf a$에 넣은 오차 $\mathbf x$는 $\mathbf s^T\mathbf a$를 빼므로 음의 부호가 붙는다. 이 합이 두 중심을 구별할 수 있을 만큼 작아야 한다. $\mathbf s$를 $\mathbb Z_q^n$ 전체에서 균등하게 뽑으면 $\mathbf x$가 작아도 $\mathbf s^T\mathbf x$는 커질 수 있다. 그래서 비밀키도 작게 뽑는다.
 
 [3번 글 2절](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#2-lwe-공개키-암호-keygen) · [3번 글 3절](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#3-lwe-공개키-암호-encryption) · [3번 글 4절](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#4-lwe-공개키-암호-decryption)
 
 </details>
 
-**8. [계산] 원형 거리와 복호화 경계**
+**11. [계산] 원형 거리와 복호화 경계**
 
 $q=40$이고 비트 0과 1의 중심이 각각 $0,20$이다. 복호화 중간값 $t$가 차례로 $37,12,30,9$라면 어느 쪽에 더 가까운가? 동점도 표시하라.
 
-<details><summary>8번 풀이</summary>
+<details><summary>11번 풀이</summary>
 
 $0$과 $20$을 원에 표시한다. 법이 $40$일 때 $0$까지는 $t$와 $40-t$ 중 작은 거리로 잰다.
 
@@ -469,9 +546,9 @@ $30$에서 구현이 동점 규칙에 따라 한쪽을 출력할 수는 있다. 
 
 </details>
 
-<details><summary>9. [유도] Ring-LWE 공개키 암호에서 암호문의 두 다항식을 쓰고 복호화의 정확성 조건을 계수별로 설명하라.</summary>
+<details><summary>12. [유도] Ring-LWE 공개키 암호에서 암호문의 두 다항식을 쓰고 복호화의 정확성 조건을 계수별로 설명하라.</summary>
 
-$R_q$에서 $(a,b=as+e)$를 공개한다. $m$은 계수가 0 또는 1인 다항식이고 $h=\lfloor q/2\rfloor$다. 작은 $r,e_1,e_2$를 뽑아 $(u,v)=(ar+e_1,br+e_2+mh)$를 만든다.
+$R_q$에서 계수가 작은 $s,e$를 뽑아 $(a,b=as+e)$를 공개하고 $s$를 비밀키로 둔다. $m$은 계수가 0 또는 1인 다항식이고 $h=\lfloor q/2\rfloor$다. 암호화할 때는 작은 $r,e_1,e_2$를 새로 뽑아 $(u,v)=(ar+e_1,br+e_2+mh)$를 만든다.
 
 $$
 \begin{aligned}
@@ -481,17 +558,17 @@ v-us
 \end{aligned}
 $$
 
-다항식 곱이 교환 가능해서 $asr$와 $ars$가 상쇄된다. $X^N=-1$로 줄인 뒤 남은 오차 다항식의 **각 계수**가 충분히 작아야 한다. 짝수 $q$에서 모든 오차 계수의 절댓값이 $q/4$ 미만이면 $0$ 또는 $q/2$ 중 가까운 쪽을 골라 $N$비트를 복호화한다.
+다항식 곱이 교환 가능해서 $asr$와 $ars$가 상쇄된다. $X^N=-1$로 줄인 뒤 남은 오차 다항식의 **각 계수**가 충분히 작아야 한다. $e_1s$가 들어 있으므로 비밀키 $s$도 작아야 한다. 짝수 $q$에서 모든 오차 계수의 절댓값이 $q/4$ 미만이면 $0$ 또는 $q/2$ 중 가까운 쪽을 골라 $N$비트를 복호화한다.
 
 [3번 글 11절](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#11-ring-lwe-공개키-암호-keygen과-encryption) · [3번 글 12절](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#12-ring-lwe-공개키-암호-decryption)
 
 </details>
 
-<details><summary>10. [비교] 행렬을 쓰는 공개키 암호와 Ring-LWE 공개키 암호의 크기를 같은 단위로 비교하라.</summary>
+<details><summary>13. [비교] 행렬을 쓰는 공개키 암호와 Ring-LWE 공개키 암호의 크기를 같은 단위로 비교하라.</summary>
 
-수업의 정사각행렬 예에서 $A$에 $n^2$개, $\mathbf y$에 $n$개의 법 $q$ 원소가 필요하다. 암호문 $(\mathbf a,b)$에는 $n+1$개가 들어가고 메시지는 한 비트다.
+정사각행렬을 쓰는 LWE 공개키 암호에서는 $A$에 $n^2$개, $\mathbf y$에 $n$개의 법 $q$ 원소가 필요하다. 암호문 $(\mathbf a,b)$에는 $n+1$개가 들어가고 메시지는 한 비트다.
 
-Ring-LWE 예의 공개키와 암호문은 각각 차수 $N$ 미만 다항식 두 개다. 따라서 각각 계수 $2N$개를 저장한다. 암호문 한 쌍에는 메시지 $N$비트를 담으므로 메시지 한 비트당 계수 두 개가 든다.
+Ring-LWE의 공개키와 암호문은 각각 차수 $N$ 미만 다항식 두 개다. 따라서 각각 계수 $2N$개를 저장한다. 암호문 한 쌍에는 메시지 $N$비트를 담으므로 메시지 한 비트당 계수 두 개가 든다.
 
 고정 길이로 계수 하나를 적을 때 $\lceil\log_2 q\rceil$비트가 필요하다. 따라서 압축을 생략한 Ring-LWE 암호문 **전체** 크기는 $2N\lceil\log_2 q\rceil$비트다. 두 방식에서 차원 기호를 똑같이 놓는다고 동일한 보안 수준까지 보장되는 것은 아니다.
 
@@ -499,27 +576,51 @@ Ring-LWE 예의 공개키와 암호문은 각각 차수 $N$ 미만 다항식 두
 
 </details>
 
+<details><summary>14. [유도] LWE 공개키 암호가 IND-CPA 안전함을 보일 때 LWE 가정을 어디에 두 번 쓰는가?</summary>
+
+공격자가 공개키 $(A,\mathbf y^T)$와 암호문 $(\mathbf a,b)$를 보고도 어느 메시지를 암호화했는지 구별하지 못해야 한다. 실험의 정의는 16번에 있다. 여기서는 비밀도 $\chi^n$에서 뽑는 LWE의 **판정형** 가정을 쓴다. LWE 표본과 균등한 값을 효율적으로 구별할 수 없다는 가정이다. $\mathbf s$를 찾기 어렵다는 것만으로는 메시지를 구별하기 어렵다고 할 수 없다.
+
+첫 번째는 공개키다. $\mathbf y^T=\mathbf s^TA+\mathbf e^T$는 비밀이 $\mathbf s$인 표본 $n$개다. 가정에 따라 $\mathbf y$를 $A$와 독립인 균등한 벡터로 바꿔도 공격자는 구별하지 못한다.
+
+두 번째는 암호문이다. $A$와 균등한 $\mathbf y^T$를 위아래로 쌓으면 균등한 $(n+1)\times n$ 행렬이다. 암호문에서 메시지를 뺀 부분은
+
+$$
+\begin{pmatrix}\mathbf a\\b-mh\end{pmatrix}
+=\begin{pmatrix}A\\\mathbf y^T\end{pmatrix}\mathbf r
++\begin{pmatrix}\mathbf x\\x'\end{pmatrix}\pmod q
+$$
+
+이므로 비밀이 $\mathbf r$인 표본 $n+1$개다. 가정을 한 번 더 써서 이 벡터도 균등한 값으로 바꾼다.
+
+균등한 값에 $mh$를 더해도 균등하다. 마지막 암호문은 $m$과 독립이라 무작위로 찍는 것보다 잘 맞힐 수 없다. 원래 실험에서 공격자가 얻는 이점은 두 번 바꾸는 동안 생긴 무시 가능한 차이뿐이다.
+
+Ring-LWE 공개키 암호도 순서가 같다. $(a,as+e)$를 균등한 $(a,b)$로 바꾼 뒤 $(ar+e_1,br+e_2)$를 비밀이 $r$인 표본 두 개로 본다.
+
+[3번 글 1절](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#1-small-secret-lwe) · [3번 글 6절](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#6-ind-cpa-안전성의-논리) · [3번 글 14절](/posts/ai-security-lwe-public-key-encryption-and-ring-lwe/#14-ring-lwe-공개키-암호의-안전성과-크기)
+
+</details>
+
 ## 2. 동형암호
 
 ### 정확성과 IND-CPA
 
-<details><summary>11. [정의] 동형암호의 네 알고리즘을 쓰고 연산 전후에 어떤 값이 같아야 하는지 설명하라.</summary>
+<details><summary>15. [정의] 동형암호의 네 알고리즘을 쓰고 연산 전후에 어떤 값이 같아야 하는지 설명하라.</summary>
 
-준동형사상은 두 대수적 구조 사이에서 연산을 보존하는 함수이다. 두 연산을 각각 $\star,\circ$라고 할 때 함수 $h$가
+준동형사상은 연산을 보존하는 함수다. 두 대수적 구조의 연산을 각각 $\star,\circ$라고 할 때 함수 $h$가
 
 $$
 h(x\star y)=h(x)\circ h(y)
 $$
 
-를 만족하면 준동형사상이라고 한다. 동형암호는 이러한 연산 보존의 성질을 암호화된 데이터에 적용한 것이다. 즉, 평문을 복호화하지 않고 암호문에 연산하여, 복호화했을 때 평문에 직접 연산한 것과 같은 결과를 얻는 암호이다.
+를 만족하면 준동형사상이다. 동형암호는 암호화된 데이터에서 이 성질을 쓴다. 암호문을 복호화하지 않고 연산해도, 나중에 복호화하면 평문에 직접 연산한 것과 같은 결과가 나온다.
 
-동형암호는 일반적으로 다음 네 알고리즘으로 구성된다.
+알고리즘은 네 개다.
 
 $$
 \mathcal E=(\mathrm{KeyGen},\mathrm{Enc},\mathrm{Eval},\mathrm{Dec}).
 $$
 
-키 생성 알고리즘은 비밀키 $sk$, 공개키 $pk$, 평가키 $evk$를 생성한다. 공개키로 평문들을 암호화하고, 평가키를 이용하여 암호문에 함수 $f$를 계산한 뒤 비밀키로 복호화한다.
+$\mathrm{KeyGen}$은 비밀키 $sk$, 공개키 $pk$, 평가키 $evk$를 만든다. 공개키로 평문들을 암호화하고, 평가키로 암호문 위에서 함수 $f$를 계산한 뒤 비밀키로 복호화한다.
 
 $$
 (sk,pk,evk)\leftarrow\mathrm{KeyGen}(1^\lambda),
@@ -530,13 +631,13 @@ ct_i\leftarrow\mathrm{Enc}(m_i,pk),\qquad
 ct_f\leftarrow\mathrm{Eval}(ct_1,\ldots,ct_\ell,f,evk).
 $$
 
-핵심 관계는
+연산 전후에 맞아야 하는 식은
 
 $$
 \mathrm{Dec}(ct_f,sk)=f(m_1,\ldots,m_\ell)
 $$
 
-이다. 즉,
+이다. 암호화부터 이어 쓰면
 
 $$
 \mathrm{Dec}\!\left(
@@ -545,43 +646,43 @@ $$
 \right)=f(m_1,\ldots,m_\ell)
 $$
 
-가 성립해야 한다. 정확한 동형암호에서는 허용된 평문과 연산에 대해 이 관계가 압도적으로 높은 확률로 성립해야 한다. 수업에서 다루는 실수의 근사 계산에서는 작은 오차를 허용하여
+가 성립해야 한다. 정확한 동형암호에서는 허용된 평문과 연산에 대해 이 식이 압도적으로 높은 확률로 성립한다. 실수를 다루는 근사 동형암호에서는 작은 오차를 허용해
 
 $$
 \mathrm{Dec}(ct_f,sk)\approx f(m_1,\ldots,m_\ell)
 $$
 
-로 이해한다.
+로 쓴다.
 
-암호화는 난수를 사용하므로 같은 평문을 암호화해도 서로 다른 암호문이 나올 수 있다. 따라서 동형성을 설명할 때는 암호문 자체의 동일성이 아니라, **연산한 암호문의 복호화 결과가 원하는 평문 연산 결과와 일치한다는 관계**를 써야 한다.
+암호화에 난수를 쓰므로 같은 평문도 암호화할 때마다 암호문이 달라질 수 있다. 그래서 암호문끼리 같은지가 아니라 **연산한 암호문을 복호화한 값이 평문 연산 결과와 같은지**를 식으로 쓴다.
 
 **기억할 흐름**
 
 평문 연산을 암호문에서 수행 → 복호화하면 같은 결과 → 근사 동형암호에서는 작은 오차 허용.
 
-3주차 강의자료 2–9쪽 · 필기 18–20쪽 · [4번 글 5절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#5-동형암호의-네-알고리즘) · [4번 글 6절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#6-정확성-어떤-결과가-나와야-하는가)
+필기 18–20쪽 · [4번 글 5절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#5-동형암호의-네-알고리즘) · [4번 글 6절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#6-정확성-어떤-결과가-나와야-하는가)
 
 </details>
 
-<details><summary>12. [정의] 공개키 암호의 IND-CPA 실험을 순서대로 쓰고 안전성 조건을 설명하라.</summary>
+<details><summary>16. [정의] 공개키 암호의 IND-CPA 실험을 순서대로 쓰고 안전성 조건을 설명하라.</summary>
 
-공개키암호 PKE는 키 생성, 암호화, 복호화 알고리즘으로 이루어진다.
+공개키 암호(PKE)는 키 생성, 암호화, 복호화로 이루어진다.
 
 $$
 \mathcal E=(\mathrm{Gen},\mathrm{Enc},\mathrm{Dec}).
 $$
 
-IND-CPA 안전성이란 공격자가 공개키를 알고 자신이 선택한 평문들을 암호화할 수 있더라도, 주어진 암호문이 두 후보 평문 중 어느 것을 암호화한 것인지 유의미하게 구별할 수 없다는 성질이다.
+공격자는 공개키를 알고 있어 원하는 평문을 직접 암호화해 볼 수 있다. 그래도 받은 암호문이 두 후보 평문 중 어느 쪽을 암호화한 것인지 의미 있는 확률로 구별하지 못하면 IND-CPA 안전하다.
 
-도전자는 먼저 키 쌍 $(pk,sk)$를 생성하여 공개키 $pk$를 공격자에게 주고 비밀키 $sk$는 보관한다. 공격자는 길이가 같은 두 평문 $m_0,m_1$을 선택한다. 도전자는 균등한 임의의 비트 $b\in\{0,1\}$를 선택하고
+실험은 이렇게 진행한다. 도전자가 키 쌍 $(pk,sk)$를 만들어 $pk$만 공격자에게 준다. 공격자는 길이가 같은 두 평문 $m_0,m_1$을 고른다. 도전자는 균등한 비트 $b\in\{0,1\}$를 뽑고
 
 $$
 ct^*\leftarrow\mathrm{Enc}(m_b,pk)
 $$
 
-를 계산하여 공격자에게 준다. 공격자는 공개키와 도전 암호문을 보고 추측값 $b'$를 출력하며, $b'=b$이면 승리한다.
+를 공격자에게 준다. 공격자는 공개키와 도전 암호문을 보고 $b'$를 출력하며, $b'=b$이면 이긴다.
 
-아무 정보가 없어도 무작위로 추측하면 성공 확률이 $1/2$이다. 따라서 모든 확률적 다항시간 공격자 $A$에 대해
+아무 정보 없이 찍어도 $1/2$은 맞는다. 모든 확률적 다항시간 공격자 $A$에 대해
 
 $$
 \Pr\!\left[\mathrm{PubK}^{CPA}_{A,\mathcal E}(\lambda)=1\right]
@@ -589,84 +690,82 @@ $$
 \le\frac12+\mathrm{negl}(\lambda)
 $$
 
-가 성립하면 PKE가 IND-CPA 안전하다고 한다. $\mathrm{negl}(\lambda)$는 보안 파라미터가 증가할 때 어떤 역다항식보다도 작아지는 무시 가능한 함수이다.
+이면 이 PKE는 IND-CPA 안전하다. $\mathrm{negl}(\lambda)$는 보안 파라미터가 커질 때 어떤 역다항식보다도 작아지는 무시 가능한 함수다.
 
-확률은 키 생성, 암호화, 도전 비트 선택과 공격자가 쓰는 난수 전체에 대해 잰다. 공개키로 같은 평문을 다시 암호화해도 다른 암호문이 나올 수 있다. 난수를 쓴다는 사실만으로 위 부등식까지 따라오지는 않는다.
+확률은 키 생성, 암호화, 도전 비트, 공격자의 난수 전체에 대해 잰다. 암호화에 난수를 써서 같은 평문이 매번 다른 암호문이 된다고 해도, 그것만으로 위 부등식이 나오지는 않는다.
 
 **기억할 흐름**
 
 공개키 → 공격자가 두 평문 선택 → 무작위 한쪽 암호화 → 어느 쪽인지 추측 → 성공 확률이 $1/2+\mathrm{negl}$ 이하.
 
-3주차 강의자료 10–12쪽 · 필기 21–23쪽 · [4번 글 7절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#7-공개키-암호와-ind-cpa-실험) · [4번 글 8절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#8-ind-cpa-안전성의-정의)
+필기 21–23쪽 · [4번 글 7절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#7-공개키-암호와-ind-cpa-실험) · [4번 글 8절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#8-ind-cpa-안전성의-정의)
 
 </details>
 
-<details><summary>13. [유도] 누구나 Eval을 실행할 수 있어도 IND-CPA와 모순되지 않는 이유를 보이라. 평가키는 어디에 포함되는가?</summary>
+<details><summary>17. [유도] 누구나 Eval을 실행할 수 있어도 IND-CPA와 모순되지 않는 이유를 보이라. 평가키는 어디에 포함되는가?</summary>
 
-동형암호에서는 공격자도 공개된 $\mathrm{Eval}$을 실행하여 암호문에 연산할 수 있다. 그러나 암호문을 변형할 수 있다는 사실만으로 평문을 알아낼 수 있는 것은 아니다. IND-CPA가 제한하는 것은 두 후보 평문을 구별하는 능력이다.
+$\mathrm{Eval}$이 공개되어 있으니 공격자도 암호문에 연산할 수 있다. 하지만 암호문을 바꿀 수 있는 것과 평문을 아는 것은 다르다. IND-CPA가 제한하는 것은 두 후보 평문을 구별하는 능력이다.
 
-공개된 $\mathrm{Eval}$을 이용하여 도전 암호문을 구별하는 공격자 $A$가 있다고 가정하자. 같은 공개키와 평가키를 받는 IND-CPA 실험에서 $B$는 이 공개정보를 $A$에게 주고, $A$가 선택한 두 평문을 도전자에게 전달하고, 받은 도전 암호문을 그대로 $A$에게 전달한다. $A$가 동형 연산을 수행하려고 하면 $B$도 공개된 다항시간 알고리즘 $\mathrm{Eval}$을 직접 실행하여 같은 계산을 수행한다. 마지막에는 $A$의 추측을 자신의 추측으로 출력한다.
+$\mathrm{Eval}$을 써서 도전 암호문을 구별하는 공격자 $A$가 있다고 하자. 같은 공개키와 평가키를 받는 IND-CPA 실험에서 공격자 $B$를 만든다. $B$는 공개정보를 $A$에게 그대로 주고, $A$가 고른 두 평문은 도전자에게, 도전 암호문은 $A$에게 전달한다. $A$가 동형 연산을 하려고 하면 $B$가 공개된 다항시간 알고리즘 $\mathrm{Eval}$을 직접 실행한다. 마지막에는 $A$의 추측을 그대로 출력한다.
 
-이때 $A$가 보는 공개정보와 도전 암호문의 분포가 동일하다면
+$A$가 보는 공개정보와 도전 암호문의 분포가 원래 실험과 같으므로
 
 $$
 \Pr[B\text{가 성공}]=\Pr[A\text{가 성공}]
 $$
 
-이다. 따라서 $A$가 유의미한 이점을 얻는다면 $B$도 PKE의 IND-CPA 게임에서 같은 이점을 얻어 안전성 가정에 모순된다. 공개정보로 실행할 수 있는 Eval은 공격자가 원래 할 수 있는 계산에 포함되므로, 공개 알고리즘 자체를 추가하는 것은 새로운 구별 능력을 주지 않는다.
+이다. $A$에게 의미 있는 이점이 있으면 $B$도 IND-CPA 실험에서 같은 이점을 얻어 안전성 가정에 어긋난다. 공개정보만으로 실행하는 $\mathrm{Eval}$은 공격자가 원래 할 수 있던 계산이라 새로운 구별 능력을 주지 않는다.
 
-**전제**
-
-평가키 $evk$를 공개하는 방식이라면 그것까지 포함한 공개정보에 대한 안전성을 전제로 한다. 기존 PKE에 임의의 비밀키 관련 정보를 추가로 공개해도 항상 안전하다는 주장은 아니다.
+평가키 $evk$를 공개하는 방식이라면 여기서 말하는 안전성은 $evk$까지 공격자에게 준 실험에서의 안전성이다. $evk$는 비밀키로 만든 값이라, 공개해도 안전하다는 것이 기존 PKE의 안전성에서 저절로 따라오지는 않는다.
 
 **기억할 흐름**
 
 Eval 공격자 가정 → PKE 공격자가 공개 Eval을 그대로 실행 → 같은 구별 성공률 → PKE 안전성과 모순.
 
-3주차 강의자료 13쪽 · 필기 23쪽 · [4번 글 9절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#9-공개-동형-연산이-있어도-ind-cpa를-쓰는-이유)
+필기 23쪽 · [4번 글 9절](/posts/ai-security-homomorphic-encryption-definitions-and-security/#9-공개-동형-연산이-있어도-ind-cpa를-쓰는-이유)
 
 </details>
 
 ### 실수 인코딩과 기본 연산
 
-<details><summary>14. [유도] 실수 계수 다항식을 인코딩하고 암호화한 뒤 복호화 식에 남는 오차를 모두 쓰라.</summary>
+<details><summary>18. [유도] 실수 계수 다항식을 인코딩하고 암호화한 뒤 복호화 식에 남는 오차를 모두 쓰라.</summary>
 
-수업에서는 $N$을 $2$의 거듭제곱으로 잡고
+$N$을 $2$의 거듭제곱으로 잡고
 
 $$
 R_q=\mathbb Z_q[X]/(X^N+1)
 $$
 
-위에서 계산한다. 실수 계수를 가진 다항식 $m$은 정수 계수 환에 그대로 넣을 수 없으므로, 충분히 큰 스케일 $\Delta$를 곱하고 계수별로 반올림하여
+위에서 계산한다. 실수 계수 다항식 $m$은 정수 계수 환에 그대로 넣을 수 없다. 큰 스케일 $\Delta$를 곱하고 계수별로 반올림해
 
 $$
 M=\lfloor\Delta m\rceil=\Delta m+\rho
 $$
 
-로 인코딩한다. $\rho$는 인코딩 오차이다. 스케일이 클수록 다시 스케일로 나눈 뒤의 오차는 작아지지만, 메시지와 잡음이 모듈러스 안에서 표현될 수 있도록 파라미터를 정해야 한다.
+로 인코딩한다. $\rho$는 인코딩 오차다. 스케일이 클수록 나중에 스케일로 나눈 오차는 작아진다. 대신 메시지와 오차가 법 $q$ 안에 들어오도록 파라미터를 정해야 한다.
 
-공개키는
+비밀키 $s$와 오차 $e_{\mathrm{pk}}$를 작은 다항식으로 뽑아 공개키를
 
 $$
 pk=(b_{\mathrm{pk}},a_{\mathrm{pk}}),\qquad
 b_{\mathrm{pk}}=-a_{\mathrm{pk}}s+e_{\mathrm{pk}}\pmod q
 $$
 
-로 생성하므로 $b_{\mathrm{pk}}+a_{\mathrm{pk}}s=e_{\mathrm{pk}}$이다. 작은 다항식 $r,e_0,e_1$을 뽑아
+로 만든다. 그러면 $b_{\mathrm{pk}}+a_{\mathrm{pk}}s=e_{\mathrm{pk}}$다. 암호화할 때는 작은 다항식 $r,e_0,e_1$을 새로 뽑아
 
 $$
 ct=(b,a)
 =r(b_{\mathrm{pk}},a_{\mathrm{pk}})+(e_0,e_1)+(M,0)
 $$
 
-로 암호화한다. 따라서
+로 계산한다. 성분별로 쓰면
 
 $$
 b=rb_{\mathrm{pk}}+e_0+M,\qquad
 a=ra_{\mathrm{pk}}+e_1.
 $$
 
-복호화 관계를 전개하면
+복호화 식을 전개하면
 
 $$
 \begin{aligned}
@@ -677,38 +776,38 @@ b+as
 \end{aligned}
 $$
 
-모든 오차를 $e$로 묶으면
+오차 네 개를 $e$로 묶으면
 
 $$
 b+as=\Delta m+e\pmod q.
 $$
 
-값과 잡음이 허용 범위에 있으면 적절한 대표값을 취하여
+값과 오차가 허용 범위에 있으면 중심 대표값을 취해
 
 $$
 \frac{b+as}{\Delta}=m+\frac e\Delta\approx m
 $$
 
-으로 복원한다. 이후의 동형 연산은 $b+as=\Delta m+e$라는 관계가 어떻게 변하는지 확인하는 과정이다.
+으로 복원한다. 뒤에 나오는 동형 연산은 모두 $b+as=\Delta m+e$가 어떻게 바뀌는지로 확인한다.
 
 **기억할 흐름**
 
 스케일·반올림 → 공개키의 큰 항이 비밀키로 상쇄 → $\Delta m+$작은 오차 → 스케일로 나누어 복원.
 
-3주차 강의자료 15–18쪽 · 필기 24–26쪽 · [5번 글 4절](/posts/ai-security-real-number-encoding-and-scale/#4-실수-다항식용-ring-lwe-키-생성) · [5번 글 5절](/posts/ai-security-real-number-encoding-and-scale/#5-암호화와-근사-복호화)
+필기 24–26쪽 · [5번 글 4절](/posts/ai-security-real-number-encoding-and-scale/#4-실수-다항식용-ring-lwe-키-생성) · [5번 글 5절](/posts/ai-security-real-number-encoding-and-scale/#5-암호화와-근사-복호화)
 
 </details>
 
-<details><summary>15. [비교] 동형 덧셈과 평문 곱셈을 정의하고 각 연산에서 성분 수와 스케일이 어떻게 되는지 설명하라.</summary>
+<details><summary>19. [비교] 동형 덧셈과 평문 곱셈을 정의하고 각 연산에서 성분 수와 스케일이 어떻게 되는지 설명하라.</summary>
 
-두 암호문이 같은 스케일에서
+두 암호문의 스케일이 같고
 
 $$
 b_1+a_1s=\Delta m_1+e_1,\qquad
 b_2+a_2s=\Delta m_2+e_2
 $$
 
-를 만족한다고 하자. 동형 덧셈은 대응 성분을 더하여
+라고 하자. 동형 덧셈은 대응하는 성분끼리 더해
 
 $$
 ct_1\oplus ct_2=(b_1+b_2,a_1+a_2)
@@ -721,15 +820,15 @@ $$
 =\Delta(m_1+m_2)+(e_1+e_2)
 $$
 
-가 된다. 따라서 원래 스케일로 나누면 평문 합을 근사적으로 얻는다. 암호문의 성분 수와 스케일은 유지되며 잡음이 더해진다.
+가 되고, 스케일로 나누면 평문 합의 근삿값을 얻는다. 성분 수와 스케일은 그대로이고 오차는 더해진다.
 
-평문 $p$를 $\bar p=\lfloor\Delta p\rceil$로 인코딩하였다면 평문 곱셈은
+평문 $p$를 $\bar p=\lfloor\Delta p\rceil$로 인코딩하면 평문 곱셈은
 
 $$
 \bar p\odot(b,a)=(\bar p b,\bar p a)
 $$
 
-로 정의한다. 복호화 관계는
+이고 복호화 식은
 
 $$
 \bar p b+\bar p as
@@ -738,21 +837,21 @@ $$
 \approx\Delta^2pm
 $$
 
-이다. 따라서 두 성분과 $s$에 대한 일차식 형태는 유지되지만, 곱하는 평문도 스케일 $\Delta$로 인코딩했다면 결과의 스케일은 $\Delta^2$가 된다.
+이다. 여전히 두 성분이고 $s$에 대한 일차식이다. 그러나 곱하는 평문에도 스케일 $\Delta$가 붙어 있었으므로 결과의 스케일은 $\Delta^2$다.
 
 **기억할 흐름**
 
 덧셈은 성분끼리 더하고 스케일 유지 / 평문 곱셈은 두 성분에 같은 평문을 곱하고 스케일도 곱해짐.
 
-3주차 강의자료 19–20쪽 · 필기 27–28쪽 · [5번 글 7절](/posts/ai-security-real-number-encoding-and-scale/#7-동형-덧셈-스케일은-유지되고-오차는-더해진다) · [5번 글 8절](/posts/ai-security-real-number-encoding-and-scale/#8-동형-평문-곱셈-두-입력의-스케일을-곱한다)
+필기 27–28쪽 · [5번 글 7절](/posts/ai-security-real-number-encoding-and-scale/#7-동형-덧셈-스케일은-유지되고-오차는-더해진다) · [5번 글 8절](/posts/ai-security-real-number-encoding-and-scale/#8-동형-평문-곱셈-두-입력의-스케일을-곱한다)
 
 </details>
 
 ### 곱셈과 키 전환
 
-<details><summary>16. [유도] 두 암호문의 곱을 키와 평문 양쪽에서 각각 전개하라. 왜 두 가지 후처리가 필요한가?</summary>
+<details><summary>20. [유도] 두 암호문의 곱을 키와 평문 양쪽에서 각각 전개하라. 왜 두 가지 후처리가 필요한가?</summary>
 
-두 암호문의 복호화 관계를 곱하면
+두 암호문의 복호화 식을 곱하면
 
 $$
 \begin{aligned}
@@ -768,9 +867,9 @@ $$
 d_0=b_1b_2,\quad d_1=b_1a_2+a_1b_2,\quad d_2=a_1a_2
 $$
 
-이다. 원래는 $b+as$ 형태였지만 곱셈 후에는 $s^2$항이 생겨 세 성분 $(d_0,d_1,d_2)$이 필요하다. 그대로 곱셈을 반복하면 비밀키에 대한 차수와 암호문의 성분 수가 증가한다.
+이다. $b+as$였던 식에 $s^2$항이 생겨 세 성분 $(d_0,d_1,d_2)$가 필요하다. 이대로 곱셈을 반복하면 비밀키의 차수와 암호문의 성분 수가 계속 늘어난다.
 
-평문 쪽을 전개하면
+평문 쪽으로 전개하면
 
 $$
 \begin{aligned}
@@ -781,25 +880,25 @@ $$
 \end{aligned}
 $$
 
-따라서 $s^2$항을 $s$에 대한 일차식으로 바꾸어 암호문을 두 성분으로 되돌리는 재선형화가 필요하다. 이 과정에는 키 스위칭을 사용한다. 한편 스케일도 $\Delta^2$로 증가하므로, 이를 원래와 비슷한 크기로 낮추기 위해 Rescaling을 수행한다. 재선형화와 Rescaling은 각각 서로 다른 문제를 해결한다.
+서로 다른 문제가 두 개 남는다. $s^2$항은 재선형화로 없앤다. 키 전환을 써서 $s^2$항을 $s$의 일차식으로 바꾸고 암호문을 두 성분으로 되돌린다. $\Delta^2$가 된 스케일은 rescaling으로 원래와 비슷한 크기까지 낮춘다.
 
 **기억할 흐름**
 
-곱 전개 → 세 성분·$s^2$·스케일 $\Delta^2$ → 재선형화로 두 성분 → Rescaling으로 스케일 조정.
+곱 전개 → 세 성분·$s^2$·스케일 $\Delta^2$ → 재선형화로 두 성분 → rescaling으로 스케일 조정.
 
-3주차 강의자료 21–23쪽 · 필기 28–30쪽 · [6번 글 2절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#2-암호문-두-개를-곱하면-세-성분이-필요하다) · [6번 글 3절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#3-relinearization-제곱-항을-두-성분으로-바꾸기)
+필기 28–30쪽 · [6번 글 2절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#2-암호문-두-개를-곱하면-세-성분이-필요하다) · [6번 글 3절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#3-relinearization-제곱-항을-두-성분으로-바꾸기)
 
 </details>
 
-<details><summary>17. [유도] 키 전환의 목표를 식으로 쓰고 보조 법을 쓰는 이유를 오차 항으로 설명하라.</summary>
+<details><summary>21. [유도] 키 전환의 목표를 식으로 쓰고 보조 법을 쓰는 이유를 오차 항으로 설명하라.</summary>
 
-키 스위칭의 목표는 비밀키 $s_1$에 대한 암호문 $(b,a)$를 동일한 평문을 담는 비밀키 $s_2$에 대한 암호문 $(b',a')$로 바꾸는 것이다. 즉,
+키 전환은 비밀키 $s_1$에 대한 암호문 $(b,a)$를, 같은 평문을 담고 비밀키 $s_2$로 읽는 암호문 $(b',a')$로 바꾼다. 식으로 쓰면
 
 $$
 b'+a's_2=b+as_1+e_{\mathrm{KS}}\pmod q
 $$
 
-를 만족하도록 만든다. 여기서 $e_{\mathrm{KS}}$는 추가되는 작은 오차이다. $b$는 그대로 사용할 수 있으므로
+이고 $e_{\mathrm{KS}}$는 새로 생기는 작은 오차다. $b$에는 키가 곱해져 있지 않으니 그대로 두고
 
 $$
 \beta+\alpha s_2=as_1+e_{\mathrm{KS}}
@@ -811,30 +910,30 @@ $$
 ct'=(b+\beta,\alpha)
 $$
 
-이다. 여기서 두 번째 성분에 원래의 $a$를 다시 더하지 않는다.
+이다. $as_1$ 전체를 이 쌍으로 바꿨으므로 두 번째 성분에 원래의 $a$를 다시 더하지 않는다.
 
-먼저 $s_1$을 $s_2$ 아래에 암호화한 키를 생각할 수 있다. $b_0+a_0s_2=s_1+e_0$인 쌍에 $a$를 곱하면
+먼저 떠오르는 방법은 $s_1$을 $s_2$로 암호화해 둔 키를 쓰는 것이다. $b_0+a_0s_2=s_1+e_0$인 쌍에 $a$를 곱하면
 
 $$
 ab_0+aa_0s_2=as_1+ae_0
 $$
 
-가 된다. 그러나 암호문 성분 $a$는 작지 않으므로 잡음 $ae_0$가 커지는 문제가 있다.
+가 된다. 암호문 성분 $a$는 작지 않으므로 오차 $ae_0$가 너무 커진다.
 
-이를 해결하기 위해 큰 보조 정수 $P$를 사용하여 확장된 환에서
+그래서 큰 보조 정수 $P$를 두고 법을 $Pq$로 넓힌 환에서
 
 $$
 ksk=(b_k,a_k)\in R_{Pq}^2,\qquad
 b_k+a_ks_2=Ps_1+e_k\pmod{Pq}
 $$
 
-인 키를 만든다. 구체적으로 작은 $e_k$에 대해
+인 키를 만든다. 작은 $e_k$를 뽑아
 
 $$
 b_k=-a_ks_2+Ps_1+e_k\pmod{Pq}
 $$
 
-로 생성한다. $a$의 계수에 대한 정수 대표값을 잡아 $R_{Pq}$에서 두 키 성분에 곱하고, 그 결과의 대표값을 $P$로 나눈 뒤 반올림한다.
+로 두면 된다. 이 키를 쓸 때는 $a$의 계수를 정수 대표값으로 읽어 $R_{Pq}$에서 두 키 성분에 곱하고, 그 결과의 대표값을 $P$로 나눠 반올림한다.
 
 $$
 \beta=\left\lfloor\frac{ab_k}{P}\right\rceil\bmod q,
@@ -852,7 +951,7 @@ $$
 \end{aligned}
 $$
 
-반올림 오차 $e_{\mathrm{round}}$는 두 성분에서 발생한 오차와 비밀키가 곱해진 효과를 포함한다. 적절한 파라미터 아래에서 $P$를 이용해 잡음을 제어하고, 최종적으로
+앞에서 문제였던 $ae_0$ 자리에 $ae_k/P$가 들어가 오차가 작아진다. $e_{\mathrm{round}}$에는 두 성분의 반올림 오차가 들어 있고, 두 번째 성분의 것에는 비밀키가 곱해진다. 파라미터를 알맞게 잡으면 작은 $e_{\mathrm{KS}}$로
 
 $$
 (b+\beta)+\alpha s_2=b+as_1+e_{\mathrm{KS}}
@@ -860,25 +959,25 @@ $$
 
 를 얻는다.
 
-여기서 나누기와 반올림은 정수 대표값에 대한 연산이며, 모듈러 역원 $P^{-1}$을 곱하는 것으로 대체하면 안 된다. 키 생성 시 필요한 비밀키 정보로 키 스위칭 키를 미리 만들며, 평가자는 암호문과 공개된 키 스위칭 키로 변환한다.
+나누기와 반올림은 정수 대표값에 하는 계산이다. 법 안에서 역원 $P^{-1}$을 곱하는 것으로 바꿀 수 없다. 키 전환 키는 비밀키를 아는 쪽이 키를 만들 때 미리 준비하고, 평가자는 암호문과 공개된 키 전환 키만으로 변환한다.
 
 **기억할 흐름**
 
-$as_1$을 $s_2$ 아래의 쌍으로 바꿈 → 단순 곱은 잡음 폭증 → $Ps_1$을 큰 모듈러스에서 준비 → 곱하고 $P$로 나누기·반올림 → 작은 추가 오차로 키 변환.
+$as_1$을 $s_2$ 아래의 쌍으로 바꿈 → 단순 곱은 오차 폭증 → $Ps_1$을 큰 법에서 준비 → 곱하고 $P$로 나누기·반올림 → 작은 추가 오차로 키 변환.
 
-3주차 강의자료 24–28쪽 · 필기 30–32쪽 · [6번 글 4절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#4-일반적인-키-전환의-목표) · [6번 글 5절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#5-단순한-평가키에는-잡음이-증폭되는-문제가-있다) · [6번 글 7절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#7-보조-법-pqpqpq를-사용하는-키-전환)
+필기 30–32쪽 · [6번 글 4절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#4-일반적인-키-전환의-목표) · [6번 글 5절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#5-단순한-평가키에는-잡음이-증폭되는-문제가-있다) · [6번 글 7절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#7-보조-법-pqpqpq를-사용하는-키-전환)
 
 </details>
 
-<details><summary>18. [흐름] 곱셈 키의 조건을 쓰고 세 성분을 두 성분으로 되돌리는 과정을 설명하라.</summary>
+<details><summary>22. [흐름] 곱셈 키의 조건을 쓰고 세 성분을 두 성분으로 되돌리는 과정을 설명하라.</summary>
 
-곱셈 결과 $d_0+d_1s+d_2s^2$의 $s^2$항을 처리하기 위해 키 스위칭의 출발 키를 $s^2$, 도착 키를 $s$로 둔다. 곱셈 키는
+$d_0+d_1s+d_2s^2$에서 $s^2$항만 키 전환으로 바꾼다. 출발 키가 $s^2$, 도착 키가 $s$다. 곱셈 키는
 
 $$
 mk=(b_{\mathrm{mul}},a_{\mathrm{mul}})\in R_{Pq}^2
 $$
 
-이며,
+이고
 
 $$
 b_{\mathrm{mul}}+a_{\mathrm{mul}}s
@@ -897,14 +996,14 @@ $$
 \bar b+\bar a s=d_2s^2+e_{\mathrm{KS}}\pmod q
 $$
 
-가 된다. 따라서 출력 암호문을
+가 된다. 출력 암호문은
 
 $$
 ct_\times=(b_\times,a_\times)
 =(d_0+\bar b,d_1+\bar a)
 $$
 
-로 정의한다. 그 정확성은
+이다. 복호화하면
 
 $$
 \begin{aligned}
@@ -915,31 +1014,31 @@ b_\times+a_\times s
 \end{aligned}
 $$
 
-에서 확인된다. 평문 곱을 보존하면서 암호문은 다시 두 성분이 되고 원래 비밀키 $s$로 복호화할 수 있다. 다만 스케일은 여전히 $\Delta^2$이므로 필요하면 이어서 Rescaling을 한다.
+이다. 평문 곱은 그대로이고, 암호문은 다시 두 성분이라 원래 비밀키 $s$로 복호화한다. 스케일은 아직 $\Delta^2$이므로 필요하면 이어서 rescaling을 한다.
 
 **기억할 흐름**
 
 $d_0,d_1,d_2$ 계산 → 곱셈 키로 $d_2s^2$를 일차식으로 바꿈 → $(d_0+\bar b,d_1+\bar a)$ → 두 성분·스케일 $\Delta^2$.
 
-3주차 강의자료 29쪽 · 필기 33쪽 · [6번 글 8절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#8-최종-동형-암호문-곱셈-알고리즘)
+필기 33쪽 · [6번 글 8절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#8-최종-동형-암호문-곱셈-알고리즘)
 
 </details>
 
-<details><summary>19. [유도] Rescaling 전후의 복호화 식을 비교하라. 법과 스케일, 반올림 오차는 어떻게 되는가?</summary>
+<details><summary>23. [유도] Rescaling 전후의 복호화 식을 비교하라. 법과 스케일, 반올림 오차는 어떻게 되는가?</summary>
 
-곱셈과 재선형화가 끝난 암호문을 $(b,a)$, 평문 곱을 $m$이라고 하자. 전체 오차를 수업 표기처럼 $\Delta e$로 묶으면
+재선형화까지 끝난 암호문을 $(b,a)$, 평문 곱을 $m$이라고 하자. 오차에도 스케일 $\Delta$가 한 번 붙어 있다고 보고 전체 오차를 $\Delta e$로 쓰면
 
 $$
 b+as=\Delta^2m+\Delta e\pmod q
 $$
 
-이다. 곱셈을 반복하면 스케일이 계속 증가하여 모듈러스 안에서 값을 표현하기 어려워진다. 또한 다른 암호문과 덧셈하려면 스케일을 맞출 필요가 있다. 따라서 암호문의 성분을 적절한 값으로 나누어 스케일을 낮춘다.
+이다. 곱셈을 반복하면 스케일이 계속 커져 법 안에 값을 담기 어렵다. 다른 암호문과 더할 때도 스케일을 맞춰야 한다. 그래서 두 성분을 알맞은 수로 나눠 스케일을 낮춘다.
 
 $$
 q=dq',\qquad d\approx\Delta
 $$
 
-라고 하자. 계수별 나누기·반올림으로
+라 하고 계수별로 나눠 반올림해
 
 $$
 b_{\mathrm{res}}=\left\lfloor\frac bd\right\rceil\bmod q',
@@ -964,32 +1063,30 @@ $$
 e_{\mathrm{res}}=\frac\Delta d e
 $$
 
-로 두면 결과는
+로 두면
 
 $$
 b_{\mathrm{res}}+a_{\mathrm{res}}s
 =\Delta'm+e_{\mathrm{res}}+e_{\mathrm{round}}
 $$
 
-이다. 최종 평문은 새로운 스케일 $\Delta'$로 나누어 복원한다. 비밀키는 $s$로 유지되며 모듈러스는 $q$에서 $q'=q/d$로 줄어든다. 오차도 함께 나누어지지만 스케일도 줄어들므로 상대적인 정밀도가 그만큼 자동 개선된다는 뜻은 아니며, 반올림 오차가 추가된다.
-
-우변의 $b,a$는 Rescaling 이전 암호문 성분이고, 나누는 값은 키 스위칭의 $P$가 아니라 $d$이다.
+이다. 복원할 때는 새 스케일 $\Delta'$로 나눈다. 비밀키는 $s$ 그대로이고 법은 $q$에서 $q'=q/d$로 줄어든다. 오차도 $d$로 나뉘지만 스케일도 같이 줄어드니 상대적인 정밀도가 좋아지지는 않는다. 여기에 반올림 오차가 더해진다.
 
 **기억할 흐름**
 
-곱셈 뒤 스케일 $\Delta^2$ → $d\approx\Delta$로 성분별 나누기·반올림 → 새 스케일 $\Delta^2/d$ → 모듈러스도 $q/d$로 감소.
+곱셈 뒤 스케일 $\Delta^2$ → $d\approx\Delta$로 성분별 나누기·반올림 → 새 스케일 $\Delta^2/d$ → 법도 $q/d$로 감소.
 
-3주차 강의자료 30–31쪽 · 필기 33쪽 · [6번 글 9절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#9-rescaling-법과-스케일을-함께-줄인다)
+필기 33쪽 · [6번 글 9절](/posts/ai-security-ciphertext-multiplication-key-switching-and-rescaling/#9-rescaling-법과-스케일을-함께-줄인다)
 
 </details>
 
 ### 스케일 손계산
 
-**20. [계산] 작은 오차와 큰 스케일**
+**24. [계산] 작은 오차와 큰 스케일**
 
 실수 계수 $m=1.18$을 $M=\lfloor\Delta m\rceil$로 바꾼다. 법은 $96$이고 인코딩 이후에 더해지는 오차가 $+1$이다. $\Delta=8,32$일 때의 복원값을 구하고 $64$로 키웠을 때도 확인하라.
 
-<details><summary>20번 풀이</summary>
+<details><summary>24번 풀이</summary>
 
 첫 번째는 $8\cdot1.18=9.44$에서 $M=9$, 두 번째는 $32\cdot1.18=37.76$에서 $M=38$이다. 복호화 직전의 값은 각각 $10,39$다. 둘 다 $[-48,48)$에 들어온다.
 
@@ -997,17 +1094,17 @@ $$
 10/8=1.25,\qquad 39/32=1.21875.
 $$
 
-실제 값과의 차이는 각각 $0.07$, $0.03875$다. $\Delta=64$이면 반올림한 값이 $76$이고 오차를 더하면 $77$이다. 중심 대표원이 $77-96=-19$가 되어 $-19/64$로 읽힌다. 이 경우에는 반올림보다 표현 범위를 넘은 것이 문제다.
+실제 값과의 차이는 각각 $0.07$, $0.03875$다. $\Delta=64$이면 반올림한 값이 $76$이고 오차를 더하면 $77$이다. 중심 대표값이 $77-96=-19$가 되어 $-19/64$로 읽힌다. 이 경우에는 반올림보다 표현 범위를 넘은 것이 문제다.
 
 [5번 글 2절](/posts/ai-security-real-number-encoding-and-scale/#2-실수-계수-다항식을-정수-계수로-옮기기) · [5번 글 3절](/posts/ai-security-real-number-encoding-and-scale/#3-스케일은-정밀도와-표현-범위를-함께-바꾼다)
 
 </details>
 
-**21. [계산] 나누고 반올림하는 위치**
+**25. [계산] 두 성분을 나눠 반올림하기**
 
 상수항만 남긴 예에서 재선형화 직후 $(b,a)=(53,19)$, $s=2$, $q=512$, 스케일은 $64$다. $d=8$로 rescaling하라. 전후 복원값의 차이를 반올림 오차로 설명하라.
 
-<details><summary>21번 풀이</summary>
+<details><summary>25번 풀이</summary>
 
 기존 복호화 값은 $53+19\cdot2=91$이다. 스케일이 $64$이므로 $91/64=1.421875$다. 두 성분의 반올림은 각각 $\lfloor53/8\rceil=7$, $\lfloor19/8\rceil=2$다.
 
@@ -1023,20 +1120,20 @@ $$
 
 ### 평가값과 복소수 슬롯
 
-이 절에서 $N$은 2 이상의 2의 거듭제곱이고 모듈러스 다항식은 $X^N+1$이다.
+이 절에서 $N$은 2 이상의 2의 거듭제곱이고 법다항식은 $X^N+1$이다.
 
-<details><summary>22. [비교] 벡터를 계수에 넣을 때와 평가값에 넣을 때 다항식 곱의 의미를 비교하라.</summary>
+<details><summary>26. [비교] 벡터를 계수에 넣을 때와 평가값에 넣을 때 다항식 곱의 의미를 비교하라.</summary>
 
-벡터의 각 성분을 다항식의 계수에 그대로 넣는 방법을 계수 인코딩이라고 한다. 예를 들어 $(m_0,m_1)$을 $m_0+m_1X$에 넣으면 다항식 덧셈은 계수별 덧셈이므로 벡터의 성분별 덧셈과 일치한다. 그러나 곱셈에서는
+벡터의 성분을 다항식의 계수에 그대로 넣는 것이 계수 인코딩이다. $(m_0,m_1)$을 $m_0+m_1X$에 넣으면 다항식 덧셈은 벡터의 성분별 덧셈과 같다. 그러나 곱하면
 
 $$
 (m_0+m_1X)(u_0+u_1X)
 =m_0u_0+(m_0u_1+m_1u_0)X+m_1u_1X^2
 $$
 
-가 되어 서로 다른 위치의 값이 섞인다. 따라서 다항식 곱을 원하는 성분별 곱 $(m_0u_0,m_1u_1)$로 바로 해석할 수 없다.
+가 되어 다른 자리의 값끼리 섞인다. 원하는 성분별 곱 $(m_0u_0,m_1u_1)$로 바로 읽을 수 없다.
 
-이를 해결하려면 계수가 아니라 정해진 점에서의 평가값에 데이터를 대응시킨다. 서로 다른 점 $t_0,\ldots,t_{N-1}$에 대해
+그래서 계수 대신 정해진 점에서의 평가값에 데이터를 둔다. 서로 다른 점 $t_0,\ldots,t_{N-1}$에 대해
 
 $$
 f(t_i)=m_i,\qquad g(t_i)=u_i
@@ -1049,27 +1146,27 @@ $$
 (fg)(t_i)=m_iu_i
 $$
 
-가 성립한다. 따라서 평가값을 슬롯으로 해석하면 덧셈과 곱셈이 모두 성분별 연산으로 대응된다.
+이다. 평가값을 슬롯으로 읽으면 덧셈과 곱셈이 모두 성분별 연산이 된다.
 
-다만 $fg$의 차수는 최대 $2N-2$로 증가하므로 고정된 크기의 다항식 표현으로 돌아와야 한다. 몫환에서 모듈러스 다항식으로 나머지를 취하되 슬롯 평가값이 변하지 않도록 해야 하며, 이것이 평가점을 모듈러스 다항식의 근으로 선택하는 이유로 이어진다.
+남는 문제는 차수다. $fg$의 차수는 최대 $2N-2$까지 올라가므로 몫환에서 나머지를 취해 다시 $N$차 미만으로 줄여야 한다. 이때 슬롯의 평가값이 바뀌지 않아야 하고, 그래서 평가점을 법다항식의 근으로 고른다.
 
 **기억할 흐름**
 
 계수에 넣으면 곱할 때 값이 섞임 → 평가값에 넣으면 곱도 성분별 → 나머지 연산 후에도 평가값이 유지되어야 함.
 
-4주차 강의자료 2–4쪽 · 필기 34쪽 · [7번 글 1절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#1-계수에-데이터를-넣는-방법에서-평가값에-넣는-방법으로) · [7번 글 2절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#2-lagrange-interpolation-값들로부터-다항식을-정한다)
+필기 34쪽 · [7번 글 1절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#1-계수에-데이터를-넣는-방법에서-평가값에-넣는-방법으로) · [7번 글 2절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#2-lagrange-interpolation-값들로부터-다항식을-정한다)
 
 </details>
 
-<details><summary>23. [유도] 몫환에서 모듈러스 다항식의 근을 평가점으로 골라야 하는 이유를 대표원으로 설명하라.</summary>
+<details><summary>27. [유도] 몫환에서 법다항식의 근을 평가점으로 골라야 하는 이유를 대표값으로 설명하라.</summary>
 
-수업의 암호 연산은 $X^N+1$을 법으로 하는 몫환에서 수행된다. 몫환의 원소 $[f]$는 하나의 다항식 자체가 아니라
+암호 연산은 $X^N+1$을 법으로 하는 몫환에서 한다. 몫환의 원소 $[f]$는 다항식 하나가 아니라
 
 $$
 p(X)=f(X)+(X^N+1)h(X)
 $$
 
-꼴의 모든 다항식을 포함하는 동치류이다. 따라서 $[f]$의 평가값으로 데이터를 표현하려면 대표원 $p$를 어떻게 선택해도 같은 값을 얻어야 한다.
+꼴의 다항식을 모두 모은 동치류다. $[f]$의 평가값으로 데이터를 나타내려면 대표값 $p$를 무엇으로 골라도 같은 값이 나와야 한다.
 
 평가점 $t$에서
 
@@ -1077,49 +1174,49 @@ $$
 p(t)=f(t)+(t^N+1)h(t)
 $$
 
-이므로 모든 $h$에 대해 $p(t)=f(t)$가 성립하려면
+이므로 모든 $h$에 대해 $p(t)=f(t)$이려면
 
 $$
 t^N+1=0
 $$
 
-이어야 한다. 즉, 평가점은 $X^N+1$의 근이어야 한다. 임의의 평가점을 선택하면 같은 동치류의 다른 대표원이 서로 다른 데이터를 나타낼 수 있어 인코딩이 잘 정의되지 않는다.
+이어야 한다. 곧 평가점은 $X^N+1$의 근이다. 다른 점을 고르면 같은 동치류의 두 대표값이 서로 다른 데이터를 나타낼 수 있어 인코딩이 잘 정의되지 않는다.
 
-이러한 근을 $\zeta_i$라고 하고 평가 사상을
+근을 $\zeta_i$라 하고 평가 사상을
 
 $$
 \sigma([f])=(f(\zeta_0),\ldots,f(\zeta_{N-1}))
 $$
 
-로 정의하면, 모듈러스의 배수를 더해도 평가값은 바뀌지 않는다. 또한 다항식의 합과 곱은 평가값의 성분별 합과 곱에 대응한다. 특히 $fg$를 $X^N+1$로 나누어 차수를 줄여도 각 근에서의 값이 보존된다.
+로 정의하면 법다항식의 배수를 더해도 평가값이 그대로다. 다항식의 합과 곱은 평가값의 성분별 합과 곱이 되고, $fg$를 $X^N+1$로 나눠 차수를 줄여도 각 근에서의 값은 변하지 않는다.
 
-따라서 이 인코딩은 **수업에서 정한 몫환의 연산과 슬롯별 연산을 양립시키는 방법**이다. 다른 다항식을 이용한 인코딩이 언제나 불가능하다는 뜻은 아니다.
+그래서 몫환의 연산과 슬롯별 연산이 서로 어긋나지 않는다.
 
 **기억할 흐름**
 
-몫환은 동치류 → 대표원을 바꿔도 같은 데이터여야 함 → $(t^N+1)h(t)=0$ → 평가점은 $X^N+1$의 근.
+몫환은 동치류 → 대표값을 바꿔도 같은 데이터여야 함 → $(t^N+1)h(t)=0$ → 평가점은 $X^N+1$의 근.
 
-4주차 강의자료 5–7쪽 · 필기 34–35쪽 · [7번 글 3절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#3-몫환의-원소를-평가하려면-대표값과-무관해야-한다)
+필기 34–35쪽 · [7번 글 3절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#3-몫환의-원소를-평가하려면-대표값과-무관해야-한다)
 
 </details>
 
-<details><summary>24. [유도] 모듈러스 다항식의 복소근을 모두 구하고 독립적인 복소수 슬롯 수를 설명하라.</summary>
+<details><summary>28. [유도] 법다항식의 복소근을 모두 구하고 독립적인 복소수 슬롯 수를 설명하라.</summary>
 
-$X^N+1=0$이면 $X^N=-1$이므로 근은 단위원 위에 있다. $-1=e^{(2k+1)\pi i}$를 이용하면 서로 다른 $N$개의 근은
+$X^N+1=0$이면 $X^N=-1$이므로 근은 단위원 위에 있다. $-1=e^{(2k+1)\pi i}$를 쓰면 서로 다른 $N$개의 근은
 
 $$
 \widetilde\zeta_k=e^{\pi i(2k+1)/N},\qquad k=0,\ldots,N-1
 $$
 
-이다. 이는 $2N$차 단위근 중 지수가 홀수인 근들이다. $N$이 $2$의 거듭제곱이면 이 홀수 지수들은 $2N$과 서로소이므로 각 근은 원시 $2N$차 단위근이다.
+이다. $2N$차 단위근 중 지수가 홀수인 것들이다. $N$이 $2$의 거듭제곱이면 홀수 지수는 $2N$과 서로소이므로 모두 원시 $2N$차 단위근이다.
 
-근은 켤레 쌍을 이루며
+근은 켤레끼리 짝을 이루어
 
 $$
 \widetilde\zeta_{N-1-k}=\overline{\widetilde\zeta_k}
 $$
 
-이다. 한편 $f$가 실수 계수 다항식이면
+이다. $f$의 계수가 실수이면
 
 $$
 f(\overline\zeta)=\overline{f(\zeta)}
@@ -1132,36 +1229,36 @@ f(\widetilde\zeta_{N-1-k})
 =\overline{f(\widetilde\zeta_k)}.
 $$
 
-따라서 $N$개 평가값을 모두 독립적으로 지정할 수 없다. 한 켤레 쌍에서 한쪽 값을 정하면 다른 쪽 값이 자동으로 결정되어 독립적인 복소수 데이터는 $N/2$개이다. 자연스러운 홀수 지수 순서에서는 전체 평가값을
+켤레 쌍에서 한쪽 값을 정하면 다른 쪽은 저절로 정해진다. 그래서 $N$개 평가값 중 자유롭게 고를 수 있는 복소수는 $N/2$개다. 홀수 지수를 $1,3,5,\ldots$ 순서로 놓고 전체 평가값을
 
 $$
 (z_0,\ldots,z_{N/2-1},
 \overline{z_{N/2-1}},\ldots,\overline{z_0})
 $$
 
-로 채운 뒤 보간하면 실수 계수 다항식을 얻는다. 이는 실수 계수 $N$개가 제공하는 $N$개의 실수 자유도가 복소수 $N/2$개의 자유도와 일치한다는 뜻이기도 하다.
+로 채워 보간하면 실수 계수 다항식이 나온다. 실수 계수 $N$개의 자유도와 복소수 $N/2$개의 자유도도 서로 맞는다.
 
-엄밀히 말하면 임의의 복소수 벡터에 대한 정확한 대응은 실수 계수 공간에서 설명한다. 실제 암호화에서는 유리수·정수 계수로 근사하고 스케일을 곱해 반올림하므로 인코딩 오차가 생긴다. 임의의 복소수 벡터가 유리수 계수 다항식으로 항상 정확하게 표현된다는 뜻은 아니다.
+임의의 복소수 벡터와 정확히 대응하는 것은 실수 계수 다항식이다. 유리수 계수만으로는 모든 복소수 벡터를 정확히 나타낼 수 없다. 실제로 암호화할 때는 계수에 스케일을 곱해 정수로 반올림하므로 인코딩 오차가 생긴다.
 
 **기억할 흐름**
 
 $N$개의 홀수 지수 단위근 → 켤레 쌍 → 실수 계수이면 평가값도 켤레 → 쌍마다 독립 데이터 하나 → $N/2$개 복소수 슬롯.
 
-4주차 강의자료 8–14쪽 · 필기 35–36쪽 · [7번 글 4절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#4-복소수의-극형식과-단위근) · [7번 글 5절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#5-canonical-embedding은-근에서-값을-읽는-사상이다) · [7번 글 6절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#6-스케일과-반올림을-거쳐-실제-정수-다항식으로-만든다)
+필기 35–36쪽 · [7번 글 4절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#4-복소수의-극형식과-단위근) · [7번 글 5절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#5-canonical-embedding은-근에서-값을-읽는-사상이다) · [7번 글 6절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#6-스케일과-반올림을-거쳐-실제-정수-다항식으로-만든다)
 
 </details>
 
 ### 치환과 키 전환
 
-<details><summary>25. [유도] X를 X의 5제곱으로 바꾸는 치환이 대표원의 선택과 무관함을 보이라.</summary>
+<details><summary>29. [유도] X를 X의 5제곱으로 바꾸는 치환이 대표값의 선택과 무관함을 보이라.</summary>
 
-몫환에서 치환이 잘 정의된다는 것은 같은 동치류의 두 대표원에 치환을 적용한 결과도 같은 동치류여야 한다는 뜻이다. $[p]=[f]$이면 어떤 $h$에 대해
+치환이 잘 정의되려면 같은 동치류의 두 대표값에 치환을 적용한 결과도 같은 동치류여야 한다. $[p]=[f]$이면 어떤 $h$에 대해
 
 $$
 p(X)-f(X)=(X^N+1)h(X)
 $$
 
-이다. $X$에 $X^5$를 대입하면
+이다. $X$에 $X^5$를 넣으면
 
 $$
 p(X^5)-f(X^5)=(X^{5N}+1)h(X^5).
@@ -1174,39 +1271,39 @@ X^{5N}+1
 =(X^N+1)(X^{4N}-X^{3N}+X^{2N}-X^N+1)
 $$
 
-이므로 치환 후의 차이도 $X^N+1$의 배수이다. 따라서
+이므로 치환한 뒤의 차이도 $X^N+1$의 배수다. 따라서
 
 $$
 [p(X^5)]=[f(X^5)]
 $$
 
-가 성립하여 대표원의 선택과 무관하게 치환을 정의할 수 있다.
+이고, 대표값을 무엇으로 골라도 결과가 같다.
 
-같은 논리로 양의 홀수 $u$에 대해 $(X^u)^N+1$은 $X^N+1$로 나누어지므로 $\tau_u:f(X)\mapsto f(X^u)$가 잘 정의된다. 특히 $N$이 $2$의 거듭제곱이면 홀수 $u$는 $2N$과 서로소이므로 근들을 순열로 재배열하며 역치환도 존재한다.
+양의 홀수 $u$에 대해서도 $(X^u)^N+1$이 $X^N+1$로 나누어떨어지므로 $\tau_u:f(X)\mapsto f(X^u)$가 잘 정의된다. $N$이 $2$의 거듭제곱이면 홀수 $u$는 $2N$과 서로소라서 근들의 순서만 바뀌고 역치환도 있다.
 
 **기억할 흐름**
 
-같은 동치류의 차이는 모듈러스 배수 → 치환 후 $X^{5N}+1$ 등장 → 이것도 $X^N+1$의 배수 → 같은 동치류 유지.
+같은 동치류의 차이는 법다항식의 배수 → 치환 후 $X^{5N}+1$ 등장 → 이것도 $X^N+1$의 배수 → 같은 동치류 유지.
 
-4주차 강의자료 15–16쪽 · 필기 36쪽 · [7번 글 8절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#8-다항식-치환은-슬롯-순서를-바꾸는-출발점이다)
+필기 36쪽 · [7번 글 8절](/posts/ai-security-lagrange-interpolation-and-canonical-embedding/#8-다항식-치환은-슬롯-순서를-바꾸는-출발점이다)
 
 </details>
 
-<details><summary>26. [유도] 근을 어떤 순서로 배치해야 5제곱 치환이 왼쪽 한 칸 회전이 되는가?</summary>
+<details><summary>30. [유도] 근을 어떤 순서로 배치해야 5제곱 치환이 왼쪽 한 칸 회전이 되는가?</summary>
 
-치환 $g(X)=f(X^5)$에 대해 $g(\zeta)=f(\zeta^5)$이다. 따라서 슬롯을 어떤 근의 순서로 배치하는가에 따라 슬롯 재배열의 형태가 달라진다. 자연스러운 홀수 지수 순서를 그대로 쓰면 단순한 한 칸 회전으로 보이지 않으므로, $n=N/2$라 두고 근을
+치환 $g(X)=f(X^5)$에서는 $g(\zeta)=f(\zeta^5)$이다. 근을 놓는 순서에 따라 슬롯이 움직이는 모양이 달라진다. 홀수 지수를 크기순으로 놓으면 한 칸 회전으로 보이지 않는다. $n=N/2$라 두고 근을
 
 $$
 \zeta_k=e^{\pi i5^k/N},\qquad k=0,\ldots,n-1
 $$
 
-순서로 선택한다. 지수는 $2N$을 법으로 계산한다. 수업에서 사용하는 성질은 $5^0,\ldots,5^{n-1}$가 서로 다르고
+순서로 놓는다. 지수는 $2N$으로 줄인다. 여기서 쓰는 성질은 $5^0,\ldots,5^{n-1}$이 서로 다르고
 
 $$
 5^n\equiv1\pmod{2N}
 $$
 
-이며, 나머지 근은 이 근들의 켤레로 채워진다는 것이다. 따라서 각 켤레 쌍의 한쪽을 $5$의 거듭제곱 순서로 배치할 수 있다.
+이며 나머지 근은 이들의 켤레라는 것이다. 그래서 켤레 쌍마다 한쪽을 골라 $5$의 거듭제곱 순서로 놓을 수 있다.
 
 $$
 f(\zeta_k)=z_k
@@ -1218,7 +1315,7 @@ $$
 g(\zeta_k)=f(\zeta_k^5)=f(\zeta_{k+1})=z_{k+1}
 $$
 
-가 되고 마지막 슬롯에서는
+가 된다. 마지막 슬롯에서는
 
 $$
 g(\zeta_{n-1})
@@ -1226,30 +1323,30 @@ g(\zeta_{n-1})
 =f(\zeta_0)=z_0
 $$
 
-가 된다. 따라서
+이다. 따라서
 
 $$
 (z_0,z_1,\ldots,z_{n-1})
 \longmapsto(z_1,z_2,\ldots,z_{n-1},z_0).
 $$
 
-예를 들어 $N=8$이면 $2N=16$이고 $5$의 거듭제곱 지수는 $1,5,9,13$이다. 이 순서로 네 슬롯을 배치하면 지수에 $5$를 곱할 때 $1\to5\to9\to13\to1$이 되어 왼쪽 한 칸 회전이 된다. 일반적으로
+$N=8$이면 $2N=16$이고 지수는 $1,5,9,13$이다. 이 순서로 네 슬롯을 놓으면 지수에 $5$를 곱할 때 $1\to5\to9\to13\to1$이 되어 왼쪽으로 한 칸 회전한다. 일반적으로
 
 $$
 \tau_{5^r}:f(X)\mapsto f(X^{5^r})
 $$
 
-는 왼쪽 $r$칸 회전에 대응한다.
+는 왼쪽 $r$칸 회전이다.
 
 **기억할 흐름**
 
 $g(\zeta)=f(\zeta^5)$ → 근을 $5^k$ 순서로 배치 → 다음 근의 값을 읽음 → 마지막은 첫 근으로 돌아감 → 왼쪽 순환 회전.
 
-4주차 강의자료 17–20쪽 · 필기 37쪽 · [8번 글 2절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#2-5의-거듭제곱은-정확히-n2개의-근을-순환한다) · [8번 글 3절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#3-근을-이-순서로-읽으면-왼쪽-순환이동이-된다)
+필기 37쪽 · [8번 글 2절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#2-5의-거듭제곱은-정확히-n2개의-근을-순환한다) · [8번 글 3절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#3-근을-이-순서로-읽으면-왼쪽-순환이동이-된다)
 
 </details>
 
-<details><summary>27. [유도] X 대신 그 곱셈 역원을 넣으면 각 슬롯에서 켤레를 얻는 이유를 보이라.</summary>
+<details><summary>31. [유도] X 대신 그 곱셈 역원을 넣으면 각 슬롯에서 켤레를 얻는 이유를 보이라.</summary>
 
 몫환에서는 $X^N=-1$이므로
 
@@ -1257,15 +1354,15 @@ $$
 X\cdot(-X^{N-1})=1
 $$
 
-이다. 따라서 $X$의 역원은 $-X^{N-1}$이고, $f(X^{-1})$는 $f(-X^{N-1})$를 뜻하는 표기로 사용할 수 있다.
+이다. $X$의 역원은 $-X^{N-1}$이고, $f(X^{-1})$은 $f(-X^{N-1})$을 줄여 쓴 것이다.
 
-단위원 위의 근은 $|\zeta_k|=1$이므로
+근은 단위원 위에 있어 $|\zeta_k|=1$이므로
 
 $$
 \zeta_k^{-1}=\overline{\zeta_k}.
 $$
 
-따라서 실수 계수 다항식 $f$에 대해 $g(X)=f(X^{-1})$로 두면
+실수 계수 다항식 $f$에 대해 $g(X)=f(X^{-1})$로 두면
 
 $$
 g(\zeta_k)
@@ -1275,28 +1372,28 @@ g(\zeta_k)
 =\overline{z_k}.
 $$
 
-즉, 이 치환은 슬롯의 위치를 바꾸는 회전이 아니라 각 슬롯의 복소수 값을 켤레로 바꾸는 연산이다.
+슬롯의 위치는 그대로이고 각 슬롯의 값만 켤레로 바뀐다.
 
-여기서 $\tau_{-1}$은 치환의 지수가 $-1$이라는 뜻이다. $\tau_5$의 역연산이라는 뜻은 아니며, 반대 방향 회전과 혼동하면 안 된다.
+$X\mapsto X^{-1}$은 지수가 $-1$인 치환이고, $X\mapsto X^5$를 되돌리는 연산이 아니다. 반대 방향으로 한 칸 회전하려면 $2N$을 법으로 $5$의 역원을 지수로 써야 한다.
 
 **기억할 흐름**
 
 $X^{-1}=-X^{N-1}$ → 근의 역원은 켤레 → 실수 계수 다항식의 켤레 평가 → 슬롯별 켤레.
 
-4주차 강의자료 21–22쪽 · 필기 38쪽 · [8번 글 4절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#4-x의-역원을-넣으면-슬롯별-켤레가-된다)
+필기 38쪽 · [8번 글 4절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#4-x의-역원을-넣으면-슬롯별-켤레가-된다)
 
 </details>
 
-<details><summary>28. [흐름] 평문에서는 치환만 하면 됐다. 암호문에서는 회전 키와 켤레 키가 각각 왜 필요한가?</summary>
+<details><summary>32. [흐름] 평문에서는 치환만 하면 됐다. 암호문에서는 회전 키와 켤레 키가 각각 왜 필요한가?</summary>
 
-입력 암호문이 $b+as=\Delta m+e$를 만족한다고 하자. 왼쪽 $r$칸 회전을 위해 $u=5^r$로 두고 두 성분에 $X\mapsto X^u$를 적용하면
+입력 암호문이 $b+as=\Delta m+e$를 만족한다고 하자. 왼쪽으로 $r$칸 회전하기 위해 $u=5^r$로 두고 두 성분에 $X\mapsto X^u$를 적용하면
 
 $$
 b(X^u)+a(X^u)s(X^u)
 =\Delta m(X^u)+e(X^u)
 $$
 
-가 된다. 평문에는 원하는 회전이 적용되지만 암호문을 복호화하는 키도 $s(X^u)$로 바뀐다. 따라서 원래 키 $s(X)$로 복호화하려면 키 스위칭이 필요하다.
+가 된다. 평문은 원하는 대로 회전했지만 복호화하는 키도 $s(X^u)$로 바뀌었다. 원래 키 $s(X)$로 읽으려면 키 전환이 필요하다.
 
 회전 키는
 
@@ -1304,7 +1401,7 @@ $$
 rk_r=(b_{\mathrm{rot},r},a_{\mathrm{rot},r})\in R_{Pq}^2
 $$
 
-이며,
+이고
 
 $$
 b_{\mathrm{rot},r}+a_{\mathrm{rot},r}s
@@ -1318,22 +1415,22 @@ $$
 =\mathrm{KS}_{s(X^u)\to s}\bigl(a(X^u)\bigr)
 $$
 
-를 계산하면 $\bar b+\bar a s=a(X^u)s(X^u)+e_{\mathrm{KS}}$이다. 최종 출력은
+를 계산하면 $\bar b+\bar a s=a(X^u)s(X^u)+e_{\mathrm{KS}}$다. 출력은
 
 $$
 \mathrm{Rot}(ct,r)=\bigl(b(X^u)+\bar b,\bar a\bigr)
 $$
 
-이고, 그 복호화 관계는
+이고 복호화하면
 
 $$
 b(X^u)+\bar b+\bar a s
 =\Delta m(X^u)+e(X^u)+e_{\mathrm{KS}}
 $$
 
-이다. 따라서 원래 비밀키로 회전된 슬롯 벡터를 복원할 수 있다.
+이다. 원래 비밀키로 회전된 슬롯 벡터를 읽을 수 있다.
 
-켤레도 같은 구조이다. 두 성분을 $X\mapsto X^{-1}$로 치환하면 복호화 키가 $s(X^{-1})$로 바뀐다. 따라서
+켤레도 같은 방법으로 한다. 두 성분에 $X\mapsto X^{-1}$을 적용하면 복호화 키가 $s(X^{-1})$로 바뀐다. 그래서
 
 $$
 ck=(b_{\mathrm{conj}},a_{\mathrm{conj}})\in R_{Pq}^2,
@@ -1357,23 +1454,23 @@ $$
 \mathrm{Conj}(ct)=\bigl(b(X^{-1})+\widehat b,\widehat a\bigr)
 $$
 
-로 출력한다. 그러면 원래 비밀키 $s$ 아래에서 슬롯별 켤레 값을 복원할 수 있다. 회전 키와 켤레 키는 모두 단일 다항식이 아니라 **두 다항식의 쌍**이다.
+로 출력한다. 원래 비밀키 $s$로 복호화하면 슬롯별 켤레 값이 나온다. 회전 키와 켤레 키는 둘 다 다항식 하나가 아니라 **두 다항식의 쌍**이다.
 
 **기억할 흐름**
 
-암호문 성분 치환 → 평문뿐 아니라 비밀키도 치환됨 → 치환된 키에서 원래 키로 스위칭 → 원래 키로 회전·켤레 결과 복호화.
+암호문 성분 치환 → 평문뿐 아니라 비밀키도 치환됨 → 키 전환으로 원래 키에 맞춤 → 원래 키로 회전·켤레 결과 복호화.
 
-4주차 강의자료 23–28쪽 · 필기 38–39쪽 · [8번 글 5절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#5-암호문-회전에는-바뀐-비밀키를-되돌리는-과정이-필요하다) · [8번 글 6절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#6-동형-켤레-연산도-같은-구조로-만든다)
+필기 38–39쪽 · [8번 글 5절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#5-암호문-회전에는-바뀐-비밀키를-되돌리는-과정이-필요하다) · [8번 글 6절](/posts/ai-security-slot-rotation-and-homomorphic-conjugation/#6-동형-켤레-연산도-같은-구조로-만든다)
 
 </details>
 
 ### 근과 슬롯 손계산
 
-**29. [계산] 보간에서 근 하나를 먼저 정해 보기**
+**33. [계산] 보간에서 근 하나를 먼저 정해 보기**
 
-$\mathbb R[X]/(X^2+1)$에서 $f(i)=3+2i$, $g(i)=1-i$다. $f(-i)$와 두 일차 대표원을 구하고 $fg$를 줄인 뒤 $i$에서 확인하라.
+$\mathbb R[X]/(X^2+1)$에서 $f(i)=3+2i$, $g(i)=1-i$다. $f(-i)$와 두 일차 대표값을 구하고 $fg$를 줄인 뒤 $i$에서 확인하라.
 
-<details><summary>29번 풀이</summary>
+<details><summary>33번 풀이</summary>
 
 실수 계수이므로 $f(-i)=3-2i$다. $a+bi=3+2i$에서 $a=3,b=2$이므로 $f(X)=3+2X$다. 마찬가지로 $g(X)=1-X$다.
 
@@ -1387,11 +1484,11 @@ $i$에서 읽으면 $5-i$다. 슬롯에서 직접 곱해도 $(3+2i)(1-i)=5-i$다
 
 </details>
 
-**30. [계산] 슬롯의 이동 방향**
+**34. [계산] 슬롯의 이동 방향**
 
 $N=8$에서 근의 지수를 $(1,5,9,13)$ 순으로 놓고 슬롯에 $(1+i,3-i,7i,-2)$를 담았다. $X\mapsto X^{25}$를 적용한 결과와 그 뒤 $X\mapsto X^{-1}$까지 적용한 결과를 쓰라.
 
-<details><summary>30번 풀이</summary>
+<details><summary>34번 풀이</summary>
 
 $5^2=25\equiv9\pmod{16}$이다. 각 지수 $1,5,9,13$에 $9$를 곱하고 $16$으로 줄이면 $9,13,1,5$가 된다. 그러므로 출력은 $(7i,-2,1+i,3-i)$다.
 
@@ -1407,54 +1504,54 @@ $X^{-1}$을 이어서 대입하면 각 값의 켤레를 취하므로 $(-7i,-2,1-
 
 회전은 왼쪽을 양의 방향으로 잡고 인덱스는 0부터 센다. 벡터와 행렬 식에서는 복호화한 슬롯의 값을 기준으로 쓰고 근사 오차를 생략한다.
 
-<details><summary>31. [비교] CKKS의 주요 매개변수와 기본 연산을 쓰고 회전 횟수를 줄이려는 이유를 설명하라.</summary>
+<details><summary>35. [비교] CKKS의 주요 매개변수와 기본 연산을 쓰고 회전 횟수를 줄이려는 이유를 설명하라.</summary>
 
-CKKS는 복소수 벡터를 인코딩하고 암호화하여 근사 연산을 수행하는 동형암호이다. 다항식 모듈러스 차수 $N$을 정하면 복소수 슬롯은 $N/2$개이다. 스케일 $\Delta$는 실수를 정수 계수로 표현할 때 사용하며, 잡음 분포 $\chi$는 암호문과 키 생성에 필요한 작은 다항식을 뽑는 데 사용한다.
+CKKS는 복소수 벡터를 인코딩해 암호화하고 근사 연산을 하는 동형암호다. 법다항식의 차수 $N$을 정하면 복소수 슬롯은 $N/2$개다. 스케일 $\Delta$는 실수를 정수 계수로 옮길 때 곱하고, 오차 분포 $\chi$에서는 키 생성과 암호화에 쓸 작은 다항식을 뽑는다.
 
-곱셈 후 Rescaling으로 모듈러스가 줄어들기 때문에 처음부터
+곱셈 뒤 rescaling을 할 때마다 법이 줄어들므로 처음부터
 
 $$
 Q_L=q_0q_1\cdots q_L,\qquad q_i\approx\Delta\quad(i\ge1)
 $$
 
-인 모듈러스 체인을 준비한다. 현재 모듈러스가 $Q_\ell=q_0\cdots q_\ell$이면 $q_\ell$로 Rescaling하여 $Q_{\ell-1}$로 내려갈 수 있다. 이에 따라 연속 곱셈에 사용할 수 있는 레벨이 줄어든다. 특수 모듈러스 $P$는 키 스위칭 중 모듈러스를 일시적으로 확장하는 역할을 하며, 체인의 한 인수를 나누어 레벨을 내리는 것과 구분한다.
+인 법 체인(modulus chain)을 준비한다. 지금 법이 $Q_\ell=q_0\cdots q_\ell$이면 $q_\ell$로 rescaling해 $Q_{\ell-1}$로 내려간다. 그만큼 이어서 곱할 수 있는 레벨이 줄어든다. 키 전환에 쓰는 보조 정수 $P$는 법을 잠깐 넓혔다가 되돌리는 것이라 레벨을 내리지 않는다.
 
-기본 연산은 덧셈, 평문 곱셈, 암호문 곱셈, 회전, 켤레이다. 덧셈은 슬롯별 합, 두 종류의 곱셈은 슬롯별 곱, 회전은 슬롯 위치의 순환 이동, 켤레는 슬롯별 복소켤레에 대응한다. 암호문 곱셈의 재선형화, 회전과 켤레에는 키 스위칭이 포함된다.
+기본 연산은 덧셈, 평문 곱셈, 암호문 곱셈, 회전, 켤레다. 덧셈과 두 곱셈은 슬롯별로 계산하고, 회전은 슬롯의 위치를 순환 이동하며, 켤레는 슬롯마다 복소켤레를 취한다. 이 가운데 암호문 곱셈의 재선형화, 회전, 켤레에 키 전환이 들어간다.
 
-수업의 비용 비교는 대략
+비용은 대략
 
 $$
 \mathrm{Add}\approx\mathrm{PMult}
 \ll\mathrm{CMult}\approx\mathrm{Rot}\approx\mathrm{Conj}
 $$
 
-이다. 특히 평문 행렬과 암호문 벡터의 곱에서는 덧셈·평문 곱셈·회전을 사용하므로, 비싼 회전 횟수를 줄이는 것이 중요한 최적화 목표이다. 이는 자료에서 사용하는 상대적인 비용 비교이며 모든 구현에서 정확히 같은 시간이 든다는 뜻은 아니다.
+로 본다. 공개 행렬과 암호문 벡터의 곱에는 덧셈, 평문 곱셈, 회전을 쓰므로 이 중 비싼 회전의 횟수를 줄이는 것이 중요하다. 위 비교는 상대적인 크기이고 실제 시간은 구현마다 다르다.
 
 **기억할 흐름**
 
-$N/2$개 슬롯 → 스케일·모듈러스 체인 → 곱셈 뒤 레벨 감소 → 키 스위칭을 포함한 연산이 비쌈 → 회전 횟수 최적화.
+$N/2$개 슬롯 → 스케일·법 체인 → 곱셈 뒤 레벨 감소 → 키 전환을 포함한 연산이 비쌈 → 회전 횟수 최적화.
 
-5주차 강의자료 2–7쪽 · 필기 39–40쪽 · [9번 글 1절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#1-ckks-매개변수와-인코딩을-다시-정리한다) · [9번 글 3절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#3-사용할-기본-연산과-비용)
+필기 39–40쪽 · [9번 글 1절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#1-ckks-매개변수와-인코딩을-다시-정리한다) · [9번 글 3절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#3-사용할-기본-연산과-비용)
 
 </details>
 
-<details><summary>32. [유도] 공개 행렬과 암호화한 벡터의 곱을 순환 대각선의 합으로 쓰고 한 슬롯에서 확인하라.</summary>
+<details><summary>36. [유도] 공개 행렬과 암호화한 벡터의 곱을 순환 대각선의 합으로 쓰고 한 슬롯에서 확인하라.</summary>
 
-$A\in\mathbb R^{n\times n}$과 $\mathbf x\in\mathbb R^n$에 대해 $\mathbf y=A\mathbf x$를 계산하고자 한다. 행렬 $A$는 공개된 모델 가중치이고, 벡터 $\mathbf x$는 슬롯에 인코딩하여 암호화했다고 하자. 여기서는 $n=N/2$인 경우를 생각한다.
+$A\in\mathbb R^{n\times n}$, $\mathbf x\in\mathbb R^n$에 대해 $\mathbf y=A\mathbf x$를 구한다. $A$는 공개된 모델 가중치이고 $\mathbf x$는 슬롯에 넣어 암호화한 벡터다. $n=N/2$라고 하자.
 
-성분별 곱셈은 같은 슬롯끼리만 곱하므로, 각 출력 슬롯 $j$에 필요한 $x_{j+i}$를 회전으로 가져오고 그에 맞는 행렬 계수를 곱한다. 행렬의 $i$번째 순환 대각선 벡터를
+슬롯별 곱은 같은 자리끼리만 곱한다. 출력 슬롯 $j$에 필요한 $x_{j+i}$를 회전으로 가져오고, 그 자리에 맞는 행렬 계수를 곱한다. $i$번째 순환 대각선을
 
 $$
 (\mathbf a_i)_j=A_{j,(j+i)\bmod n}
 $$
 
-로 정의하고 $\mathbf x^{(i)}=\mathrm{Rot}(\mathbf x,i)$라고 하면
+로 정의하고 $\mathbf x^{(i)}=\mathrm{Rot}(\mathbf x,i)$라 하면
 
 $$
 \mathbf y=\sum_{i=0}^{n-1}\mathbf a_i\odot\mathbf x^{(i)}
 $$
 
-이다. 실제로 $j$번째 성분은
+이다. $j$번째 성분을 확인하면
 
 $$
 \sum_{i=0}^{n-1}
@@ -1463,54 +1560,54 @@ A_{j,(j+i)\bmod n}\,x_{(j+i)\bmod n}
 =y_j
 $$
 
-가 된다. $i$가 전체 범위를 돌면 $(j+i)\bmod n$도 모든 열을 한 번씩 방문하므로 행렬–벡터 곱의 각 행에 대한 내적이 계산된다.
+가 된다. $i$가 $0$부터 $n-1$까지 도는 동안 $(j+i)\bmod n$도 모든 열을 한 번씩 지나므로 $j$번째 행의 내적이 된다.
 
-$\mathbf a_i$를 인코딩한 평문을 $p_i$, 입력 암호문을 $ct=\mathrm{Enc}(\mathbf x)$라고 하면
+$\mathbf a_i$를 인코딩한 평문을 $p_i$, 입력 암호문을 $ct=\mathrm{Enc}(\mathbf x)$라 하면
 
 $$
 ct_{\mathrm{out}}
 =\sum_{i=0}^{n-1}p_i\odot\mathrm{Rot}(ct,i)
 $$
 
-로 구현한다. 따라서 암호문을 $0,1,\ldots,n-1$칸 회전한 결과에 서로 다른 대각선 평문을 곱한 뒤 합한다. 회전 $0$은 계산할 필요가 없으므로 기본 방식의 회전 횟수는 $n-1$회이고, 평문 곱셈은 $n$회이다.
+로 계산한다. 암호문을 $0,1,\ldots,n-1$칸 회전하고 각각 다른 대각선 평문을 곱해 더한다. $0$칸 회전은 계산할 필요가 없으므로 기본 방식의 회전은 $n-1$번, 평문 곱셈은 $n$번이다.
 
 **기억할 흐름**
 
 행렬을 순환 대각선으로 분해 → 입력을 대각선 번호만큼 회전 → 같은 슬롯에서 곱 → 모든 대각선의 결과를 합.
 
-5주차 강의자료 6–12쪽 · 필기 40–41쪽 · [9번 글 5절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#5-행렬벡터곱을-순환-대각선으로-분해한다) · [9번 글 7절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#7-대각선-분해를-암호문-연산으로-옮긴다)
+필기 40–41쪽 · [9번 글 5절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#5-행렬벡터곱을-순환-대각선으로-분해한다) · [9번 글 7절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#7-대각선-분해를-암호문-연산으로-옮긴다)
 
 </details>
 
-<details><summary>33. [유도] BSGS에서 재사용하는 값은 무엇인가? 평문을 미리 회전하는 방향과 전체 회전 수를 유도하라.</summary>
+<details><summary>37. [유도] BSGS에서 재사용하는 값은 무엇인가? 평문을 미리 회전하는 방향과 전체 회전 수를 유도하라.</summary>
 
-기본 식은
+기본 방식은
 
 $$
 \sum_{i=0}^{n-1}p_i\odot\mathrm{Rot}(ct,i)
 $$
 
-이며 서로 다른 큰 회전을 모두 계산하면 $n-1$회가 필요하다. BSGS는 회전 인덱스를 작은 회전과 블록 단위 회전으로 분해하여 작은 회전 결과를 재사용한다.
+이고 회전이 $n-1$번 필요하다. BSGS는 회전량을 작은 회전과 블록 단위의 큰 회전으로 나누고, 작은 회전의 결과를 모든 블록에서 재사용한다.
 
-$n=bg$라 하고 $i=kb+j$로 쓰면 $0\le j<b$, $0\le k<g$이다. 먼저
+$n=bg$라 하고 $i=kb+j$로 쓴다. $0\le j<b$, $0\le k<g$이다. 먼저
 
 $$
 ct_j=\mathrm{Rot}(ct,j),\qquad j=0,\ldots,b-1
 $$
 
-를 계산하여 저장한다. 이것이 baby step이다. 다음으로 $k$번째 블록에서 사용할 평문을 미리 오른쪽 $kb$칸 회전하여
+를 계산해 저장한다. baby step이다. $k$번째 블록에서 쓸 평문은 미리 오른쪽으로 $kb$칸 돌려
 
 $$
 \widetilde p_{kb+j}=\mathrm{Rot}(p_{kb+j},-kb)
 $$
 
-로 준비한다. 평문은 공개되어 있으므로 이 재배열은 암호문 회전을 요구하지 않는다. 블록 내부의 합을
+로 준비한다. 공개된 평문을 옮기는 것이라 암호문 회전이 들지 않는다. 블록 안의 합을
 
 $$
 T_k=\sum_{j=0}^{b-1}\widetilde p_{kb+j}\odot ct_j
 $$
 
-로 계산하고, 블록 전체를 왼쪽 $kb$칸 회전한다. 이것이 giant step이다. 회전은 성분별 곱에 대해 함께 분배되므로
+로 구하고 블록 전체를 왼쪽으로 $kb$칸 돌린다. giant step이다. 성분별 곱을 회전하면 두 인자가 함께 회전하므로
 
 $$
 \begin{aligned}
@@ -1522,7 +1619,7 @@ $$
 \end{aligned}
 $$
 
-따라서 전체 결과는
+블록을 모두 더하면
 
 $$
 ct_{\mathrm{out}}
@@ -1532,49 +1629,49 @@ ct_{\mathrm{out}}
 \right)
 $$
 
-이다. 평문을 미리 반대로 회전하는 이유는 마지막 giant step에서 평문 위치까지 함께 움직이는 효과를 상쇄하기 위해서이다.
+이다. 평문을 미리 반대로 돌려 두는 것은 giant step에서 평문까지 같이 움직이는 만큼을 상쇄하기 위해서다.
 
-회전 횟수는 baby step의 $b-1$회와 giant step의 $g-1$회를 합하여
+회전은 baby step에서 $b-1$번, giant step에서 $g-1$번이므로 모두
 
 $$
 (b-1)+(g-1)=b+\frac nb-2
 $$
 
-이다. $b\approx\sqrt n$로 선택하면 약 $2\sqrt n-2$회, 즉 $O(\sqrt n)$회의 회전으로 줄어든다. 평문 곱셈 수까지 $O(\sqrt n)$으로 줄었다는 뜻은 아니며, 재사용으로 줄인 것은 비싼 암호문 회전이다.
+번이다. $b\approx\sqrt n$으로 잡으면 약 $2\sqrt n-2$번, 곧 $O(\sqrt n)$번으로 줄어든다. 평문 곱셈은 그대로 $n$번이다. 재사용으로 줄인 것은 비싼 암호문 회전이다.
 
-강의자료의 $n=256$, $b=g=16$ 예에서는 $255$회에서 $15+15=30$회로 줄어든다. 개인 필기의 $n=16$, $b=g=4$ 예에서는 $15$회에서 $3+3=6$회로 줄어든다. 두 예의 블록 크기를 섞으면 안 된다. $b=4$일 때 블록 내부 회전은 항상 $0,1,2,3$이고, 외부 회전이 $0,4,8,12$이다.
+$n=256$, $b=g=16$이면 $255$번이 $15+15=30$번으로, $n=16$, $b=g=4$이면 $15$번이 $3+3=6$번으로 줄어든다. $b=4$일 때 작은 회전은 $0,1,2,3$, 큰 회전은 $0,4,8,12$다.
 
 **기억할 흐름**
 
 $i=kb+j$ → 작은 회전 $j$를 저장·재사용 → 평문을 $-kb$로 준비 → 블록 내부 합 → 블록마다 한 번 $kb$ 회전 → 약 $2\sqrt n$회.
 
-5주차 강의자료 13–15쪽 · 필기 41–42쪽 · [9번 글 8절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#8-bsgs는-작은-회전을-재사용한다) · [9번 글 10절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#10-회전-횟수는-얼마나-줄어드는가)
+필기 41–42쪽 · [9번 글 8절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#8-bsgs는-작은-회전을-재사용한다) · [9번 글 10절](/posts/ai-security-ckks-matrix-vector-multiplication-and-bsgs/#10-회전-횟수는-얼마나-줄어드는가)
 
 </details>
 
 ### 합성곱과 두 암호화 행렬의 곱
 
-<details><summary>34. [흐름] 이미지의 동형 합성곱을 회전과 마스크로 나타내고 입력 채널이 여러 개일 때까지 설명하라.</summary>
+<details><summary>38. [흐름] 이미지의 동형 합성곱을 회전과 마스크로 나타내고 입력 채널이 여러 개일 때까지 설명하라.</summary>
 
-합성곱의 각 출력 위치는 주변 입력값과 커널 가중치를 곱하여 더한 값이다. CKKS에서는 이미지의 각 채널을 행 우선 순서로 펼쳐 슬롯에 넣고, 회전으로 주변 입력값을 같은 출력 슬롯에 모은 뒤 평문 커널을 곱하여 합한다.
+합성곱의 출력 한 칸은 주변 입력값에 커널 가중치를 곱해 더한 값이다. CKKS에서는 채널마다 이미지를 행 우선으로 펼쳐 슬롯에 넣는다. 회전으로 이웃 값을 출력 슬롯 자리에 가져오고, 평문 커널을 곱해 더한다.
 
-먼저 한 채널의 $H\times W$ 이미지와 $3\times3$ 커널을 생각하자. 픽셀 $(i,j)$를 슬롯 $iW+j$에 저장한다. 출력 $(i,j)$에 입력 $(i+u,j+v)$가 필요하면, 왼쪽 회전량을
+한 채널의 $H\times W$ 이미지와 $3\times3$ 커널부터 보자. 픽셀 $(i,j)$는 슬롯 $iW+j$에 넣는다. 출력 $(i,j)$에 입력 $(i+u,j+v)$가 필요하면 왼쪽 회전량을
 
 $$
 \delta=uW+v,\qquad u,v\in\{-1,0,1\}
 $$
 
-로 잡으면 된다. 예를 들어 $W=32$일 때 필요한 이동량은
+로 잡는다. $W=32$이면 회전량은
 
 $$
 -33,-32,-31,-1,0,1,31,32,33
 $$
 
-이다. 이 회전은 각 출력 슬롯에 대응하는 이웃 픽셀을 가져온다.
+이다. 회전할 때마다 각 출력 슬롯에 정해진 방향의 이웃 픽셀이 온다.
 
-그러나 슬롯 회전은 순환 연산이므로 이미지 밖의 값이 반대편에서 들어오거나 한 행의 끝에서 다음 행으로 넘어오는 값이 섞일 수 있다. 이를 제거하기 위해 커널 계수를 반복하되, 유효하지 않은 위치의 계수는 $0$으로 만든 평문 마스크를 사용한다.
+슬롯 회전은 순환이라 이미지 반대편의 값이나 옆 행의 값이 섞여 들어올 수 있다. 그래서 커널 가중치를 모든 자리에 반복해 넣되, 이웃이 이미지 밖인 자리에는 $0$을 넣은 평문 마스크를 쓴다.
 
-커널 가중치를 $k_{u,v}$라 하고, 평문 벡터 $K_{u,v}$의 이미지 위치 $(i,j)$ 성분을
+커널 가중치를 $k_{u,v}$라 하고, 평문 벡터 $K_{u,v}$에서 이미지 위치 $(i,j)$의 값을
 
 $$
 (K_{u,v})_{iW+j}=
@@ -1584,7 +1681,7 @@ k_{u,v},&0\le i+u<H,\ 0\le j+v<W,\\
 \end{cases}
 $$
 
-로 둔다. 이미지 밖의 추가 슬롯도 $0$으로 마스킹한다. 그러면 출력은
+로 둔다. 이미지가 차지하지 않는 슬롯에도 $0$을 넣는다. 그러면 출력은
 
 $$
 ct_{\mathrm{out}}
@@ -1592,9 +1689,9 @@ ct_{\mathrm{out}}
 K_{u,v}\odot\mathrm{Rot}(ct,uW+v)
 $$
 
-로 계산할 수 있다. 각 슬롯에는 해당 위치의 이웃 픽셀과 커널 계수의 곱이 모여 더해지고, 경계를 넘어온 불필요한 값은 마스크로 제거된다. 이 식은 강의자료 그림처럼 중심을 기준으로 한 stride 1, 경계의 zero padding을 설명한다.
+이다. 각 슬롯에 이웃 픽셀과 가중치의 곱이 모이고, 경계를 넘어온 값에는 $0$이 곱해진다. 커널 중심을 현재 픽셀에 놓고 stride 1, zero padding을 쓰는 경우다.
 
-입력 채널이 여러 개이면 출력 채널 하나에 대해 각 입력 채널의 합성곱 결과를 더한다. 입력 채널 $c$의 암호문을 $ct_c$, 출력 채널 $o$에 대한 커널·마스크를 $K_{o,c,u,v}$라 하면
+입력 채널이 여러 개이면 채널별 합성곱 결과를 더해 출력 채널 하나를 만든다. 입력 채널 $c$의 암호문을 $ct_c$, 출력 채널 $o$를 만들 때 쓰는 커널 마스크를 $K_{o,c,u,v}$라 하면
 
 $$
 ct_{\mathrm{out},o}
@@ -1602,34 +1699,34 @@ ct_{\mathrm{out},o}
 K_{o,c,u,v}\odot\mathrm{Rot}(ct_c,uW+v).
 $$
 
-즉, 3차원 입력과 하나의 3차원 필터의 연산은 채널별 2차원 합성곱의 합이며, 여러 필터를 사용하면 여러 출력 채널을 얻는다. 같은 입력 채널의 회전 결과는 서로 다른 출력 필터에서도 재사용할 수 있다.
+3차원 필터 하나를 적용한 결과가 채널별 2차원 합성곱의 합이고, 필터 수만큼 출력 채널이 나온다. 같은 입력 채널을 회전한 결과는 다른 필터에서도 다시 쓸 수 있다.
 
 **기억할 흐름**
 
 이미지를 1차원 슬롯에 배치 → 이웃 위치를 회전으로 정렬 → 커널 계수·경계 마스크 곱 → 위치별 합 → 입력 채널별 합 → 필터마다 출력 채널 생성.
 
-5주차 강의자료 16–24쪽 · 필기 42–43쪽 · [10번 글 3절](/posts/ai-security-homomorphic-convolution-rotations-masks-and-channels/#3-이미지의-이웃을-슬롯-회전으로-가져온다) · [10번 글 4절](/posts/ai-security-homomorphic-convolution-rotations-masks-and-channels/#4-수정된-커널-벡터는-경계-마스크다) · [10번 글 7절](/posts/ai-security-homomorphic-convolution-rotations-masks-and-channels/#7-입력-채널을-더하고-출력-채널을-늘린다)
+필기 42–43쪽 · [10번 글 3절](/posts/ai-security-homomorphic-convolution-rotations-masks-and-channels/#3-이미지의-이웃을-슬롯-회전으로-가져온다) · [10번 글 4절](/posts/ai-security-homomorphic-convolution-rotations-masks-and-channels/#4-수정된-커널-벡터는-경계-마스크다) · [10번 글 7절](/posts/ai-security-homomorphic-convolution-rotations-masks-and-channels/#7-입력-채널을-더하고-출력-채널을-늘린다)
 
 </details>
 
-<details><summary>35. [유도] 두 행렬이 모두 암호화되어 있다. 네 가지 순열로 행렬곱을 표현하고 회전과 마스크로 구현하라.</summary>
+<details><summary>39. [유도] 두 행렬이 모두 암호화되어 있다. 네 가지 순열로 행렬곱을 표현하고 회전과 마스크로 구현하라.</summary>
 
-두 $d\times d$ 행렬 $A,B$가 모두 암호화되어 있다고 하자. 슬롯별 곱셈을 하면 $A_{i,j}B_{i,j}$만 얻지만, 원하는 행렬곱의 성분은
+$d\times d$ 행렬 $A,B$가 모두 암호화되어 있다. 슬롯별로 곱하면 $A_{i,j}B_{i,j}$만 나오는데 필요한 것은
 
 $$
 (AB)_{i,j}=\sum_{t=0}^{d-1}A_{i,t}B_{t,j}
 $$
 
-이다. 따라서 각 슬롯에 곱해야 하는 행과 열의 성분을 차례로 가져오도록 데이터를 재배열한다. 아래 행렬 인덱스는 모두 $d$를 법으로 계산한다.
+이다. 곱할 두 성분이 같은 슬롯에 차례로 오도록 데이터를 재배열한다. 아래 행렬 인덱스는 모두 $d$로 줄인다.
 
-먼저 행마다 서로 다르게 왼쪽 이동하는 $\sigma$와 열마다 서로 다르게 위로 이동하는 $\tau$를 정의한다.
+먼저 행마다 다르게 왼쪽으로 옮기는 $\sigma$와 열마다 다르게 위로 옮기는 $\tau$를 정의한다.
 
 $$
 \sigma(A)_{i,j}=A_{i,i+j},\qquad
 \tau(B)_{i,j}=B_{i+j,j}.
 $$
 
-즉, $A$의 $i$번째 행을 왼쪽 $i$칸, $B$의 $j$번째 열을 위로 $j$칸 이동한다. 다음으로 모든 행을 왼쪽 한 칸 이동하는 $\phi$와 모든 열을 위로 한 칸 이동하는 $\psi$를 정의한다.
+$A$의 $i$번째 행은 왼쪽으로 $i$칸, $B$의 $j$번째 열은 위로 $j$칸 옮긴다. 다음으로 모든 행을 왼쪽으로 한 칸 옮기는 $\phi$와 모든 열을 위로 한 칸 옮기는 $\psi$를 정의한다.
 
 $$
 \phi(A)_{i,j}=A_{i,j+1},\qquad
@@ -1646,7 +1743,7 @@ $$
 (\psi^k\circ\tau(B))_{i,j}=B_{i+j+k,j}.
 $$
 
-따라서 이 두 행렬을 성분별로 곱하고 $k$에 대해 합하면
+두 행렬을 성분별로 곱하고 $k$에 대해 더하면
 
 $$
 \begin{aligned}
@@ -1659,16 +1756,16 @@ $$
 \end{aligned}
 $$
 
-즉, 행렬곱은
+행렬곱은
 
 $$
 AB=\sum_{k=0}^{d-1}
 (\phi^k\circ\sigma(A))\odot(\psi^k\circ\tau(B))
 $$
 
-로 표현된다. 암호문에서는 각 항의 성분별 곱을 암호문 곱셈으로 수행하고 합한다. 곱셈 결과에는 재선형화와 스케일 관리가 필요하다. 합의 상한은 $d-1$이며 각 항에는 같은 $k$에 대한 변환이 들어간다.
+이다. 암호문에서는 항마다 성분별 곱을 암호문 곱셈으로 하고 더한다. 곱셈 뒤에는 재선형화와 rescaling이 필요하다.
 
-이 변환들을 실제 슬롯 회전으로 구현하려면 행 경계의 처리가 필요하다. 설명을 위해 한 회전 주기가 행 우선으로 펼친 $d^2$개 슬롯에 대응하도록 배치했다고 하자. 모든 행을 왼쪽 한 칸 이동하는 $\phi$는 전체 벡터를 한 칸 회전하는 것만으로는 구현되지 않는다. 각 행의 마지막 위치가 다음 행의 첫 위치를 읽기 때문이다. 따라서 마지막 열 이외의 위치를 선택하는 마스크 $U_0$와 마지막 열만 선택하는 $U_1$을 이용하여
+슬롯 회전으로 구현할 때는 행 경계를 따로 처리한다. 행 우선으로 펼친 $d^2$개 슬롯이 회전 한 바퀴가 되도록 배치했다고 하자. $\phi$는 전체 벡터를 한 칸 돌리는 것만으로 되지 않는다. 각 행의 마지막 자리가 다음 행의 첫 값을 읽기 때문이다. 마지막 열을 뺀 나머지를 고르는 마스크 $U_0$와 마지막 열만 고르는 $U_1$을 써서
 
 $$
 \mathrm{Hom}\phi(ct_A)
@@ -1676,7 +1773,7 @@ $$
 +U_1\odot\mathrm{Rot}(ct_A,-(d-1))
 $$
 
-로 구현한다. 반면 모든 열을 위로 한 칸 이동하는 $\psi$는 한 행 길이만큼 회전하면 되므로
+로 만든다. 반면 $\psi$는 한 행 길이만큼 돌리면 되므로
 
 $$
 \mathrm{Hom}\psi(ct_B)=\mathrm{Rot}(ct_B,d)
@@ -1684,43 +1781,43 @@ $$
 
 이다.
 
-초기 재배열 $\sigma$도 각 행에 필요한 회전을 마스크로 선택하여
+처음의 재배열 $\sigma$도 행마다 필요한 회전을 마스크로 골라
 
 $$
 \mathrm{Hom}\sigma(ct_A)
 =\sum_{k=-(d-1)}^{d-1}R_k\odot\mathrm{Rot}(ct_A,k)
 $$
 
-로 구현한다. $k\ge0$인 $R_k$는 $k$번째 행의 열 $0,\ldots,d-1-k$만 선택하고, $h>0$인 $R_{-h}$는 $d-h$번째 행의 열 $h,\ldots,d-1$만 선택한다. 이는 행 내부에서 감기는 부분을 서로 다른 전체 회전으로 가져오는 것이다.
+로 만든다. $k\ge0$인 $R_k$는 $k$번째 행의 열 $0,\ldots,d-1-k$만 고르고, $h>0$인 $R_{-h}$는 $d-h$번째 행의 열 $h,\ldots,d-1$만 고른다. 한 행이 두 조각으로 나뉘어, 행 끝에서 앞으로 돌아오는 부분은 다른 회전에서 온다.
 
-초기 재배열 $\tau$는 $k$번째 열만 선택하는 마스크 $C_k$를 이용하여
+$\tau$는 $k$번째 열만 고르는 마스크 $C_k$를 써서
 
 $$
 \mathrm{Hom}\tau(ct_B)
 =\sum_{k=0}^{d-1}C_k\odot\mathrm{Rot}(ct_B,kd)
 $$
 
-로 구현한다. 해당 열에 필요한 위쪽 $k$칸 이동은 펼친 벡터의 $kd$칸 회전이다.
+로 만든다. 열을 위로 $k$칸 옮기는 것은 펼친 벡터에서 $kd$칸 회전이다.
 
-전체 알고리즘에서는 먼저 $\sigma(A)$와 $\tau(B)$를 만든다. 그 뒤 두 행렬에 각각 $\phi,\psi$를 반복 적용하면서 $k=0,\ldots,d-1$의 성분별 암호문 곱을 계산하고 합한다. 수업에서는 초기 변환을 BSGS로 최적화하고, 이후 $d-1$번씩 필요한 $\phi,\psi$의 회전을 합하여 전체 회전 수를 대략
+전체 순서는 이렇다. 먼저 $\sigma(A)$와 $\tau(B)$를 만든다. 그다음 $k=0,\ldots,d-1$마다 $\phi^k(\sigma(A))$와 $\psi^k(\tau(B))$를 만들어 곱하고 더한다. $\phi^k$는 $\sigma(A)$를 $k$칸, $k-d$칸 돌린 두 결과에서 마스크로 골라 한 번에 만든다. $\phi$를 $k$번 이어서 적용하면 마스크 곱이 계속 쌓여 레벨을 더 쓴다. 처음의 두 재배열을 BSGS로 계산하면 전체 회전 수는 대략
 
 $$
 (2+2\sqrt2)\sqrt d+3d=O(d)
 $$
 
-로 설명한다. 이는 행렬–벡터 곱의 $O(\sqrt n)$ 회전 결과와 다른 계산이므로 구분해야 한다.
+이다. $3d$는 $k$마다 $\phi^k$에 두 번, $\psi^k$에 한 번 드는 회전을 더한 것이다. 행렬–벡터 곱의 $O(\sqrt n)$과는 세는 대상이 다르다.
 
 **기억할 흐름**
 
 행마다·열마다 사전 정렬 → 두 행렬을 같은 횟수만큼 행·열 이동 → 같은 슬롯에서 $A_{i,t}B_{t,j}$ 생성 → $d$개 항의 합 → 행렬곱.
 
-5주차 강의자료 25–35쪽 · 필기 44–45쪽 · [11번 글 4절](/posts/ai-security-homomorphic-matrix-multiplication-and-permutations/#4-네-연산으로-행렬곱-항등식을-쓴다) · [11번 글 6절](/posts/ai-security-homomorphic-matrix-multiplication-and-permutations/#6-σ와-τ를-평문-마스크슬롯-회전으로-구현한다) · [11번 글 7절](/posts/ai-security-homomorphic-matrix-multiplication-and-permutations/#7-φ는-두-회전-ψ는-한-회전이다)
+필기 44–45쪽 · [11번 글 4절](/posts/ai-security-homomorphic-matrix-multiplication-and-permutations/#4-네-연산으로-행렬곱-항등식을-쓴다) · [11번 글 6절](/posts/ai-security-homomorphic-matrix-multiplication-and-permutations/#6-σ와-τ를-평문-마스크슬롯-회전으로-구현한다) · [11번 글 7절](/posts/ai-security-homomorphic-matrix-multiplication-and-permutations/#7-φ는-두-회전-ψ는-한-회전이다)
 
 </details>
 
 ### 출력 한 칸부터 계산하기
 
-**36. [계산] 순환 대각선과 직접 곱 비교**
+**40. [계산] 순환 대각선과 직접 곱 비교**
 
 네 슬롯에 $\mathbf x=(2,1,-1,3)$을 넣었다. 다음 행렬에 대해 대각선 네 개와 회전한 벡터를 쓰고 $A\mathbf x$를 계산하라.
 
@@ -1733,7 +1830,7 @@ A=\begin{pmatrix}
 \end{pmatrix}.
 $$
 
-<details><summary>36번 풀이</summary>
+<details><summary>40번 풀이</summary>
 
 먼저 각 행에서 시작 열을 한 칸씩 늦춰 읽는다. 마지막 행의 1번 대각선 성분은 첫 열에서 가져온다.
 
@@ -1750,11 +1847,11 @@ $$
 
 </details>
 
-**37. [계산] BSGS에서 한 항의 위치 추적**
+**41. [계산] BSGS에서 한 항의 위치 추적**
 
 $n=64$, $b=g=8$로 놓는다. 대각선 번호 $23$이 출력 슬롯 $5$에 더하는 항을 큰 회전 직전과 직후로 나누어 설명하고 전체 회전 수를 구하라. 슬롯과 대각선은 0부터 센다.
 
-<details><summary>37번 풀이</summary>
+<details><summary>41번 풀이</summary>
 
 $23=2\cdot8+7$이므로 작은 회전은 $7$, 큰 회전은 $16$이다. 미리 $\mathrm{Rot}(p_{23},-16)$을 만들어 둔다. 마지막에 슬롯 5로 올 값은 묶음 안의 슬롯 $5+16=21$에 있다.
 
@@ -1766,11 +1863,11 @@ $23=2\cdot8+7$이므로 작은 회전은 $7$, 큰 회전은 $16$이다. 미리 $
 
 </details>
 
-**38. [계산] 행 경계를 넘은 값 지우기**
+**42. [계산] 행 경계를 넘은 값 지우기**
 
 두 행을 $(1,2,3,4)$와 $(5,6,7,8)$로 둔다. 여덟 슬롯에 행 우선으로 넣고 각 위치에서 자기 값에 오른쪽 이웃의 두 배를 더하라. 경계 바깥은 0이다. 회전 벡터, 가중치를 포함한 마스크, 출력을 쓰라.
 
-<details><summary>38번 풀이</summary>
+<details><summary>42번 풀이</summary>
 
 한 칸 왼쪽으로 돌리면 $(2,3,4,5,6,7,8,1)$이다. 슬롯 3과 7에서는 오른쪽 이웃이 없으므로 평문은 $(2,2,2,0,2,2,2,0)$이다. 곱은 $(4,6,8,0,12,14,16,0)$이 된다.
 
@@ -1780,11 +1877,11 @@ $23=2\cdot8+7$이므로 작은 회전은 $7$, 큰 회전은 $16$이다. 미리 $
 
 </details>
 
-**39. [계산] 두 행렬에서 한 칸으로 모이는 항**
+**43. [계산] 두 행렬에서 한 칸으로 모이는 항**
 
 $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$, $B=\begin{pmatrix}5&6\\7&8\end{pmatrix}$이다. 행과 열을 0부터 센다. $\sigma,\tau$로 정렬한 뒤 $(1,0)$에서 두 번에 걸쳐 곱하는 값을 구하고 전체 행렬로 검산하라.
 
-<details><summary>39번 풀이</summary>
+<details><summary>43번 풀이</summary>
 
 $i=1,j=0$이므로 $t=(1+k)\bmod 2$다. $k=0$에서 $t=1$, $k=1$에서 $t=0$이다. 따라서 $4\cdot7+3\cdot5=43$이다.
 
@@ -1813,11 +1910,11 @@ $(1,0)$에서 내적의 두 항이 보통 쓰는 순서와 반대로 나왔다. 
 
 ### NP 증명과 영지식
 
-<details><summary>40. [정의] 언어가 NP에 속하는 조건을 쓰고 완전성과 건전성에 들어가는 양화사를 구분하라.</summary>
+<details><summary>44. [정의] 언어가 NP에 속하는 조건을 쓰고 완전성과 건전성에 들어가는 양화사를 구분하라.</summary>
 
-계산 문제를 언어로 표현한다는 것은 정답이 yes인 입력들의 집합 $\mathcal L\subseteq\{0,1\}^*$을 정하고, 주어진 입력 $x$가 $\mathcal L$에 속하는지 묻는 것이다. NP 언어는 참인 입력에 대해 다항 길이의 witness가 존재하며, 검증자가 그 witness를 받아 다항시간에 주장을 확인할 수 있는 언어이다.
+언어 $\mathcal L\subseteq\{0,1\}^*$은 답이 yes인 입력들의 집합이다. 계산 문제는 입력 $x$가 $\mathcal L$에 속하는지 묻는 문제가 된다. 참인 입력마다 다항 길이의 witness가 있고, 검증자가 그것을 받아 다항시간에 확인할 수 있으면 NP 언어다.
 
-즉, 어떤 다항식 $p$와 결정적 다항시간 검증자 $V$가 존재하여 모든 $x$에 대해
+식으로 쓰면 어떤 다항식 $p$와 결정적 다항시간 검증자 $V$가 있어 모든 $x$에 대해
 
 $$
 x\in\mathcal L
@@ -1825,9 +1922,9 @@ x\in\mathcal L
 \exists w:\ |w|\le p(|x|)\ \land\ V(x,w)=1
 $$
 
-을 만족하면 $\mathcal L$은 NP 언어이다. 길이 제한을 넘는 증거는 $V$가 거부하도록 둔다. $x$는 증명하려는 공개된 문제나 주장이고, $w$는 그 주장이 참임을 확인하는 데 사용하는 증거이다. 증명자가 witness를 찾는 데 많은 계산이 필요할 수 있어도 검증 자체는 효율적이어야 한다. NP라는 정의가 모든 입력에서 해를 찾기 어렵다는 뜻은 아니다.
+이 성립한다. 길이 제한을 넘는 $w$는 $V$가 거부한다. $x$는 공개된 주장이고 $w$는 그 주장이 참임을 확인할 때 쓰는 witness다. witness를 찾는 데는 계산이 많이 들어도 되지만 검증은 효율적이어야 한다. 해를 찾기 어려워야 한다는 조건은 이 정의에 없다.
 
-완전성은 참인 주장에 대해 검증을 통과하는 짧은 witness가 존재한다는 성질이다.
+완전성은 참인 주장에 통과하는 짧은 witness가 **적어도 하나** 있다는 성질이다.
 
 $$
 x\in\mathcal L
@@ -1835,7 +1932,7 @@ x\in\mathcal L
 \exists w:\ |w|\le p(|x|),\ V(x,w)=1.
 $$
 
-참인 입력이라고 임의의 witness가 모두 통과한다는 뜻은 아니다. 건전성은 거짓인 주장에 대해서는 어떤 witness를 제출해도 검증을 통과하지 못한다는 성질이다.
+참인 입력이라도 아무 witness나 통과하지는 않는다. 건전성은 거짓인 주장에는 **어떤** witness를 내도 통과하지 못한다는 성질이다.
 
 $$
 x\notin\mathcal L
@@ -1843,66 +1940,66 @@ x\notin\mathcal L
 \forall w,\ V(x,w)=0.
 $$
 
-예를 들어 제곱잉여 언어를
+제곱잉여 언어를
 
 $$
 \mathcal L_{QR}
 =\{(N,y):N\ge2,\ y\in\mathbb Z_N^*,\ \exists x\in\mathbb Z_N^*,\ x^2\equiv y\pmod N\}
 $$
 
-로 정의하면 공개 입력은 $(N,y)$이고 witness는 제곱근 $x$이다. 검증자는 $x\in\mathbb Z_N^*$인지와 $x^2\equiv y\pmod N$인지 확인한다. 입력 $(15,4)$에는 witness $2$가 존재하지만, $(15,2)$에는 해당 제곱근이 없으므로 어떤 witness로도 검증을 통과할 수 없다. 여기서 문제 입력을 나타내는 일반 기호 $x$와 제곱근을 나타내는 기호 $x$는 문맥상 서로 다른 역할이므로 구분한다.
+로 정의하면 공개 입력은 $(N,y)$이고 witness는 제곱근 $x$다. 이 $x$는 위에서 입력을 가리키던 $x$와 다른 기호다. 검증자는 $x\in\mathbb Z_N^*$와 $x^2\equiv y\pmod N$을 확인한다. 입력 $(15,4)$에는 witness $2$가 있다. $(15,2)$에는 제곱근이 없어 어떤 witness도 통과하지 못한다.
 
 **기억할 흐름**
 
-yes 입력들의 집합이 언어 → 참인 입력에는 짧은 witness 존재 → 다항시간 검증 → 참이면 통과할 증거가 있고 거짓이면 없음.
+yes 입력들의 집합이 언어 → 참인 입력에는 짧은 witness 존재 → 다항시간 검증 → 참이면 통과할 witness가 있고 거짓이면 없음.
 
-6주차 강의자료 2–10쪽 · 필기 47–49쪽 · [13번 글 7절](/posts/ai-security-np-proofs-witnesses-and-zero-knowledge/#7-계산-문제를-언어의-원소인지-묻는-문제로-쓴다) · [13번 글 8절](/posts/ai-security-np-proofs-witnesses-and-zero-knowledge/#8-np-증명의-완전성과-건전성)
+필기 47–49쪽 · [13번 글 7절](/posts/ai-security-np-proofs-witnesses-and-zero-knowledge/#7-계산-문제를-언어의-원소인지-묻는-문제로-쓴다) · [13번 글 8절](/posts/ai-security-np-proofs-witnesses-and-zero-knowledge/#8-np-증명의-완전성과-건전성)
 
 </details>
 
-<details><summary>41. [비교] 일반적인 NP 증명에서 witness를 보냈을 때 검증자가 알게 되는 정보와 영지식 증명의 목표를 비교하라.</summary>
+<details><summary>45. [비교] 일반적인 NP 증명에서 witness를 보냈을 때 검증자가 알게 되는 정보와 영지식 증명의 목표를 비교하라.</summary>
 
-일반적인 NP 증명에서는 증명자가 witness를 검증자에게 보내고 검증자가 이를 확인한다. 이 방식은 주장의 참임을 확인하게 하지만, 주장을 확인하는 데 사용한 비밀 정보까지 드러낼 수 있다. 예를 들어 $y$가 제곱잉여라는 주장을 증명하기 위해 제곱근 $x$를 보내면 검증자는 $x^2\equiv y\pmod N$을 확인할 수 있지만 제곱근 자체도 알게 된다. 두 그래프가 동형임을 보이려고 동형사상인 순열 $\pi$를 보내는 경우에도 특정한 동형사상이 공개된다.
+일반적인 NP 증명에서는 증명자가 witness를 보내고 검증자가 확인한다. 검증자는 주장이 참이라는 사실과 함께 witness까지 알게 된다. $y$가 제곱잉여라는 주장에 제곱근 $x$를 보내면 검증자는 $x^2\equiv y\pmod N$을 확인하면서 제곱근도 얻는다. 두 그래프가 동형임을 보이려고 순열 $\pi$를 보내면 그 동형사상이 드러난다.
 
-영지식증명은 증명자가 비밀 witness를 직접 공개하지 않으면서 검증자가 주장이 참임을 확신하게 하는 증명이다. 검증자는 주장이 참이라는 사실을 알게 되지만, 그 사실을 넘어 witness 등 비밀에 관한 추가 정보를 얻어서는 안 된다. 따라서 ‘아무것도 알 수 없다’는 표현보다는 ‘주장의 참임을 확인하는 것 이외의 추가 비밀 정보가 드러나지 않는다’고 설명하는 것이 정확하다.
+영지식 증명의 목표는 witness를 보내지 않고 주장이 참임을 납득시키는 것이다. 검증자는 주장이 참이라는 사실은 알게 되지만, witness에 관한 정보를 그 이상 얻지 않아야 한다.
 
-참인 주장과 정당한 증명자는 검증을 통과해야 한다는 완전성, 거짓인 주장을 속여 통과시키기 어려워야 한다는 건전성, 검증 과정이 witness에 대한 추가 정보를 누설하지 않아야 한다는 영지식성을 구분한다. 주장을 납득시키는 것과 증거 자체를 공개하는 것을 분리하는 것이 핵심이다.
+세 성질은 따로 확인한다. 참인 주장을 정직한 증명자가 증명하면 통과하는 것이 완전성, 거짓인 주장은 속여서 통과시키기 어려운 것이 건전성, 검증 과정에서 witness에 관한 추가 정보가 새지 않는 것이 영지식성이다.
 
 **기억할 흐름**
 
 witness를 보내면 검증은 쉽지만 비밀 노출 → 비밀을 보내지 않고 참임을 납득시킴 → 완전성·건전성과 영지식성을 각각 구분.
 
-6주차 강의자료 6–12쪽 · 필기 48–50쪽 · [13번 글 5절](/posts/ai-security-np-proofs-witnesses-and-zero-knowledge/#5-제곱잉여-존재하는-제곱근을-직접-보내기) · [13번 글 9절](/posts/ai-security-np-proofs-witnesses-and-zero-knowledge/#9-이-조건만으로-witness가-숨겨지지는-않는다)
+필기 48–50쪽 · [13번 글 5절](/posts/ai-security-np-proofs-witnesses-and-zero-knowledge/#5-제곱잉여-존재하는-제곱근을-직접-보내기) · [13번 글 9절](/posts/ai-security-np-proofs-witnesses-and-zero-knowledge/#9-이-조건만으로-witness가-숨겨지지는-않는다)
 
 </details>
 
 ### 색 구별과 제곱잉여 프로토콜
 
-<details><summary>42. [흐름] 색 구별 예에서 상호작용과 무작위성이 어떤 역할을 하는지 설명하라.</summary>
+<details><summary>46. [흐름] 색 구별 예에서 상호작용과 무작위성이 어떤 역할을 하는지 설명하라.</summary>
 
-대화형 증명에서는 증명자가 고정된 witness를 한 번 전달하는 대신 검증자와 메시지를 주고받는다. 검증자는 확률적 다항시간 알고리즘이며, 자신의 난수에 따라 질문하고 응답을 확인한 뒤 accept 또는 reject를 출력한다. 일반적인 증명 모델에서는 증명자의 계산 능력을 제한하지 않을 수 있다. 이는 증명자의 실제 구현이 무한한 계산을 해야 한다는 뜻이 아니라, 검증자가 어떤 상대에게도 거짓 주장을 쉽게 받아들이지 않도록 모델링하는 것이다.
+대화형 증명에서는 witness를 한 번 보내는 대신 증명자와 검증자가 메시지를 주고받는다. 검증자는 확률적 다항시간 알고리즘이다. 자기 난수로 질문을 정하고 응답을 확인해 accept 또는 reject를 출력한다. 증명자의 계산 능력은 보통 제한하지 않는다. 계산 능력이 아무리 큰 상대라도 거짓 주장을 통과시키기 어렵게 하려는 것이다.
 
-색을 구분하지 못하는 검증자에게 두 색이 다르다는 것을 증명하는 예를 생각하자. 검증자는 증명자가 보지 못하는 동안 동전을 던져 페이지를 뒤집거나 그대로 두고, 결과를 보여 주며 뒤집었는지 묻는다. 두 색이 실제로 다르고 증명자가 구분할 수 있다면 증명자는 변화 여부를 항상 맞힐 수 있다. 이것이 완전성이다.
+색을 구별하지 못하는 검증자에게 종이의 두 색이 다르다는 것을 증명한다고 하자. 검증자는 증명자가 보지 못하게 동전을 던져 종이를 뒤집거나 그대로 두고, 종이를 보여 주며 뒤집었는지 묻는다. 두 색이 정말 다르면 색을 구별하는 증명자는 항상 맞힌다. 완전성이다.
 
-반대로 두 색이 실제로 같다면 증명자가 보는 모습은 뒤집었는지와 무관하다. 따라서 검증자의 무작위 선택을 예측할 정보가 없어 한 라운드의 성공 확률은 최대 $1/2$이다. 이것이 이 예에서의 건전성 보장이다. 검증자의 질문을 미리 알 수 있다면 한쪽 경우만 준비해도 되므로, 무작위성은 질문을 예측할 수 없게 한다. 상호작용은 검증자가 자신의 선택에 따라 실제로 질문하고 응답을 검사할 수 있게 한다.
+두 색이 같으면 뒤집어도 똑같이 보인다. 증명자는 동전 결과를 알 방법이 없어 한 라운드에 맞힐 확률이 최대 $1/2$이다. 이 예의 건전성은 여기서 나온다. 무작위성이 없으면 증명자가 질문을 미리 알고 한쪽 답만 준비하면 된다. 상호작용이 없으면 검증자가 고른 질문에 답하게 하고 그 답을 검사할 방법이 없다.
 
-매번 새로운 무작위 선택으로 $k$회 반복하고 모두 맞힐 때만 받아들이면 거짓 주장의 성공 확률은
+매번 동전을 새로 던져 $k$번 반복하고 모두 맞힐 때만 받아들이면
 
 $$
 \Pr[\text{거짓 주장이 모두 통과}]\le2^{-k}
 $$
 
-로 줄어든다. $1/2$은 이 예와 아래 QR 프로토콜의 한 라운드 오차이며, 모든 대화형 증명의 오차가 반드시 $1/2$이라는 뜻은 아니다.
+이다. 한 라운드의 오류 $1/2$은 이 예와 아래 제곱잉여 프로토콜의 값이고, 다른 대화형 증명에서는 달라질 수 있다.
 
 **기억할 흐름**
 
 검증자가 숨겨진 무작위 선택 → 증명자가 결과에 응답 → 참이면 항상 답함 → 거짓이면 추측 → 반복하면 오류 감소.
 
-6주차 강의자료 13–16쪽 · 필기 50–51쪽 · [14번 글 2절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#2-새로-들어오는-두-요소) · [14번 글 3절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#3-두-색을-직접-구별하지-못하는-검증자)
+필기 50–51쪽 · [14번 글 2절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#2-새로-들어오는-두-요소) · [14번 글 3절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#3-두-색을-직접-구별하지-못하는-검증자)
 
 </details>
 
-<details><summary>43. [흐름] 제곱잉여 프로토콜의 한 라운드를 순서대로 쓰고 두 질문에 대해 완전성을 확인하라.</summary>
+<details><summary>47. [흐름] 제곱잉여 프로토콜의 한 라운드를 순서대로 쓰고 두 질문에 대해 완전성을 확인하라.</summary>
 
 공개된 주장은 $y\in\mathbb Z_N^*$가 제곱잉여라는 것이고, 증명자는
 
@@ -1910,19 +2007,19 @@ $$
 x^2\equiv y\pmod N
 $$
 
-인 비밀 제곱근 $x\in\mathbb Z_N^*$를 알고 있다고 하자. 증명자는 먼저 새로운 난수
+인 제곱근 $x\in\mathbb Z_N^*$를 비밀로 알고 있다. 먼저 증명자가 새 난수
 
 $$
 r\leftarrow\mathbb Z_N^*
 $$
 
-를 선택하고 첫 메시지
+를 뽑아 첫 메시지
 
 $$
 s=r^2\pmod N
 $$
 
-를 검증자에게 보낸다. 검증자는 $s$가 단위군 원소인지 확인한 뒤 균등한 무작위 비트 $b\in\{0,1\}$를 선택하여 보낸다. 증명자는
+를 보낸다. 검증자는 $s$가 단위군 원소인지 확인하고 균등한 비트 $b\in\{0,1\}$를 뽑아 보낸다. 증명자는
 
 $$
 z=
@@ -1932,15 +2029,15 @@ rx\pmod N,&b=0
 \end{cases}
 $$
 
-로 응답한다. 검증자는 $z$가 단위군 원소이고
+로 답한다. 검증자는 $z$가 단위군 원소이고
 
 $$
 z^2\equiv s\,y^{1-b}\pmod N
 $$
 
-이면 해당 라운드를 받아들인다. 즉, $b=1$일 때 $s$의 제곱근을, $b=0$일 때 $sy$의 제곱근을 요구한다.
+이면 이 라운드를 받아들인다. $b=1$이면 $s$의 제곱근을, $b=0$이면 $sy$의 제곱근을 요구하는 셈이다.
 
-완전성은 두 경우를 나누어 확인한다. $b=1$이면 $z=r$이므로
+완전성은 두 질문에서 각각 확인한다. $b=1$이면 $z=r$이므로
 
 $$
 z^2=r^2=s\pmod N.
@@ -1952,25 +2049,23 @@ $$
 z^2=r^2x^2=sy\pmod N.
 $$
 
-따라서 주장이 참이고 증명자가 올바르게 수행하면 어떤 질문에도 올바르게 답하여 항상 통과한다.
+주장이 참이고 증명자가 절차를 따르면 어느 질문을 받아도 통과한다.
 
-계산 확인용 예시로 $N=15$, $y=4$, $x=2$, $r=7$이면 $s=4$이다. $b=1$에 대한 응답 $z=7$은 $7^2\equiv4$를 만족하고, $b=0$에 대한 응답 $z=14$는 $14^2\equiv1\equiv4\cdot4$를 만족한다. 이는 프로토콜을 이해하기 위해 추가한 작은 예시이며 실제 보안 파라미터의 예는 아니다.
+작은 수로 확인해 보자. $N=15$, $y=4$, $x=2$, $r=7$이면 $s=4$다. $b=1$의 응답 $z=7$은 $7^2\equiv4$를, $b=0$의 응답 $z=14$는 $14^2\equiv1\equiv4\cdot4$를 만족한다.
 
-**수식의 전제**
-
-이 프로토콜은 단위군 $\mathbb Z_N^*$에서 수행한다. 엄밀한 검증에서는 첫 메시지와 응답이 단위군 원소인지도 확인하여 $s=z=0$ 같은 입력을 배제해야 한다. 이는 수업에서 설정한 $r\in\mathbb Z_N^*$ 조건을 악의적 증명자에 대한 검증에도 반영한 것이다.
+모든 계산은 단위군 $\mathbb Z_N^*$ 안에서 한다. 검증자가 $s$와 $z$를 검사하지 않으면 $s=z=0$이 두 질문을 모두 통과해 버린다.
 
 **기억할 흐름**
 
 비밀 제곱근 $x$ → 무작위 $r$로 $s=r^2$ 먼저 전송 → 검증자가 $b$ 선택 → $r$ 또는 $rx$ 하나만 응답 → 제곱 관계 확인.
 
-6주차 강의자료 17–18쪽 · 필기 51–52쪽 · [14번 글 5절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#5-제곱잉여의-대화형-증명으로-옮기기) · [14번 글 6절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#6-완전성-정직한-증명자는-두-질문에-모두-답한다)
+필기 51–52쪽 · [14번 글 5절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#5-제곱잉여의-대화형-증명으로-옮기기) · [14번 글 6절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#6-완전성-정직한-증명자는-두-질문에-모두-답한다)
 
 </details>
 
-<details><summary>44. [유도] 같은 첫 메시지에 대한 두 응답을 가정해 건전성을 보이고 반복 후의 오류 상한을 구하라.</summary>
+<details><summary>48. [유도] 같은 첫 메시지에 대한 두 응답을 가정해 건전성을 보이고 반복 후의 오류 상한을 구하라.</summary>
 
-건전성은 $y$가 제곱잉여가 아닌 거짓 주장일 때 어떤 증명자도 높은 확률로 통과할 수 없어야 한다는 성질이다. 첫 메시지와 응답이 모두 $\mathbb Z_N^*$에 속할 때, 고정된 첫 메시지 $s$에 대해 두 질문 모두에 올바른 응답이 존재한다고 가정하자. $b=1$의 응답을 $z_1$, $b=0$의 응답을 $z_0$라 하면
+거짓 주장, 곧 $y$가 제곱잉여가 아닌 경우에 어떤 증명자도 높은 확률로 통과하지 못해야 한다. 첫 메시지 $s$를 고정했는데 두 질문 모두에 올바른 응답이 있다고 가정하자. $s$와 응답은 모두 $\mathbb Z_N^*$에 속한다. $b=1$의 응답을 $z_1$, $b=0$의 응답을 $z_0$이라 하면
 
 $$
 z_1^2\equiv s,\qquad z_0^2\equiv sy\pmod N.
@@ -1985,29 +2080,29 @@ $$
 \equiv y\pmod N.
 $$
 
-즉, $y$의 제곱근이 존재한다. 이는 $y$가 제곱잉여가 아니라는 가정과 모순된다. 따라서 거짓 주장에서는 하나의 $s$에 대해 두 질문 모두에 답할 수 없고, 많아야 한쪽 질문만 준비할 수 있다.
+$y$의 제곱근이 나왔으므로 $y$가 제곱잉여가 아니라는 가정에 모순된다. 거짓 주장에서는 $s$ 하나로 답할 수 있는 질문이 많아야 하나다.
 
-증명자가 먼저 $s$를 보내고 검증자가 그 뒤에 균등한 $b$를 선택하므로, 거짓 주장으로 한 라운드를 통과할 확률은 최대 $1/2$이다. 같은 주장을 매번 새로운 난수와 새로운 질문으로 $k$회 반복하고 모든 라운드가 성공할 때만 받아들이면
+증명자가 $s$를 먼저 보내고 그 뒤에 균등한 $b$를 받으므로, 거짓 주장이 한 라운드를 통과할 확률은 최대 $1/2$이다. 매번 새 난수와 새 질문으로 $k$번 반복하고 전부 통과할 때만 받아들이면
 
 $$
 \Pr[\text{거짓 주장이 }k\text{회 모두 통과}]\le\left(\frac12\right)^k.
 $$
 
-예를 들어 $100$회 반복하면 상한은 $2^{-100}$이다. 이렇게 거짓 주장을 받아들이는 오류를 줄이는 것을 soundness amplification, 즉 건전성 증폭이라고 한다.
+$100$번 반복하면 $2^{-100}$ 이하다. 이렇게 반복해서 거짓 주장을 받아들일 확률을 줄이는 것을 건전성 증폭(soundness amplification)이라고 한다.
 
-이 논증은 거짓 주장에 대한 통과 확률을 제한하는 것이다. 참인 주장인 경우의 모든 지식 추출 성질이나 형식적인 영지식성을 이 한 계산으로 전부 증명한 것은 아니다.
+여기서 보인 것은 건전성이다. 영지식성이나 증명자가 제곱근을 실제로 안다는 성질은 따로 증명해야 한다.
 
 **기억할 흐름**
 
 두 답이 있으면 그 비율로 $y$의 제곱근 계산 가능 → 거짓 주장에는 두 답이 없음 → 무작위 한 비트에 최대 $1/2$ 성공 → 반복하면 $2^{-k}$.
 
-6주차 강의자료 18–20쪽 · 필기 52–53쪽 · [14번 글 7절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#7-건전성-거짓인-입력에서는-두-질문을-모두-통과할-수-없다) · [14번 글 9절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#9-반복과-건전성-증폭)
+필기 52–53쪽 · [14번 글 7절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#7-건전성-거짓인-입력에서는-두-질문을-모두-통과할-수-없다) · [14번 글 9절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#9-반복과-건전성-증폭)
 
 </details>
 
-<details><summary>45. [비교] 증명자는 왜 한 질문에만 답하는가? 반복할 때 새로 뽑는 두 난수의 역할을 구분하라.</summary>
+<details><summary>49. [비교] 증명자는 왜 한 질문에만 답하는가? 반복할 때 새로 뽑는 두 난수의 역할을 구분하라.</summary>
 
-정직한 증명자는 같은 $s=r^2$에 대해 $b=1$이면 $z_1=r$, $b=0$이면 $z_0=rx$로 답할 수 있다. 그러나 검증자에게 두 응답을 모두 공개하면
+정직한 증명자는 $s=r^2$ 하나에 대해 $b=1$이면 $z_1=r$, $b=0$이면 $z_0=rx$로 답할 수 있다. 둘 다 보내면 검증자가
 
 $$
 z_0z_1^{-1}
@@ -2015,27 +2110,27 @@ z_0z_1^{-1}
 \equiv x\pmod N
 $$
 
-가 되어 비밀 제곱근 자체가 드러난다. 따라서 검증자가 하나의 질문만 무작위로 골라 확인하도록 한다. 양쪽 답을 모두 받는 것은 더 강하게 확인하는 것처럼 보이지만 비밀을 노출시킨다.
+를 계산해 비밀 제곱근을 얻는다. 답을 모두 받으면 더 확실히 검사하는 것 같지만 비밀이 새어 나간다. 그래서 검증자는 한 질문만 무작위로 고르고 증명자는 그 답만 보낸다.
 
-같은 이유로 매 라운드에 새로운 $r$을 사용해야 한다. 같은 $r$을 재사용하면 어떤 라운드에서 $r$을, 다른 라운드에서 $rx$를 공개할 수 있어 비율로 $x$가 복구된다. 독립적으로 뽑은 두 난수 $r_1,r_2$가 서로 다르면 두 응답을 나누어도 $(r_2/r_1)x$가 되어 같은 난수가 바로 소거되지 않는다.
+라운드마다 $r$을 새로 뽑는 이유도 같다. $r$을 다시 쓰면 어떤 라운드에서는 $r$이, 다른 라운드에서는 $rx$가 나갈 수 있고 둘을 나누면 $x$가 나온다. 새로 뽑은 $r_1,r_2$로 답하면 비율이 $(r_2/r_1)x$라서 $x$만 남지 않는다. 다만 $r_1\ne r_2$라는 것만으로는 부족하다. $N=15,\ x=2$에서 $r_1=7,\ r_2=8$이면 $s$가 둘 다 $4$다. 응답 $7$과 $8\cdot2\equiv1$의 비율은 $13$이고, $13^2\equiv4$이므로 $y=4$의 다른 제곱근이 나온다. 실제로는 $N$을 크게 잡고 매번 독립적으로 뽑아서 $s$가 겹칠 확률이 무시할 만큼 작다.
 
-개별 응답이 비밀을 가리는 직관은 난수의 분포에서 볼 수 있다. $r$이 $\mathbb Z_N^*$에서 균등하고 $x$가 고정된 단위군 원소이면 $rx$도 같은 집합에서 균등하다. 따라서 정직하게 무작위 질문을 선택하는 한 라운드에서 공개되는 $r$ 또는 $rx$ 하나는 비밀 $x$가 난수에 가려진 값이다. 이 분포 관찰은 수업의 영지식 직관을 설명하며, 임의의 검증자에 대한 형식적인 영지식 증명 전체를 대신하는 것은 아니다.
+응답 하나만 보면 비밀이 가려진다. $r$이 $\mathbb Z_N^*$에서 균등하고 $x$가 고정된 단위군 원소이면 $rx$도 같은 집합에서 균등하다. 어느 질문을 받았든 검증자가 보는 $z$는 균등한 원소 하나다. 여기까지는 무작위로 질문하는 정직한 검증자를 두고 본 직관이고, 임의의 검증자에 대한 영지식 증명은 [15번 글](/posts/ai-security-zero-knowledge-proof-2/)에서 다룬다.
 
-제곱근을 알고 있으면 두 질문에 모두 답할 수 있지만, 실제로는 한 답만 공개한다. 그리고 새로운 난수로 이 과정을 반복하여 비밀을 직접 드러내지 않으면서 검증자의 확신을 높인다. 이것이 자료 마지막의 ‘여러 증명 인스턴스, 두 종류의 응답, 검증자의 무작위 선택’이라는 구조이다.
+제곱근을 아는 증명자는 두 질문에 모두 답할 수 있지만 라운드마다 하나만 답한다. 새 난수로 여러 번 반복하고, 두 응답 중 어느 것을 볼지는 매번 검증자가 무작위로 고른다. 그래서 비밀을 드러내지 않으면서 검증자의 확신을 높일 수 있다.
 
 **기억할 흐름**
 
 같은 $r$의 두 답 $r,rx$ → 나누면 $x$ 노출 → 한 라운드에 한 답만 → 매 라운드 새로운 $r$ → 무작위 질문을 반복.
 
-6주차 강의자료 19–20쪽 · 필기 52–53쪽 · [14번 글 9절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#9-반복과-건전성-증폭) · [14번 글 11절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#11-세-가지-구조)
+필기 52–53쪽 · [14번 글 9절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#9-반복과-건전성-증폭) · [14번 글 11절](/posts/ai-security-interactive-proofs-quadratic-residues-and-soundness/#11-세-가지-구조)
 
 </details>
 
-**46. [계산] 같은 주장을 두 번 확인하기**
+**50. [계산] 같은 주장을 두 번 확인하기**
 
 공개 입력은 $(N,y)=(21,4)$, 증명자의 제곱근은 $x=5$다. 두 라운드에서 $(r,b)$가 차례로 $(4,0),(8,1)$이었다. 각 라운드의 $s,z$와 검증 결과를 구하라. 거짓 주장에 대한 두 라운드 오류 상한과 구분하라.
 
-<details><summary>46번 풀이</summary>
+<details><summary>50번 풀이</summary>
 
 첫 라운드는 $s=4^2\bmod21=16$이다. $b=0$이므로 $z=4\cdot5=20$이고 $z^2\bmod21=1$이다. $sy=16\cdot4\equiv1\pmod{21}$과 일치한다.
 
@@ -2049,11 +2144,11 @@ $$
 
 ### 여러 글을 잇는 문제
 
-<details><summary>47. [종합] Ring-LWE 비트 암호에서는 빼고 근사 동형암호에서는 더한다. 두 식에서 사라지는 항과 마지막 판정 방법을 비교하라.</summary>
+<details><summary>51. [종합] Ring-LWE 비트 암호에서는 빼고 근사 동형암호에서는 더한다. 두 식에서 사라지는 항과 마지막 판정 방법을 비교하라.</summary>
 
 비트 암호의 공개키에는 $as$가 양의 부호로 들어간다. 암호문에서 $v$에 들어 있는 $asr$를 $us$로 빼서 없앤다. 남은 $mh+er+e_2-e_1s$를 계수별로 읽어 두 중심 중 가까운 쪽에 대응하는 비트를 고른다.
 
-근사 동형암호에서는 $b_{\rm pk}$에 $-a_{\rm pk}s$가 들어간다. $b+as$로 더하면 $-ra_{\rm pk}s$와 $ra_{\rm pk}s$가 지워진다. 남은 값은 $\Delta m+e$다. 중심 대표원을 고른 뒤 스케일로 나누어 근사값을 얻고, 벡터라면 정해진 근에서 평가해 슬롯을 읽는다.
+근사 동형암호에서는 $b_{\rm pk}$에 $-a_{\rm pk}s$가 들어간다. $b+as$로 더하면 $-ra_{\rm pk}s$와 $ra_{\rm pk}s$가 지워진다. 남은 값은 $\Delta m+e$다. 중심 대표값을 고른 뒤 스케일로 나누어 근사값을 얻고, 벡터라면 정해진 근에서 평가해 슬롯을 읽는다.
 
 어느 식이든 먼저 공개키 관계를 0에 가까운 꼴로 쓰면 부호를 정할 수 있다. 각각 $b-as=e$와 $b_{\rm pk}+a_{\rm pk}s=e_{\rm pk}$다.
 
@@ -2061,7 +2156,7 @@ $$
 
 </details>
 
-<details><summary>48. [종합] 곱셈과 회전에 모두 키 전환이 쓰인다. 각각 어떤 항을 바꾸며 출력의 두 번째 성분은 왜 다르게 생기는가?</summary>
+<details><summary>52. [종합] 곱셈과 회전에 모두 키 전환이 쓰인다. 각각 어떤 항을 바꾸며 출력의 두 번째 성분은 왜 다르게 생기는가?</summary>
 
 곱셈에서는 $d_0+d_1s+d_2s^2$ 중 $d_2s^2$만 바꾼다. $\beta+\alpha s\approx d_2s^2$를 얻으면 기존 $d_1s$가 남아 있으므로 출력이 $(d_0+\beta,d_1+\alpha)$다.
 
@@ -2073,7 +2168,7 @@ $$
 
 </details>
 
-<details><summary>49. [종합] 오른쪽 이웃을 읽는 합성곱과 행을 왼쪽으로 한 칸 옮기는 순열은 마지막 열을 어떻게 다르게 처리하는가?</summary>
+<details><summary>53. [종합] 오른쪽 이웃을 읽는 합성곱과 행을 왼쪽으로 한 칸 옮기는 순열은 마지막 열을 어떻게 다르게 처리하는가?</summary>
 
 한 행이 $(a,b,c,d)$이고 다음 행이 $(e,f,g,h)$라면 전체 왼쪽 회전의 첫 네 값은 $(b,c,d,e)$다. 앞의 세 값은 두 연산이 함께 쓸 수 있다.
 
@@ -2085,7 +2180,7 @@ Zero padding을 쓰는 합성곱의 오른쪽 이웃 항은 $(b,c,d,0)$이어야
 
 </details>
 
-<details><summary>50. [종합] 암호문을 직접 계산할 수 있다는 말, 답이 맞다는 말, 답이 맞음을 확인할 수 있다는 말을 병원 예에서 구분하라.</summary>
+<details><summary>54. [종합] 암호문을 직접 계산할 수 있다는 말, 답이 맞다는 말, 답이 맞음을 확인할 수 있다는 말을 병원 예에서 구분하라.</summary>
 
 공개된 평가 알고리즘과 필요한 평가키가 있으면 서버는 환자의 암호문으로 계산할 수 있다. 정해진 알고리즘을 따라 계산했을 때 병원이 복호화한 값이 허용 오차 안에서 예측값과 일치해야 한다. 이것이 정확성이다.
 
@@ -2107,7 +2202,7 @@ IND-CPA는 서버에 보이는 공개정보와 암호문에서 환자의 입력�
 
 - (a) 외부 서버를 이용한 동형암호 예측에서 누가 무엇을 복호화하는가?
 - (b) 두 집합의 합집합 크기를 비공개 입력으로부터 함께 계산하고 싶다. 어느 기술과 연결되는가?
-- (c) 합동류와 대표원을 예를 들어 구분하라.
+- (c) 합동류와 대표값을 예를 들어 구분하라.
 - (d) $X^N+1$을 법으로 할 때 $X^{2N+3}$을 줄이라. $N\ge4$다.
 - (e) 격자에서 계수가 정수여야 한다는 조건을 빼면 무엇이 되는가?
 
@@ -2117,13 +2212,13 @@ IND-CPA는 서버에 보이는 공개정보와 암호문에서 환자의 입력�
 
 **(b)** MPC다. 각자 자기 집합을 입력하고 약속한 합집합의 크기만 출력한다. 그 크기와 자기 집합에서 유추할 수 있는 정보는 남는다.
 
-**(c)** 법 $5$에서 $[2]=\{\ldots,-3,2,7,\ldots\}$가 합동류이고 $-3,2,7$ 중 어느 하나를 그 대표원으로 쓸 수 있다.
+**(c)** 법 $5$에서 $[2]=\{\ldots,-3,2,7,\ldots\}$가 합동류이고 $-3,2,7$ 중 어느 하나를 그 대표값으로 쓸 수 있다.
 
 **(d)** $X^N=-1$을 두 번 적용하므로 $X^{2N+3}=X^3$이다.
 
 **(e)** 임의의 실수 계수를 허용하면 기저 벡터들의 실수 선형생성공간이 된다.
 
-다시 볼 문제는 1~3, 5번이다.
+다시 볼 문제는 1~3, 6번이다.
 
 </details>
 
@@ -2147,7 +2242,7 @@ IND-CPA는 서버에 보이는 공개정보와 암호문에서 환자의 입력�
 
 **(e)** 각각 $2N$개다. 둘 다 차수 $N$ 미만인 다항식 두 개로 표현한다.
 
-다시 볼 문제는 4, 7~10번이다.
+다시 볼 문제는 4, 10~13번이다.
 
 </details>
 
@@ -2174,7 +2269,7 @@ IND-CPA는 서버에 보이는 공개정보와 암호문에서 환자의 입력�
 
 **(f)** 키 전환은 $q\to Pq\to q$, rescaling은 $q\to q/d$다. 후자에서 스케일도 $d$로 나눈다.
 
-다시 볼 문제는 11~13, 15~19번이다.
+다시 볼 문제는 15~17, 19~23번이다.
 
 </details>
 
@@ -2190,7 +2285,7 @@ IND-CPA는 서버에 보이는 공개정보와 암호문에서 환자의 입력�
 
 **(a)** $i=j$이면 $1$, 다르면 $0$이다. 따라서 $\sum_i z_i L_i(t_j)=z_j$다.
 
-**(b)** 실수 계수 몫환에서 평가점 $t$가 $t^N+1=0$을 만족해야 한다. 그래야 모듈러스 다항식의 배수를 더해도 값이 같다.
+**(b)** 실수 계수 몫환에서 평가점 $t$가 $t^N+1=0$을 만족해야 한다. 그래야 법다항식의 배수를 더해도 값이 같다.
 
 **(c)** $16$개다. 나머지 $16$개 평가값은 켤레로 정해진다.
 
@@ -2198,7 +2293,7 @@ IND-CPA는 서버에 보이는 공개정보와 암호문에서 환자의 입력�
 
 **(e)** 두 성분을 치환하면 복호화 관계 속의 키도 $s(X^{61})$로 변한다. 키 전환으로 원래의 $s(X)$로 읽을 수 있게 한다.
 
-다시 볼 문제는 22~28번이다.
+다시 볼 문제는 26~32번이다.
 
 </details>
 
@@ -2225,7 +2320,7 @@ IND-CPA는 서버에 보이는 공개정보와 암호문에서 환자의 입력�
 
 **(f)** 두 인자의 안쪽 인덱스가 모두 $(i+j+k)\bmod d$여야 한 내적의 항이 된다.
 
-다시 볼 문제는 32~35, 37~39번이다.
+다시 볼 문제는 36~39, 41~43번이다.
 
 </details>
 
@@ -2252,7 +2347,7 @@ IND-CPA는 서버에 보이는 공개정보와 암호문에서 환자의 입력�
 
 **(f)** 매번 독립적이고 공정한 새 질문을 쓰면 $2^{-10}=1/1024$ 이하다.
 
-다시 볼 문제는 40~46번이다.
+다시 볼 문제는 44~50번이다.
 
 </details>
 
@@ -2290,7 +2385,7 @@ $16+1=17$로 일치한다.
 
 **(d)** $b$가 $18$로 바뀌고 중간값은 $15$가 된다. 오차 부호는 바뀌지만 여전히 $16$에 더 가까워 비트는 $1$이다.
 
-다시 볼 문제는 7, 8번이다.
+다시 볼 문제는 10, 11번이다.
 
 </details>
 
@@ -2320,7 +2415,7 @@ $$
 
 **(d)** 직전에는 두 성분, 법 $4112$, 스케일 $256$이다. 직후에는 두 성분, 법 $257$, 스케일 $16$이다. 키 전환에서 이미 $Pq$에서 $q$로 돌아왔고 그 뒤에 $q$를 $16$으로 나눈다.
 
-다시 볼 문제는 16~19, 21번이다.
+다시 볼 문제는 20~23, 25번이다.
 
 </details>
 
@@ -2349,7 +2444,7 @@ $$
 
 회전 키는 $b_k+a_ks=Ps(X^5)+e_k\pmod{Pq}$를 만족한다. $a(X^5)$를 이 키의 두 성분에 곱해 $P$로 나누고 반올림하여 $(\beta,\alpha)$를 만든다. 출력은 $(b(X^5)+\beta,\alpha)$다. $s$로 복호화하면 회전한 평문에 기존 오차의 치환값과 키 전환 오차가 남는다.
 
-다시 볼 문제는 24~28, 48번이다.
+다시 볼 문제는 28~32, 52번이다.
 
 </details>
 
@@ -2372,7 +2467,7 @@ $32$슬롯을 전부 사용하고 $32\times32$ 공개 행렬의 모든 순환 �
 
 **(d)** 기본 회전은 $31$번이다. BSGS의 작은 회전은 3번, 큰 회전은 7번으로 합해서 10번이다. 평문 곱셈은 두 방식 모두 32번이다.
 
-다시 볼 문제는 32, 33, 36, 37번이다.
+다시 볼 문제는 36, 37, 40, 41번이다.
 
 </details>
 
@@ -2393,11 +2488,11 @@ $R_{64}=\mathbb Z_{64}[X]/(X^4+1)$에서 Ring-LWE 비트 암호를 생각하자.
 
 **(b)** 상수항부터 $32m+E$를 쓰면 $(30,3,33,-1)$이고 법 $64$에서 $(30,3,33,63)$이다. $30,33$은 $32$에 가깝고 $3,63$은 $0$에 가깝다. 비트는 $(1,0,1,0)$이다.
 
-**(c)** $61$의 중심 대표원은 $-3$이다. $-3/8=-0.375$로 읽는다. 이 값은 다항식의 한 계수다. 슬롯 값까지 요구한다면 다항식을 정해진 근에서 평가해야 한다.
+**(c)** $61$의 중심 대표값은 $-3$이다. $-3/8=-0.375$로 읽는다. 이 값은 다항식의 한 계수다. 슬롯 값까지 요구한다면 다항식을 정해진 근에서 평가해야 한다.
 
 **(d)** 정확성은 정직하게 계산한 암호문을 비밀키로 복호화한 결과에 관한 조건이다. IND-CPA에서는 같은 길이의 두 메시지를 고르고 도전자가 균등한 비트 $b$를 뽑아 그쪽을 암호화한다. 추측 $b'$가 $b$와 같으면 승리한다. 모든 확률적 다항시간 공격자에 대해 이 확률이 $1/2+\mathrm{negl}(\lambda)$ 이하여야 한다. 앞의 복호화 계산만으로 이 확률 상한을 얻을 수는 없다.
 
-다시 볼 문제는 9, 12, 14, 47번이다.
+다시 볼 문제는 12, 14, 16, 18, 51번이다.
 
 </details>
 
@@ -2426,7 +2521,7 @@ $$
 
 **(d)** 입력과 이동량이 같아 $R_1$은 한 번만 계산해도 된다. 필터별 가중치를 경계 마스크에 반영해 각각 곱한다. 자기 위치는 입력 자체를 쓴다.
 
-다시 볼 문제는 34, 38, 49번이다.
+다시 볼 문제는 38, 42, 53번이다.
 
 </details>
 
@@ -2456,9 +2551,9 @@ $4\times4$ 행렬 두 개를 각각 16슬롯에 행 우선으로 넣었다. 행�
 
 **(c)** $\psi$는 $+4$ 한 번이다. $\phi$는 $+1$에서 앞 세 열, $-3$에서 마지막 열을 마스크로 골라 더한다.
 
-**(d)** 정렬된 두 암호문을 곱하면 $s^2$ 항이 생긴다. 수업의 곱셈 절차에서는 이 항에 곱셈 키를 써서 두 성분으로 되돌린다. 공개 대각선과 암호문의 곱은 각 암호문 성분에 평문을 곱하므로 $s^2$ 항이 없다. 두 방식 모두 회전에는 별도로 키 전환이 필요하다.
+**(d)** 정렬된 두 암호문을 곱하면 $s^2$ 항이 생긴다. 암호문 곱셈 절차에서는 이 항에 곱셈 키를 써서 두 성분으로 되돌린다. 공개 대각선과 암호문의 곱은 각 암호문 성분에 평문을 곱하므로 $s^2$ 항이 없다. 두 방식 모두 회전에는 별도로 키 전환이 필요하다.
 
-다시 볼 문제는 15, 18, 32, 35, 39번이다.
+다시 볼 문제는 19, 22, 36, 39, 43번이다.
 
 </details>
 
@@ -2483,11 +2578,11 @@ $$
 (z_0z_1^{-1})^2\equiv(sy)s^{-1}\equiv y\pmod N.
 $$
 
-따라서 $y$의 제곱근이 존재한다. 서로 다른 첫 메시지에 대한 응답 두 개로는 위 식의 $s$가 같다는 보장이 없다.
+따라서 $y$의 제곱근이 존재한다. 두 응답의 첫 메시지가 서로 다르면 위 식에서 $s$가 약분되지 않아 이 결론을 얻을 수 없다.
 
 **(d)** 거짓 입력에서는 첫 메시지를 고정한 뒤 답할 수 있는 질문이 많아야 하나다. 검증자가 매번 그 뒤에 독립적이고 공정한 비트를 고르고 전부 통과할 때만 받아들이면 상한은 $2^{-k}$다. $2^9=512<1000\le1024=2^{10}$이므로 이 상한으로 보장할 수 있는 최소 횟수는 10회다. 정직한 증명자도 매번 $r$을 새로 뽑는다.
 
-다시 볼 문제는 40, 43~46번이다.
+다시 볼 문제는 44, 47~50번이다.
 
 </details>
 
