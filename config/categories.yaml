@@ -1,6 +1,6 @@
 groups:
   - title: Blog
-    categories: [blog]
+    categories: [blog, book]
   - title: DEV
     categories: [atcoder, boj, cpp, databasesystem, flutter, linux-systems, numpy-pandas, programmers]
   - title: Security
