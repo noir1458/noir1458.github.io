@@ -17,7 +17,7 @@ config/about/ 아래 파일은 이름 순서대로 About에 붙습니다. 앞의
 
 ## Projects
 
-### [SnapSpot](https://github.com/CAU-2026-2-capstone-5-team-8/snapspot) *Oct 2026 - Dec 2026*
+### [SnapSpot](https://github.com/CAU-2026-2-capstone-5-team-8) *Oct 2026 - Dec 2026*
 
 Capstone Design, Chung-Ang University. Android app that reminds you of saved places and gift coupons when you walk near them.
 
