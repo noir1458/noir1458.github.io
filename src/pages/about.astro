@@ -9,20 +9,17 @@ import "@/styles/cv.css";
 interface ProfileLink {
   label: string;
   href: string;
-  icon: "github" | "linkedin" | "x" | "facebook" | "mail";
 }
 
 const name = PROFILE.data.name ?? SITE.author.displayName;
 const email = PROFILE.data.email ?? SOCIAL.email;
-const profileLinks = [
-  { label: "GitHub", href: SOCIAL.github, icon: "github" }
-].filter((link): link is ProfileLink => Boolean(link.href));
 const socialLinks = [
-  { label: "GitHub", href: SOCIAL.github, icon: "github" },
-  { label: "LinkedIn", href: SOCIAL.linkedin, icon: "linkedin" },
-  { label: "X", href: SOCIAL.x, icon: "x" },
-  { label: "Facebook", href: SOCIAL.facebook, icon: "facebook" },
-  { label: "Email", href: SOCIAL.email ? `mailto:${SOCIAL.email}` : undefined, icon: "mail" }
+  { label: "Email", href: email ? `mailto:${email}` : undefined },
+  { label: "GitHub", href: SOCIAL.github },
+  { label: "LinkedIn", href: SOCIAL.linkedin },
+  { label: "ORCID", href: SOCIAL.orcid },
+  { label: "X", href: SOCIAL.x },
+  { label: "Facebook", href: SOCIAL.facebook }
 ].filter((link): link is ProfileLink => Boolean(link.href));
 
 const markdown = await createMarkdownProcessor({
@@ -66,36 +63,26 @@ const documents = await Promise.all(
   description={PROFILE.data.subtitle ?? `${name} · ${PROFILE.data.eyebrow}`}
   language={PROFILE.data.language ?? SITE.language}
   fullWidth
+  hideSiteTitle
 >
   <header class="page-heading about-screen-header">
     <span class="eyebrow">{PROFILE.data.title}</span>
-    <div class="about-profile">
-      <img
-        class="profile-image"
-        src={SITE.author.profileImage}
-        alt={`${SITE.author.displayName} profile`}
-        width="184"
-        height="184"
-      />
-      <div class="about-profile-copy">
-        <h1>{SITE.author.displayName}</h1>
-        {socialLinks.length > 0 && (
-          <nav class="about-links" aria-label="Profile links">
-            {socialLinks.map((link) => (
-              <a
-                href={link.href}
-                data-icon={link.icon}
-                aria-label={link.label}
-                target={link.href.startsWith("mailto:") ? undefined : "_blank"}
-                rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-              >
-                <span class="about-link-label">{link.label}</span>
-              </a>
-            ))}
-          </nav>
-        )}
-      </div>
-    </div>
+    <h1>{name}</h1>
+    {socialLinks.length > 0 && (
+      <nav class="about-links" aria-label="Profile links">
+        {socialLinks.map((link, index) => (
+          <span>
+            {index > 0 && <span aria-hidden="true">/</span>}
+            <a
+              href={link.href}
+              target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+              rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+            >{link.label}</a>
+          </span>
+        ))}
+      </nav>
+    )}
+    {PROFILE.data.intro && <p lang={SITE.language}>{PROFILE.data.intro}</p>}
   </header>
   {documents.map((doc, index) => (
     <section class="cv-section" data-cv-section={doc.id}>
@@ -127,19 +114,14 @@ const documents = await Promise.all(
                 </span>
               </li>
             )}
-            {profileLinks.map((link) => (
+            {SOCIAL.github && (
               <li>
-                <a
-                  href={link.href}
-                  data-icon={link.icon}
-                  target={link.href.startsWith("mailto:") ? undefined : "_blank"}
-                  rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                >
-                  <span class="cv-link-label">{link.label}</span>
-                  <span class="cv-link-url">{link.href.replace(/^(https?:\/\/|mailto:)/u, "").replace(/\/$/u, "")}</span>
+                <a href={SOCIAL.github} target="_blank" rel="noopener noreferrer">
+                  <span class="cv-link-label">GitHub</span>
+                  <span class="cv-link-url">{SOCIAL.github.replace(/^https?:\/\//u, "").replace(/\/$/u, "")}</span>
                 </a>
               </li>
-            ))}
+            )}
           </ul>
         </header>
         <div class="profile-copy" data-profile-body set:html={doc.html} />

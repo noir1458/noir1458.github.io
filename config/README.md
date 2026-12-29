@@ -5,20 +5,20 @@ This folder is the user-facing source for site settings.
 1. Edit `site.yaml` for the site identity, language, author, branding, accent
    color, and public service integrations.
 2. Edit `navigation.yaml` to change visible links and their order.
-3. Edit `social.yaml` to add GitHub, LinkedIn, X, Facebook, or email profile
+3. Edit `social.yaml` to add GitHub, LinkedIn, ORCID, X, Facebook, or email profile
    links. Empty values are hidden.
 4. Edit `features.yaml` to enable or disable search, RSS, sitemap, dark mode,
    article tables of contents, Mermaid diagrams, projects, and comments.
-5. The top of About retains the profile image and display name from `site.yaml`
-   and icon links from `social.yaml`. This top profile is omitted when printing.
+5. The top of About shows the name, Email and social links, then an optional
+   introduction in the site language. Indent the text under `intro: |-` in
+   `profile.md` by two spaces to preserve line breaks. This section is omitted when printing.
    Edit `profile.md` for the document below it and its printable CV. Both render
    the same Markdown body. Set `name`, `email`, an optional `subtitle`, and `language`
    in its frontmatter. Blank name/email values fall back to the site display
-   name and social email. `language` is a lowercase language code such as `en`;
-   omitting it uses the site language. The top profile's icon links
-   use `social.yaml`; the CV below shows only email and GitHub. Keep a valid
-   email address in the settings; it is displayed as `(at)` instead of `@`
-   in the page and printed document.
+   name and social email. `language` is a lowercase language code such as `en`.
+   Omitting it uses the site language. The CV shows only email and GitHub.
+   The Email link uses the actual address. The CV and printout show `(at)`
+   in place of `@`.
    Use `##` for sections, `###` for entries, and an italic date at the end of
    an entry heading: `### Institution or project *Date range*`. Ordinary lists,
    bold text, and links work as usual. There is no second print-only body.

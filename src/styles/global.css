@@ -409,25 +409,6 @@ body.has-hero-background {
   color: var(--text-soft);
 }
 
-.about-profile {
-  display: grid;
-  grid-template-columns: 184px minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
-}
-
-.about-profile-copy {
-  min-width: 0;
-}
-
-.profile-image {
-  width: 184px;
-  aspect-ratio: 1;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  object-fit: cover;
-}
-
 .profile-copy {
   max-width: 720px;
   margin-top: 13px;
@@ -911,74 +892,6 @@ body.has-hero-background[data-banner-title-tone="dark"] {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent) 36%, transparent);
   text-underline-offset: 0.2em;
-}
-
-.about-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 22px;
-  padding: 0;
-}
-
-.about-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 9px 15px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 700;
-  text-decoration: none;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 150ms ease;
-}
-
-.about-links a:hover,
-.about-links a:focus-visible {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
-  color: var(--accent-ink);
-}
-
-.about-links a:active {
-  transform: scale(0.98);
-}
-
-.about-links a[data-icon]::before {
-  width: 1.15em;
-  height: 1.15em;
-  flex: 0 0 auto;
-  background: currentColor;
-  content: "";
-  -webkit-mask: var(--social-icon) center / contain no-repeat;
-  mask: var(--social-icon) center / contain no-repeat;
-}
-
-.about-links a[data-icon="github"] {
-  --social-icon: url("/assets/icons/github.svg");
-}
-
-.about-links a[data-icon="linkedin"] {
-  --social-icon: url("/assets/icons/linkedin.svg");
-}
-
-.about-links a[data-icon="x"] {
-  --social-icon: url("/assets/icons/x.svg");
-}
-
-.about-links a[data-icon="facebook"] {
-  --social-icon: url("/assets/icons/facebook.svg");
-}
-
-.about-links a[data-icon="mail"] {
-  --social-icon: url("/assets/icons/mail.svg");
 }
 
 .article-content img {
@@ -2042,30 +1955,6 @@ a.term-card:focus-visible {
 
   .page-heading {
     padding-bottom: 22px;
-  }
-
-  .about-profile {
-    grid-template-columns: 112px minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
-  }
-
-  .about-links a {
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    justify-content: center;
-    gap: 0;
-    padding: 0;
-    border-radius: 50%;
-  }
-
-  .about-link-label {
-    display: none;
-  }
-
-  .profile-image {
-    width: 112px;
   }
 
   .post-row {

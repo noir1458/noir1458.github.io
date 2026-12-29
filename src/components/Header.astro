@@ -5,6 +5,11 @@ import ThemeControls from "@/components/ThemeControls.astro";
 import TermLabel from "@/components/TermLabel.astro";
 import { countTerms, getPublishedPosts, groupCategories } from "@/utils/content";
 
+interface Props {
+  hideSiteTitle?: boolean;
+}
+
+const { hideSiteTitle = false } = Astro.props;
 const links = NAVIGATION.header.filter((link) => !link.requiresFeature || FEATURES[link.requiresFeature]);
 const groups = groupCategories(countTerms(await getPublishedPosts(), "categories"));
 const currentPath = Astro.url.pathname;
@@ -15,10 +20,12 @@ const isCurrent = (href: string) => href === "/"
 
 <header class="site-header">
   <div class="title-row unified-header">
-    <a class="site-title" href="/" aria-label={SITE.title} title={SITE.title}>
-      <span class="site-title-text">{SITE.title}</span>
-      <span class="brand-square" aria-hidden="true"></span>
-    </a>
+    {!hideSiteTitle && (
+      <a class="site-title" href="/" aria-label={SITE.title} title={SITE.title}>
+        <span class="site-title-text">{SITE.title}</span>
+        <span class="brand-square" aria-hidden="true"></span>
+      </a>
+    )}
     <button class="site-menu-toggle" data-nav-toggle type="button" aria-controls="site-menu" aria-expanded="false" aria-haspopup="dialog" aria-label="Open menu">
       <Icon name="menu" />
     </button>

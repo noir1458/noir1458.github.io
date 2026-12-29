@@ -340,6 +340,16 @@ for (const file of htmlFiles) {
   if (redirectFiles.has(file)) continue;
   const html = fs.readFileSync(file, "utf8");
   const label = path.relative(distRoot, file);
+  const header =
+    html.match(/<header\b[^>]*class="site-header\b[^"]*"[^>]*>([\s\S]*?)<dialog\b/u)?.[1] ?? "";
+  const isAbout = label === "about/index.html";
+  if (!header.includes("data-nav-toggle")) errors.push(`${label}: missing header menu button`);
+  if (
+    header.includes('class="site-title"') === isAbout
+    || header.includes('class="brand-square"') === isAbout
+  ) {
+    errors.push(`${label}: the site title and brand square should be hidden only on About`);
+  }
   const bannerCount = countOccurrences(html, 'class="hero-banner"');
   const heroClassCount = countOccurrences(html, 'class="has-hero-background"');
   if (bannerCount !== expectedBannerCount) {
@@ -470,27 +480,31 @@ const screenProfile =
   aboutHtml.match(
     /<header\b[^>]*class="page-heading about-screen-header"[^>]*>([\s\S]*?)<\/header>/u
   )?.[1] ?? "";
+const profileEmail = PROFILE.data.email ?? SOCIAL.email;
+const profileName = PROFILE.data.name ?? SITE.author.displayName;
+if (!screenProfile.includes(`>${profileName}</h1>`) || /<img\b/u.test(screenProfile)) {
+  errors.push("about/index.html: expected the profile name without a profile photo");
+}
+const expectedLinks = [
+  ["Email", profileEmail ? `mailto:${profileEmail}` : undefined],
+  ["GitHub", SOCIAL.github],
+  ["LinkedIn", SOCIAL.linkedin],
+  ["ORCID", SOCIAL.orcid],
+  ["X", SOCIAL.x],
+  ["Facebook", SOCIAL.facebook]
+].filter(([, href]) => href);
+const renderedLinks = [...screenProfile.matchAll(/(<a\b[^>]*>)(.*?)<\/a>/gsu)];
 if (
-  !screenProfile.includes(`>${SITE.author.displayName}</h1>`)
-  || !screenProfile.includes(`src="${SITE.author.profileImage}"`)
+  renderedLinks.length !== expectedLinks.length
+  || renderedLinks.some(([, tag, text], index) => {
+    const [label, href] = expectedLinks[index];
+    return text.trim() !== label || tagAttribute(tag, "href") !== href;
+  })
 ) {
-  errors.push(
-    "about/index.html: the screen profile must retain the configured display name and image"
-  );
+  errors.push("about/index.html: expected the configured profile links in order with text labels");
 }
-for (const [icon, href] of [
-  ["github", SOCIAL.github],
-  ["linkedin", SOCIAL.linkedin]
-]) {
-  if (
-    href
-    && (!screenProfile.includes(`data-icon="${icon}"`) || !screenProfile.includes(`href="${href}"`))
-  ) {
-    errors.push(`about/index.html: the screen profile is missing its ${icon} icon link`);
-  }
-}
-if (!aboutHtml.includes(`>${PROFILE.data.name ?? SITE.author.displayName}</h1>`)) {
-  errors.push("about/index.html: configured profile name is missing");
+if (PROFILE.data.intro && screenProfile.indexOf("<p") <= screenProfile.indexOf("</nav>")) {
+  errors.push("about/index.html: the introduction must follow the profile links");
 }
 if (!PROFILE.body || !aboutHtml.includes('class="profile-copy"')) {
   errors.push("about/index.html: configured profile Markdown is missing");
@@ -507,29 +521,17 @@ for (const id of aboutSectionIds) {
     errors.push(`about/index.html: About section "${id}" is missing or has no print button`);
   }
 }
-const profileEmail = PROFILE.data.email ?? SOCIAL.email;
 const cvContacts =
   aboutHtml.match(/<ul\b[^>]*class="cv-contacts"[^>]*>([\s\S]*?)<\/ul>/u)?.[1] ?? "";
 if (profileEmail && !cvContacts.includes(profileEmail.replace("@", " (at) "))) {
   errors.push("about/index.html: CV email must display (at) in place of @");
 }
-const profileLinkChecks = [
-  ["github", SOCIAL.github, SOCIAL.github],
-  ["linkedin", SOCIAL.linkedin, SOCIAL.linkedin],
-  ["x", SOCIAL.x, SOCIAL.x],
-  ["facebook", SOCIAL.facebook, SOCIAL.facebook],
-  ["mail", SOCIAL.email, SOCIAL.email ? `mailto:${SOCIAL.email}` : undefined]
-];
-for (const [icon, configuredValue, renderedHref] of profileLinkChecks) {
+if (SOCIAL.github && !cvContacts.includes(`href="${SOCIAL.github}"`)) {
+  errors.push("about/index.html: missing GitHub link in the CV");
+}
+for (const icon of ["github", "linkedin", "x", "facebook", "mail"]) {
   if (!fs.existsSync(path.join(distRoot, `assets/icons/${icon}.svg`))) {
     errors.push(`about/index.html: missing ${icon} profile icon asset`);
-  }
-  const renderedIcon = aboutHtml.includes(`data-icon="${icon}"`);
-  if (!configuredValue && renderedIcon) {
-    errors.push(`about/index.html: unconfigured ${icon} profile link is visible`);
-  }
-  if (configuredValue && (!renderedIcon || !aboutHtml.includes(`href="${renderedHref}"`))) {
-    errors.push(`about/index.html: configured ${icon} profile link is missing`);
   }
 }
 if (aboutHtml.includes(">CV</a>")) errors.push("about/index.html: obsolete CV link is visible");

@@ -1,6 +1,7 @@
 /* A full-screen index shared by desktop and mobile. */
 .title-row.unified-header { grid-template-columns: minmax(0, 1fr) auto; }
 .unified-header .site-title { justify-self: start; max-width: 100%; }
+.site-menu-toggle { grid-column: -2; }
 .site-menu-toggle, .site-menu-close {
   display: inline-grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px;
   padding: 9px; border: 1px solid #77746b; background: transparent; color: #faf9f6;

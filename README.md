@@ -51,7 +51,7 @@ Markdown, 수식, 검색, 태그, 카테고리, 아카이브와 Giscus 댓글을
 1. `config/site.yaml`: 사이트 URL, 제목, 설명, 언어, 시간대, 작성자, 공용 이미지,
    Analytics·Search Console·Giscus 공개 식별자
 2. `config/navigation.yaml`: header, footer 메뉴와 순서
-3. `config/social.yaml`: GitHub, LinkedIn, X, Facebook, 이메일 링크
+3. `config/social.yaml`: GitHub, LinkedIn, ORCID, X, Facebook, 이메일 링크
 4. `config/features.yaml`: search, RSS, sitemap, dark mode, 목차, Mermaid, 프로젝트, 댓글
 5. `config/profile.md`: About / CV의 이름, 연락처, 언어와 단일 본문 Markdown
 6. `config/about/*.md`: CV 아래에 붙는 About 섹션(개발용 프로필 등)
@@ -238,7 +238,8 @@ PR 검증은 댓글 수집 없이 실행되며 실제 배포는 항상 새로 �
 ## About / CV 작성과 PDF 저장
 
 `config/profile.md` 한 파일이 About 아래쪽 문서 영역과 인쇄용 CV의 원본입니다.
-상단에는 기존 프로필 사진, 사이트 표시 이름과 소셜 아이콘 링크를 유지합니다.
+상단에는 `name`에 적은 이름, 연락처 링크, 소개글 순서로 표시합니다.
+`intro: |-` 아래에 두 칸 들여써서 소개글을 적으면 줄바꿈이 유지됩니다.
 이 상단 프로필은 인쇄에서 제외되고, 아래쪽 실명·텍스트 연락처·문서 본문만 출력됩니다.
 기존 LaTeX CV의 항목과 문구를 이 파일로 옮겼으며, 앞으로 이력은 이곳에서 수정합니다.
 화면과 인쇄를 위한 본문을 따로 작성하지 않습니다.
@@ -247,9 +248,9 @@ PR 검증은 댓글 수집 없이 실행되며 실제 배포는 항상 새로 �
 정합니다. `name`을 비워두면 사이트 표시 이름을, `email`을 비워두면 `social.yaml`의
 이메일을 사용합니다. `subtitle`은 선택 항목입니다. `language`를 생략하면 사이트
 언어를 사용하고, 입력할 때는 `en`이나 `pt-br` 같은 소문자 언어 코드를 씁니다.
-상단 소셜 아이콘 링크는 `social.yaml`에서 가져옵니다. 아래쪽 CV 연락처에는
-이메일과 GitHub만 표시합니다. 이메일은 설정 파일에 원래 주소로 입력하고,
-화면과 인쇄에서는 `@` 대신 `(at)`으로 표시합니다.
+상단의 Email 링크는 위 이메일 주소로 연결됩니다. GitHub, LinkedIn, ORCID 등은
+`social.yaml`에 주소를 적은 항목만 표시합니다. 아래쪽 CV 연락처에는 이메일과 GitHub만
+표시합니다. CV와 인쇄본에서는 이메일 주소의 `@`를 `(at)`으로 표시합니다.
 
 본문은 일반 Markdown입니다. `##`는 섹션, `###`는 기관·프로젝트 등 개별 항목이며,
 소제목 끝의 기울임꼴은 기간을 나타냅니다. 예를 들어:

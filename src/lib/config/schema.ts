@@ -202,6 +202,7 @@ export const socialFileSchema = z
   .object({
     github: optionalWebUrl,
     linkedin: optionalWebUrl,
+    orcid: optionalWebUrl,
     x: optionalWebUrl,
     facebook: optionalWebUrl,
     email: optionalEmail
@@ -226,6 +227,7 @@ export const profileFrontmatterSchema = z
     title: nonEmptyString,
     eyebrow: nonEmptyString.default("About"),
     name: optionalString,
+    intro: optionalString,
     subtitle: optionalString,
     email: optionalEmail,
     language: languageCode.optional()
