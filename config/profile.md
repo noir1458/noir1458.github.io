@@ -3,7 +3,7 @@ title: About
 eyebrow: Curriculum Vitae
 name: Jungmin Seo
 intro: |-
-  고려대학교 정보보호학과 석사과정 학생입니다.
+  고려대학교 정보보호대학원 석사과정 학생입니다.
 email: noir1458@gmail.com
 language: en
 ---
