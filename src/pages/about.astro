@@ -66,8 +66,8 @@ const documents = await Promise.all(
   hideSiteTitle
 >
   <header class="page-heading about-screen-header">
-    <span class="eyebrow">{PROFILE.data.title}</span>
-    <h1>{name}</h1>
+    <span class="eyebrow">Profile</span>
+    <h1>{PROFILE.data.title}</h1>
     {socialLinks.length > 0 && (
       <nav class="about-links" aria-label="Profile links">
         {socialLinks.map((link, index) => (

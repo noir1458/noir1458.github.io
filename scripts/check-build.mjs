@@ -482,8 +482,16 @@ const screenProfile =
   )?.[1] ?? "";
 const profileEmail = PROFILE.data.email ?? SOCIAL.email;
 const profileName = PROFILE.data.name ?? SITE.author.displayName;
-if (!screenProfile.includes(`>${profileName}</h1>`) || /<img\b/u.test(screenProfile)) {
-  errors.push("about/index.html: expected the profile name without a profile photo");
+function hasHeading(html, text) {
+  const escaped = escapeXml(text).replaceAll("&apos;", "&#39;");
+  return html.includes(`>${escaped}</h1>`);
+}
+if (!hasHeading(screenProfile, PROFILE.data.title) || /<img\b/u.test(screenProfile)) {
+  errors.push("about/index.html: expected the page title without a profile photo");
+}
+const cvHeader = aboutHtml.match(/<header\b[^>]*class="cv-header"[^>]*>([\s\S]*?)<\/header>/u)?.[1];
+if (!cvHeader || !hasHeading(cvHeader, profileName)) {
+  errors.push("about/index.html: missing the configured name in the CV header");
 }
 const expectedLinks = [
   ["Email", profileEmail ? `mailto:${profileEmail}` : undefined],
